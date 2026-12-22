@@ -334,11 +334,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
 /* Evergreen radar, language control and release archive */
 .lang-switch { flex:none; padding:2px; }
 .lang-switch button { min-width:35px; padding:5px 8px; }
-.lang-switch [data-lang="zh"]::after { content:"中文"; }
-.lang-switch [data-lang="zh"] { font-size:0; }
-.lang-switch [data-lang="zh"]::after { font-size:12px; font-family:var(--sans); font-weight:700; }
-html[lang="zh-CN"] .lang-switch [data-lang="zh"] { font-size:12px; }
-html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
 .navlinks { gap:17px; }
 .nav { gap:18px; }
 .nav-actions { flex-shrink:0; }
@@ -403,9 +398,6 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
   .nav-actions .collection-nav {display:none;}
   .navlinks {gap:11px;}
   .lang-switch button {min-width:29px;padding:4px 6px;font-size:11px;}
-  .lang-switch [data-lang="zh"] {font-size:0;}
-  .lang-switch [data-lang="zh"]::after {font-size:11px;}
-  html[lang="zh-CN"] .lang-switch [data-lang="zh"] {font-size:11px;}
   #heroFusionSvg { min-width:640px; }
   .radar-panel {padding:12px;}
   .radar-row {gap:7px;}
@@ -446,6 +438,11 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
 .setting-label { display: block; font: 650 11px/1.4 var(--mono); color: var(--muted); margin-bottom: 5px; }
 .setting-value { display: block; font-size: 13px; font-weight: 680; color: var(--ink); overflow-wrap: anywhere; }
 .series-note { color: var(--muted); font-size: 12px; margin: 10px 0 18px; }
+.series-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 12px 16px; margin-bottom: 18px; border: 1px solid var(--line); border-left: 2px solid var(--blue); border-radius: 10px; background: var(--surface); }
+.series-notice[hidden] { display: none; }
+.series-notice p { flex: 1 1 300px; margin: 0; color: var(--muted); font-size: 13px; }
+.model-spec strong { color: var(--ink-2); font-size: 12px; }
+.big-stat .loss { color: var(--rose); white-space: nowrap; }
 @media (min-width: 1001px) and (max-width: 1060px) { .nav { gap: 12px; } .navlinks { gap: 8px; } }
 @media (min-width: 901px) and (max-width: 1000px) {
   .nav { min-height: 58px; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; }
@@ -524,7 +521,7 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
           <div class="diagram-caption" id="fusion-detail" aria-live="polite"></div>
         </article>
       </div>
-      <div class="panel-head" style="margin-top:26px;margin-bottom:0"><h3 class="stage-label" id="peak-kpi-heading">Peak verified results across released checkpoints · 2B / 4B / 9B</h3></div>
+      <div class="panel-head" style="margin-top:26px;margin-bottom:0"><h3 class="stage-label" id="peak-kpi-heading">Peak verified results across General-10in1-v2 checkpoints · 2B / 4B / 9B</h3></div>
       <div class="kpis" id="hero-kpis" aria-live="polite" style="margin-top:10px"></div>
     </div>
   </section>
@@ -615,7 +612,7 @@ pip install -r requirements.txt
 python core/baseline.py verify-package
 python scripts/check_dependencies.py
 python scripts/run_tests.py</code></pre></article>
-      <p class="quick-note" data-zh-html="将示例路径替换为共享基座、兼容的专家权重及校准 JSONL 文件。使用新的输出目录并添加 <code>--dry-run</code> 预览计划。General-10in1 已发布模型每个专家使用 192 条校准样本。">Replace example paths with your shared Base, compatible specialist checkpoints, and calibration JSONL files. Use a new output directory and append <code>--dry-run</code> to preview the plan. The released General-10in1 models use 192 calibration samples per expert.</p>
+      <p class="quick-note" data-zh-html="将示例路径替换为共享基座、兼容的专家权重及校准 JSONL 文件。使用新的输出目录并添加 <code>--dry-run</code> 预览计划。General-10in1-v2 已发布模型每个专家使用 192 条校准样本。v1 各模型的校准预算请参阅对应模型卡。">Replace example paths with your shared Base, compatible specialist checkpoints, and calibration JSONL files. Use a new output directory and append <code>--dry-run</code> to preview the plan. The released General-10in1-v2 models use 192 calibration samples per expert. See the corresponding model cards for v1 calibration budgets.</p>
       <div class="quick-grid">
         <article class="code-card"><div class="code-head"><h3 data-zh="使用 CADS-Flow 融合">Merge with CADS-Flow</h3><button class="copy" type="button" data-copy="cads-code">Copy</button></div><pre><code id="cads-code"></code></pre></article>
         <article class="code-card"><div class="code-head"><h3 data-zh="使用 CalibFlow 融合">Merge with CalibFlow</h3><button class="copy" type="button" data-copy="calib-code">Copy</button></div><pre><code id="calib-code"></code></pre></article>
@@ -627,7 +624,8 @@ python scripts/run_tests.py</code></pre></article>
       <div class="section-head"><div><p class="eyebrow" data-zh="已发布模型档案">Released model archive</p><h2 data-zh="开放权重模型系列">Open-weight model series</h2><p data-zh="选择已发布的模型系列与规模，查看可复核的评测结果及公开权重。">Explore published model series and scales with verified benchmark results and open weights.</p></div><a class="button" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="查看模型合集 ↗">View collection ↗</a></div>
       <div class="series-select"><label for="release-series" data-zh="已发布系列">Released series</label><select id="release-series" aria-label="Released series"></select><span class="series-count" id="series-count"></span></div>
       <div class="series-setting-grid" id="series-settings"></div>
-      <p class="series-note" data-zh="此处将持续发布覆盖更多融合设置的开放权重模型系列，包括通用与垂直领域专家池、新基座架构及更大参数规模。">Additional open-weight series will be published here across merging settings, including general and vertical multi-domain expert pools, new base architectures, and larger parameter scales.</p>
+      <p class="series-note" data-zh="下一系列：Domain-Mix 16-in-1，融合通用与垂直领域专家。后续将持续发布更多基座架构与参数规模。">Coming next: Domain-Mix 16-in-1, combining general and vertical domain specialists. More base architectures and scales will follow.</p>
+      <div class="series-notice" id="series-notice" hidden></div>
       <div class="cards" id="model-cards"></div>
     </div>
   </section>
@@ -653,7 +651,7 @@ python scripts/run_tests.py</code></pre></article>
         <div><h3 data-zh="专家吸收率 (M/E)">Specialist Absorption (M/E)</h3><p data-zh="仅统计至少一名参与专家超过基座的评测，计算 100 × 融合模型 / 最强正向专家的平均值。† 表示不纳入均值的评测。">Mean of 100 × Merged / MaxPositiveExpert over benchmarks where at least one participating specialist exceeds Base. † indicates an excluded benchmark.</p></div>
         <div><h3 data-zh="16K 思考推理">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下计算 GPQA-Diamond、MATH-500 和 LiveCodeBench 的平均分。增益单位为百分点 (pp)。">Mean of GPQA-Diamond, MATH-500, and LiveCodeBench using <code>enable_thinking=True</code> and <code>max_tokens=16,384</code>. Gains are percentage points (pp).</p></div>
       </div>
-      <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
+      <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
     </div>
   </section>
 </main>
@@ -664,7 +662,7 @@ python scripts/run_tests.py</code></pre></article>
 <script type="application/json" id="model-data">
 {
   "9B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-9B-General-10in1",
+    "model": "inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2",
     "base": {
       "name": "Qwen/Qwen3.5-9B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
@@ -679,6 +677,7 @@ python scripts/run_tests.py</code></pre></article>
       "family": [
         "Model",
         "Base",
+        "Method",
         "Common-8 Ret.",
         "LLM Abs.",
         "MLLM Abs.",
@@ -791,8 +790,9 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "family": [
       [
-        "UniMerge-Qwen3.5-9B-General-10in1 *(this repo)*",
+        "UniMerge-Qwen3.5-9B-General-10in1-v2 *(this repo)*",
         "Qwen3.5-9B",
+        "CADS-Flow",
         "101.62%",
         "108.81%",
         "98.64%",
@@ -801,10 +801,11 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1"
+          "name": "UniMerge-Qwen3.5-4B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2"
         },
         "Qwen3.5-4B",
+        "CADS-Flow",
         "113.73%",
         "94.92%",
         "96.03%",
@@ -813,10 +814,11 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1"
+          "name": "UniMerge-Qwen3.5-2B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2"
         },
         "Qwen3.5-2B",
+        "CADS-Flow",
         "104.91%",
         "94.76%",
         "90.64%",
@@ -1073,7 +1075,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-9B-General-10in1 (Merged)",
+        "UniMerge-Qwen3.5-9B-General-10in1-v2 (Merged)",
         "70.80",
         "59.56",
         "90.70",
@@ -1706,6 +1708,10 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "specs": [
       [
+        "Release series",
+        "General-10in1-v2 (Recommended Primary Release)"
+      ],
+      [
         "Base model",
         {
           "name": "Qwen/Qwen3.5-9B",
@@ -1738,11 +1744,11 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-9B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-9B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2 --dtype bfloat16 --max-model-len 20480"
   },
   "4B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-4B-General-10in1",
+    "model": "inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2",
     "base": {
       "name": "Qwen/Qwen3.5-4B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
@@ -1757,6 +1763,7 @@ python scripts/run_tests.py</code></pre></article>
       "family": [
         "Model",
         "Base",
+        "Method",
         "Common-8 Ret.",
         "LLM Abs.",
         "MLLM Abs.",
@@ -1870,10 +1877,11 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1"
+          "name": "UniMerge-Qwen3.5-9B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2"
         },
         "Qwen3.5-9B",
+        "CADS-Flow",
         "101.62%",
         "108.81%",
         "98.64%",
@@ -1881,8 +1889,9 @@ python scripts/run_tests.py</code></pre></article>
         "69.73%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-General-10in1 *(this repo)*",
+        "UniMerge-Qwen3.5-4B-General-10in1-v2 *(this repo)*",
         "Qwen3.5-4B",
+        "CADS-Flow",
         "113.73%",
         "94.92%",
         "96.03%",
@@ -1891,10 +1900,11 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1"
+          "name": "UniMerge-Qwen3.5-2B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2"
         },
         "Qwen3.5-2B",
+        "CADS-Flow",
         "104.91%",
         "94.76%",
         "90.64%",
@@ -2151,7 +2161,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-General-10in1 (Merged)",
+        "UniMerge-Qwen3.5-4B-General-10in1-v2 (Merged)",
         "68.07",
         "60.67",
         "90.20",
@@ -2706,6 +2716,10 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "specs": [
       [
+        "Release series",
+        "General-10in1-v2 (Recommended Primary Release)"
+      ],
+      [
         "Base model",
         {
           "name": "Qwen/Qwen3.5-4B",
@@ -2738,11 +2752,11 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "Coverage note: 9/10 participating experts are evaluated locally on Common-8 (NeoHorse-1-4B lacks MMStar, giving 8/10 coverage on MMStar; OCRia-1 is not yet evaluated on Common-8). Unmeasured cells appear as —.",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-4B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-4B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2 --dtype bfloat16 --max-model-len 20480"
   },
   "2B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-2B-General-10in1",
+    "model": "inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2",
     "base": {
       "name": "Qwen/Qwen3.5-2B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
@@ -2757,6 +2771,7 @@ python scripts/run_tests.py</code></pre></article>
       "family": [
         "Model",
         "Base",
+        "Method",
         "Common-8 Ret.",
         "LLM Abs.",
         "MLLM Abs.",
@@ -2870,10 +2885,11 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1"
+          "name": "UniMerge-Qwen3.5-9B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2"
         },
         "Qwen3.5-9B",
+        "CADS-Flow",
         "101.62%",
         "108.81%",
         "98.64%",
@@ -2882,10 +2898,11 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1"
+          "name": "UniMerge-Qwen3.5-4B-General-10in1-v2",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2"
         },
         "Qwen3.5-4B",
+        "CADS-Flow",
         "113.73%",
         "94.92%",
         "96.03%",
@@ -2893,8 +2910,9 @@ python scripts/run_tests.py</code></pre></article>
         "57.06%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-General-10in1 *(this repo)*",
+        "UniMerge-Qwen3.5-2B-General-10in1-v2 *(this repo)*",
         "Qwen3.5-2B",
+        "CADS-Flow",
         "104.91%",
         "94.76%",
         "90.64%",
@@ -3151,7 +3169,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-General-10in1 (Merged)",
+        "UniMerge-Qwen3.5-2B-General-10in1-v2 (Merged)",
         "59.67",
         "48.56",
         "85.80",
@@ -3661,6 +3679,10 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "specs": [
       [
+        "Release series",
+        "General-10in1-v2 (Recommended Primary Release)"
+      ],
+      [
         "Base model",
         {
           "name": "Qwen/Qwen3.5-2B",
@@ -3693,8 +3715,2854 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-2B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-2B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2 --dtype bfloat16 --max-model-len 20480"
+  }
+}
+</script>
+<script type="application/json" id="model-data-v1">
+{
+  "9B": {
+    "model": "inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1",
+    "base": {
+      "name": "Qwen/Qwen3.5-9B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+    },
+    "headers": {
+      "highlights": [
+        "Metric",
+        "Base",
+        "Merged",
+        "Score / Gain"
+      ],
+      "family": [
+        "Model",
+        "Base",
+        "Method",
+        "Common-8 Ret.",
+        "LLM Abs.",
+        "MLLM Abs.",
+        "Overall Abs.",
+        "16K 3-Bench Avg"
+      ],
+      "roster": [
+        "Expert (HF Repo)",
+        "Base",
+        "Category",
+        "Modality",
+        "Domain",
+        "Evaluation Benchmarks"
+      ],
+      "common": [
+        "Benchmark",
+        "Modality",
+        "Base",
+        "Expert Mean",
+        "Best Expert",
+        "Merged",
+        "Retention (M/B)",
+        "Abs. (M/Mean)",
+        "Abs. (M/Best)"
+      ],
+      "matrix": [
+        "Model",
+        "MMStar",
+        "MMMU",
+        "MMBench-EN",
+        "HallusionBench",
+        "IFEval",
+        "C-Eval",
+        "ARC-Challenge",
+        "BBH",
+        "Retention"
+      ],
+      "llm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "mllm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "expertDetails": [
+        "Expert",
+        "Modality",
+        "Domain",
+        "Benchmark",
+        "Base",
+        "Expert",
+        "Merged",
+        "Bench Abs. (M/E)",
+        "Expert Avg Abs."
+      ],
+      "reasoning": [
+        "Benchmark",
+        "Samples",
+        "Base",
+        "Merged",
+        "Δ vs Base"
+      ],
+      "specs": [
+        "Item",
+        "Value"
+      ]
+    },
+    "highlights": [
+      [
+        "General Retention (Common-8)",
+        "74.39",
+        "73.75",
+        "99.35% (-0.64 pp)"
+      ],
+      [
+        "LLM Specialist Absorption (4 owners)",
+        "—",
+        "—",
+        "98.67%"
+      ],
+      [
+        "MLLM Specialist Absorption (4 owners)",
+        "—",
+        "—",
+        "101.86%"
+      ],
+      [
+        "Overall Specialist Absorption (8 owners)",
+        "—",
+        "—",
+        "100.04%"
+      ],
+      [
+        "16K Thinking Reasoning (3-Bench Avg)",
+        "46.05",
+        "58.06",
+        "+12.01 pp"
+      ]
+    ],
+    "family": [
+      [
+        "UniMerge-Qwen3.5-9B-General-10in1-v1 *(this repo)*",
+        "Qwen3.5-9B",
+        "CalibFlow (λ_gen=1.0)",
+        "99.35%",
+        "98.67%",
+        "101.86%",
+        "100.04%",
+        "58.06%"
+      ],
+      [
+        {
+          "name": "UniMerge-Qwen3.5-4B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1"
+        },
+        "Qwen3.5-4B",
+        "CADS-Flow",
+        "104.90%",
+        "96.38%",
+        "95.49%",
+        "95.87%",
+        "61.02%"
+      ],
+      [
+        {
+          "name": "UniMerge-Qwen3.5-2B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1"
+        },
+        "Qwen3.5-2B",
+        "ModuleFit",
+        "104.91%",
+        "93.50%",
+        "109.59%",
+        "96.72%",
+        "35.87%"
+      ]
+    ],
+    "roster": [
+      [
+        {
+          "name": "ornith-ai/Ornith-1.5-9B",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "LLM",
+        "Code & Reasoning",
+        "GSM8K, MMLU"
+      ],
+      [
+        {
+          "name": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "empero-ai/Qwen3.8-9B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-9B-Distill"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K, MMLU"
+      ],
+      [
+        {
+          "name": "ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200",
+          "url": "https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "LLM",
+        "Instruction Following & Reasoning",
+        "IFEval"
+      ],
+      [
+        {
+          "name": "IndexTeam/Index-Translate-9B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "LLM",
+        "Multilingual Translation",
+        "FLORES-200"
+      ],
+      [
+        {
+          "name": "microsoft/Fara1.5-9B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ],
+      [
+        {
+          "name": "inclusionAI/UI-Venus-2-9B",
+          "url": "https://huggingface.co/inclusionAI/UI-Venus-2-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ],
+      [
+        {
+          "name": "inclusionAI/ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench, vstar, HR-Bench-4K"
+      ],
+      [
+        {
+          "name": "datalab-to/lift",
+          "url": "https://huggingface.co/datalab-to/lift"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench"
+      ],
+      [
+        {
+          "name": "inclusionAI/ZwZ2-9B",
+          "url": "https://huggingface.co/inclusionAI/ZwZ2-9B"
+        },
+        "Qwen3.5-9B",
+        "General",
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench, vstar, HR-Bench-4K"
+      ]
+    ],
+    "common": [
+      [
+        "MMStar",
+        "MLLM",
+        "66.93",
+        "64.23",
+        "70.20",
+        "70.60",
+        "105.48%",
+        "109.92%",
+        "100.57%"
+      ],
+      [
+        "MMMU",
+        "MLLM",
+        "57.78",
+        "44.60",
+        "58.78",
+        "58.33",
+        "100.95%",
+        "130.78%",
+        "99.23%"
+      ],
+      [
+        "MMBench-EN",
+        "MLLM",
+        "90.10",
+        "78.53",
+        "90.30",
+        "90.30",
+        "100.22%",
+        "114.99%",
+        "100.00%"
+      ],
+      [
+        "HallusionBench",
+        "MLLM",
+        "74.24",
+        "61.47",
+        "73.61",
+        "70.35",
+        "94.76%",
+        "114.44%",
+        "95.57%"
+      ],
+      [
+        "IFEval",
+        "LLM",
+        "82.62",
+        "70.85",
+        "85.40",
+        "78.37",
+        "94.86%",
+        "110.62%",
+        "91.77%"
+      ],
+      [
+        "C-Eval",
+        "LLM",
+        "77.27",
+        "66.18",
+        "78.16",
+        "76.08",
+        "98.46%",
+        "114.96%",
+        "97.34%"
+      ],
+      [
+        "ARC-Challenge",
+        "LLM",
+        "94.37",
+        "82.64",
+        "94.45",
+        "93.86",
+        "99.46%",
+        "113.57%",
+        "99.38%"
+      ],
+      [
+        "BBH",
+        "LLM",
+        "51.85",
+        "47.69",
+        "54.67",
+        "52.15",
+        "100.58%",
+        "109.36%",
+        "95.39%"
+      ],
+      [
+        "MLLM-4 Average",
+        "MLLM",
+        "72.26",
+        "62.21",
+        "73.22",
+        "72.39",
+        "100.35%",
+        "117.53%",
+        "98.84%"
+      ],
+      [
+        "LLM-4 Average",
+        "LLM",
+        "76.53",
+        "66.84",
+        "78.17",
+        "75.11",
+        "98.34%",
+        "112.12%",
+        "95.97%"
+      ],
+      [
+        "Common-8 Average",
+        "All-8",
+        "74.39",
+        "64.52",
+        "75.70",
+        "73.75",
+        "99.35%",
+        "114.83%",
+        "97.41%"
+      ]
+    ],
+    "matrix": [
+      [
+        "Qwen3.5-9B (Base)",
+        "66.93",
+        "57.78",
+        "90.10",
+        "74.24",
+        "82.62",
+        "77.27",
+        "94.37",
+        "51.85",
+        "100.00%"
+      ],
+      [
+        "UniMerge-Qwen3.5-9B-General-10in1-v1 (Merged)",
+        "70.60",
+        "58.33",
+        "90.30",
+        "70.35",
+        "78.37",
+        "76.08",
+        "93.86",
+        "52.15",
+        "99.35%"
+      ],
+      [
+        {
+          "name": "Ornith-1.5-9B",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B"
+        },
+        "70.20",
+        "49.67",
+        "88.50",
+        "71.29",
+        "66.54",
+        "52.45",
+        "93.60",
+        "50.07",
+        "91.16%"
+      ],
+      [
+        {
+          "name": "MiMo-V2.6-Distill-Qwen-9B",
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+        },
+        "61.93",
+        "52.56",
+        "84.00",
+        "69.30",
+        "67.28",
+        "74.81",
+        "92.32",
+        "52.89",
+        "93.52%"
+      ],
+      [
+        {
+          "name": "Qwen3.8-9B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-9B-Distill"
+        },
+        "68.80",
+        "57.89",
+        "90.20",
+        "73.29",
+        "82.07",
+        "78.16",
+        "94.45",
+        "52.15",
+        "100.37%"
+      ],
+      [
+        {
+          "name": "Qwen3.5-9B-GRPO-ifeval-v0-think-step200",
+          "url": "https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200"
+        },
+        "68.67",
+        "58.67",
+        "90.30",
+        "73.61",
+        "85.40",
+        "77.64",
+        "94.37",
+        "53.33",
+        "101.28%"
+      ],
+      [
+        {
+          "name": "Index-Translate-9B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-9B"
+        },
+        "59.60",
+        "51.44",
+        "86.70",
+        "67.40",
+        "65.80",
+        "67.68",
+        "90.96",
+        "47.41",
+        "90.02%"
+      ],
+      [
+        {
+          "name": "Fara1.5-9B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-9B"
+        },
+        "64.00",
+        "56.44",
+        "85.20",
+        "68.87",
+        "60.63",
+        "77.27",
+        "92.92",
+        "49.33",
+        "93.45%"
+      ],
+      [
+        {
+          "name": "UI-Venus-2-9B",
+          "url": "https://huggingface.co/inclusionAI/UI-Venus-2-9B"
+        },
+        "65.00",
+        "51.22",
+        "88.60",
+        "70.45",
+        "78.93",
+        "73.63",
+        "93.26",
+        "50.07",
+        "95.65%"
+      ],
+      [
+        {
+          "name": "ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "68.20",
+        "58.78",
+        "90.30",
+        "72.98",
+        "82.62",
+        "77.34",
+        "94.37",
+        "54.67",
+        "100.96%"
+      ],
+      [
+        {
+          "name": "lift",
+          "url": "https://huggingface.co/datalab-to/lift"
+        },
+        "50.07",
+        "4.33",
+        "44.30",
+        "37.75",
+        "65.06",
+        "77.27",
+        "74.57",
+        "50.96",
+        "67.30%"
+      ],
+      [
+        {
+          "name": "ZwZ2-9B",
+          "url": "https://huggingface.co/inclusionAI/ZwZ2-9B"
+        },
+        "65.80",
+        "5.00",
+        "37.20",
+        "9.78",
+        "54.16",
+        "5.57",
+        "5.63",
+        "16.00",
+        "33.88%"
+      ]
+    ],
+    "llm": [
+      [
+        "GSM8K",
+        {
+          "name": "Qwen3.8-9B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-9B-Distill"
+        },
+        "68.01",
+        "94.69",
+        "96.21",
+        "+28.20 pp",
+        "101.61%"
+      ],
+      [
+        "MMLU",
+        {
+          "name": "Ornith-1.5-9B",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B"
+        },
+        "66.11",
+        "83.58",
+        "86.32",
+        "+20.21 pp",
+        "103.28%"
+      ],
+      [
+        "IFEval",
+        {
+          "name": "Qwen3.5-9B-GRPO-ifeval-v0-think-step200",
+          "url": "https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200"
+        },
+        "82.62",
+        "85.40",
+        "78.37",
+        "-4.25 pp",
+        "91.77%"
+      ],
+      [
+        "FLORES-200",
+        {
+          "name": "Index-Translate-9B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-9B"
+        },
+        "60.45",
+        "63.40",
+        "62.16",
+        "+1.71 pp",
+        "98.04%"
+      ],
+      [
+        "LLM Absorption (Positive Owners Mean)",
+        "4 benchmarks",
+        "—",
+        "—",
+        "—",
+        "—",
+        "98.67%"
+      ],
+      [
+        "HumanEval+ †",
+        {
+          "name": "MiMo-V2.6-Distill-Qwen-9B",
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+        },
+        "82.32",
+        "70.73",
+        "71.95",
+        "-10.37 pp",
+        "101.72%"
+      ]
+    ],
+    "mllm": [
+      [
+        "ScreenSpot-Pro",
+        {
+          "name": "UI-Venus-2-9B",
+          "url": "https://huggingface.co/inclusionAI/UI-Venus-2-9B"
+        },
+        "41.43",
+        "45.48",
+        "49.08",
+        "+7.65 pp",
+        "107.92%"
+      ],
+      [
+        "ZoomBench",
+        {
+          "name": "ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "48.70",
+        "53.91",
+        "52.96",
+        "+4.26 pp",
+        "98.24%"
+      ],
+      [
+        "vstar",
+        {
+          "name": "ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "80.10",
+        "83.25",
+        "83.25",
+        "+3.15 pp",
+        "100.00%"
+      ],
+      [
+        "HR-Bench-4K",
+        {
+          "name": "ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "72.38",
+        "78.50",
+        "77.12",
+        "+4.74 pp",
+        "98.24%"
+      ],
+      [
+        "MLLM Absorption (Positive Owners Mean)",
+        "4 benchmarks",
+        "—",
+        "—",
+        "—",
+        "—",
+        "101.86%"
+      ],
+      [
+        "olmOCR-Bench †",
+        {
+          "name": "lift",
+          "url": "https://huggingface.co/datalab-to/lift"
+        },
+        "49.99",
+        "47.69",
+        "49.14",
+        "-0.85 pp",
+        "103.04%"
+      ]
+    ],
+    "expertDetails": [
+      [
+        {
+          "name": "Ornith-1.5-9B",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B"
+        },
+        "LLM",
+        "Code & Reasoning",
+        "GSM8K",
+        "68.01",
+        "94.24",
+        "96.21",
+        "102.09%",
+        "102.68%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "MMLU",
+        "66.11",
+        "83.58",
+        "86.32",
+        "103.28%",
+        ""
+      ],
+      [
+        {
+          "name": "MiMo-V2.6-Distill-Qwen-9B",
+          "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+        },
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+ †",
+        "82.32",
+        "70.73",
+        "71.95",
+        "101.72%",
+        "— †"
+      ],
+      [
+        {
+          "name": "Qwen3.8-9B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-9B-Distill"
+        },
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K",
+        "68.01",
+        "94.69",
+        "96.21",
+        "101.61%",
+        "102.97%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "MMLU",
+        "66.11",
+        "82.74",
+        "86.32",
+        "104.33%",
+        ""
+      ],
+      [
+        {
+          "name": "Qwen3.5-9B-GRPO-ifeval-v0-think-step200",
+          "url": "https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200"
+        },
+        "LLM",
+        "Instruction Following & Reasoning",
+        "IFEval",
+        "82.62",
+        "85.40",
+        "78.37",
+        "91.77%",
+        "91.77%"
+      ],
+      [
+        {
+          "name": "Index-Translate-9B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-9B"
+        },
+        "LLM",
+        "Multilingual Translation",
+        "FLORES-200",
+        "60.45",
+        "63.40",
+        "62.16",
+        "98.04%",
+        "98.04%"
+      ],
+      [
+        {
+          "name": "Fara1.5-9B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-9B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro †",
+        "41.43",
+        "36.81",
+        "49.08",
+        "133.33%",
+        "— †"
+      ],
+      [
+        {
+          "name": "UI-Venus-2-9B",
+          "url": "https://huggingface.co/inclusionAI/UI-Venus-2-9B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro",
+        "41.43",
+        "45.48",
+        "49.08",
+        "107.92%",
+        "107.92%"
+      ],
+      [
+        {
+          "name": "ZoomGain-9B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-9B"
+        },
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench",
+        "48.70",
+        "53.91",
+        "52.96",
+        "98.24%",
+        "98.83%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "vstar",
+        "80.10",
+        "83.25",
+        "83.25",
+        "100.00%",
+        ""
+      ],
+      [
+        "",
+        "",
+        "",
+        "HR-Bench-4K",
+        "72.38",
+        "78.50",
+        "77.12",
+        "98.24%",
+        ""
+      ],
+      [
+        {
+          "name": "lift",
+          "url": "https://huggingface.co/datalab-to/lift"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench †",
+        "49.99",
+        "47.69",
+        "49.14",
+        "103.04%",
+        "— †"
+      ],
+      [
+        {
+          "name": "ZwZ2-9B",
+          "url": "https://huggingface.co/inclusionAI/ZwZ2-9B"
+        },
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench",
+        "48.70",
+        "51.30",
+        "52.96",
+        "103.24%",
+        "101.29%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "vstar",
+        "80.10",
+        "82.20",
+        "83.25",
+        "101.28%",
+        ""
+      ],
+      [
+        "",
+        "",
+        "",
+        "HR-Bench-4K",
+        "72.38",
+        "77.62",
+        "77.12",
+        "99.36%",
+        ""
+      ]
+    ],
+    "reasoning": [
+      [
+        "GPQA-Diamond",
+        "198",
+        "60.10",
+        "55.56",
+        "-4.54 pp"
+      ],
+      [
+        "MATH-500",
+        "500",
+        "51.20",
+        "83.20",
+        "+32.00 pp"
+      ],
+      [
+        "LiveCodeBench",
+        "175",
+        "26.86",
+        "35.43",
+        "+8.57 pp"
+      ],
+      [
+        "3-Bench Average",
+        "873",
+        "46.05",
+        "58.06",
+        "+12.01 pp"
+      ]
+    ],
+    "specs": [
+      [
+        "Release series",
+        "General-10in1-v1 (1st-Generation Historical Baseline)"
+      ],
+      [
+        "Base model",
+        {
+          "name": "Qwen/Qwen3.5-9B",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+        }
+      ],
+      [
+        "Architecture",
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      [
+        "Merged experts",
+        "10 (5 General LLM + 5 General MLLM)"
+      ],
+      [
+        "Merge algorithm",
+        "CalibFlow (2-pass activation-calibrated merging with general anchor, λ_gen=1.0, smooth_tanh IRLS)"
+      ],
+      [
+        "Calibration budget",
+        "256 samples per expert + 256 general anchor samples (vision + language)"
+      ],
+      [
+        "Precision & weights",
+        "BF16 · 5 sharded safetensors files (19.31 GB, 775 tensors)"
+      ],
+      [
+        "License",
+        "Other (see upstream specialist terms below)"
+      ]
+    ],
+    "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1 --dtype bfloat16 --max-model-len 20480"
+  },
+  "4B": {
+    "model": "inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1",
+    "base": {
+      "name": "Qwen/Qwen3.5-4B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
+    },
+    "headers": {
+      "highlights": [
+        "Metric",
+        "Base",
+        "Merged",
+        "Score / Gain"
+      ],
+      "family": [
+        "Model",
+        "Base",
+        "Method",
+        "Common-8 Ret.",
+        "LLM Abs.",
+        "MLLM Abs.",
+        "Overall Abs.",
+        "16K 3-Bench Avg"
+      ],
+      "roster": [
+        "Expert (HF Repo)",
+        "Base",
+        "Category",
+        "Modality",
+        "Domain",
+        "Evaluation Benchmarks"
+      ],
+      "common": [
+        "Benchmark",
+        "Modality",
+        "Base",
+        "Expert Mean",
+        "Best Expert",
+        "Merged",
+        "Retention (M/B)",
+        "Abs. (M/Mean)",
+        "Abs. (M/Best)"
+      ],
+      "matrix": [
+        "Model",
+        "MMStar",
+        "MMMU",
+        "MMBench-EN",
+        "HallusionBench",
+        "IFEval",
+        "C-Eval",
+        "ARC-Challenge",
+        "BBH",
+        "Retention"
+      ],
+      "llm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "mllm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "expertDetails": [
+        "Expert",
+        "Modality",
+        "Domain",
+        "Benchmark",
+        "Base",
+        "Expert",
+        "Merged",
+        "Bench Abs. (M/E)",
+        "Expert Avg Abs."
+      ],
+      "reasoning": [
+        "Benchmark",
+        "Samples",
+        "Base",
+        "Merged",
+        "Δ vs Base"
+      ],
+      "specs": [
+        "Item",
+        "Value"
+      ]
+    },
+    "highlights": [
+      [
+        "General Retention (Common-8)",
+        "68.96",
+        "71.14",
+        "104.90% (+2.18 pp)"
+      ],
+      [
+        "LLM Specialist Absorption (3 owners)",
+        "—",
+        "—",
+        "96.38%"
+      ],
+      [
+        "MLLM Specialist Absorption (4 owners)",
+        "—",
+        "—",
+        "95.49%"
+      ],
+      [
+        "Overall Specialist Absorption (7 owners)",
+        "—",
+        "—",
+        "95.87%"
+      ],
+      [
+        "16K Thinking Reasoning (3-Bench Avg)",
+        "46.50",
+        "61.02",
+        "+14.51 pp"
+      ]
+    ],
+    "family": [
+      [
+        {
+          "name": "UniMerge-Qwen3.5-9B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1"
+        },
+        "Qwen3.5-9B",
+        "CalibFlow (λ_gen=1.0)",
+        "99.35%",
+        "98.67%",
+        "101.86%",
+        "100.04%",
+        "58.06%"
+      ],
+      [
+        "UniMerge-Qwen3.5-4B-General-10in1-v1 *(this repo)*",
+        "Qwen3.5-4B",
+        "CADS-Flow",
+        "104.90%",
+        "96.38%",
+        "95.49%",
+        "95.87%",
+        "61.02%"
+      ],
+      [
+        {
+          "name": "UniMerge-Qwen3.5-2B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1"
+        },
+        "Qwen3.5-2B",
+        "ModuleFit",
+        "104.91%",
+        "93.50%",
+        "109.59%",
+        "96.72%",
+        "35.87%"
+      ]
+    ],
+    "roster": [
+      [
+        {
+          "name": "empero-ai/Qwen3.8-4B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-4B-Distill"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K, MMLU"
+      ],
+      [
+        {
+          "name": "TokenRhythm/NeoHorse-1-4B",
+          "url": "https://huggingface.co/TokenRhythm/NeoHorse-1-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "LLM",
+        "Tool Use & Research",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "microsoft/FrogNano-4B-2609",
+          "url": "https://huggingface.co/microsoft/FrogNano-4B-2609"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "InternScience/Agents-A1-4B",
+          "url": "https://huggingface.co/InternScience/Agents-A1-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "LLM",
+        "Tool Use & Research",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "allenai/DR-Tulu2-4B",
+          "url": "https://huggingface.co/allenai/DR-Tulu2-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "LLM",
+        "Tool Use & Research",
+        "MMLU"
+      ],
+      [
+        {
+          "name": "lightonai/LightOnOCR-3-4B",
+          "url": "https://huggingface.co/lightonai/LightOnOCR-3-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench"
+      ],
+      [
+        {
+          "name": "numind/NuExtract3",
+          "url": "https://huggingface.co/numind/NuExtract3"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench, HR-Bench-4K"
+      ],
+      [
+        {
+          "name": "inclusionAI/ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench, vstar, HR-Bench-4K"
+      ],
+      [
+        {
+          "name": "microsoft/Sico-GUI-4B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ],
+      [
+        {
+          "name": "microsoft/Fara1.5-4B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-4B"
+        },
+        "Qwen3.5-4B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ]
+    ],
+    "common": [
+      [
+        "MMStar",
+        "MLLM",
+        "65.47",
+        "63.77",
+        "68.67",
+        "66.67",
+        "101.83%",
+        "104.55%",
+        "97.09%"
+      ],
+      [
+        "MMMU",
+        "MLLM",
+        "40.22",
+        "41.36",
+        "53.78",
+        "52.78",
+        "131.23%",
+        "127.62%",
+        "98.14%"
+      ],
+      [
+        "MMBench-EN",
+        "MLLM",
+        "87.40",
+        "84.69",
+        "88.70",
+        "88.90",
+        "101.72%",
+        "104.97%",
+        "100.23%"
+      ],
+      [
+        "HallusionBench",
+        "MLLM",
+        "66.46",
+        "62.88",
+        "71.82",
+        "68.77",
+        "103.48%",
+        "109.37%",
+        "95.75%"
+      ],
+      [
+        "IFEval",
+        "LLM",
+        "82.62",
+        "73.44",
+        "81.52",
+        "80.59",
+        "97.54%",
+        "109.73%",
+        "98.86%"
+      ],
+      [
+        "C-Eval",
+        "LLM",
+        "69.69",
+        "69.36",
+        "71.55",
+        "69.84",
+        "100.22%",
+        "100.70%",
+        "97.61%"
+      ],
+      [
+        "ARC-Challenge",
+        "LLM",
+        "90.78",
+        "90.02",
+        "91.38",
+        "91.21",
+        "100.47%",
+        "101.33%",
+        "99.81%"
+      ],
+      [
+        "BBH",
+        "LLM",
+        "49.04",
+        "47.93",
+        "51.85",
+        "50.37",
+        "102.71%",
+        "105.10%",
+        "97.15%"
+      ],
+      [
+        "MLLM-4 Average",
+        "MLLM",
+        "64.89",
+        "63.17",
+        "70.74",
+        "69.28",
+        "109.56%",
+        "111.63%",
+        "97.80%"
+      ],
+      [
+        "LLM-4 Average",
+        "LLM",
+        "73.03",
+        "70.19",
+        "74.08",
+        "73.00",
+        "100.24%",
+        "104.21%",
+        "98.36%"
+      ],
+      [
+        "Common-8 Average",
+        "All-8",
+        "68.96",
+        "66.68",
+        "72.41",
+        "71.14",
+        "104.90%",
+        "107.92%",
+        "98.08%"
+      ]
+    ],
+    "matrix": [
+      [
+        "Qwen3.5-4B (Base)",
+        "65.47",
+        "40.22",
+        "87.40",
+        "66.46",
+        "82.62",
+        "69.69",
+        "90.78",
+        "49.04",
+        "100.00%"
+      ],
+      [
+        "UniMerge-Qwen3.5-4B-General-10in1-v1 (Merged)",
+        "66.67",
+        "52.78",
+        "88.90",
+        "68.77",
+        "80.59",
+        "69.84",
+        "91.21",
+        "50.37",
+        "104.90%"
+      ],
+      [
+        {
+          "name": "Qwen3.8-4B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-4B-Distill"
+        },
+        "68.67",
+        "53.78",
+        "88.70",
+        "68.45",
+        "71.35",
+        "71.55",
+        "91.38",
+        "51.85",
+        "104.81%"
+      ],
+      [
+        {
+          "name": "NeoHorse-1-4B",
+          "url": "https://huggingface.co/TokenRhythm/NeoHorse-1-4B"
+        },
+        "—",
+        "30.22",
+        "81.90",
+        "69.61",
+        "78.19",
+        "66.20",
+        "91.04",
+        "48.30",
+        "94.57%"
+      ],
+      [
+        {
+          "name": "FrogNano-4B-2609",
+          "url": "https://huggingface.co/microsoft/FrogNano-4B-2609"
+        },
+        "65.40",
+        "40.78",
+        "87.30",
+        "68.24",
+        "80.59",
+        "70.06",
+        "90.61",
+        "48.89",
+        "100.18%"
+      ],
+      [
+        {
+          "name": "Agents-A1-4B",
+          "url": "https://huggingface.co/InternScience/Agents-A1-4B"
+        },
+        "64.80",
+        "39.56",
+        "85.90",
+        "63.20",
+        "75.23",
+        "70.58",
+        "90.78",
+        "48.44",
+        "97.73%"
+      ],
+      [
+        {
+          "name": "DR-Tulu2-4B",
+          "url": "https://huggingface.co/allenai/DR-Tulu2-4B"
+        },
+        "62.93",
+        "40.22",
+        "86.90",
+        "67.40",
+        "—",
+        "69.91",
+        "90.70",
+        "49.19",
+        "99.64%"
+      ],
+      [
+        {
+          "name": "LightOnOCR-3-4B",
+          "url": "https://huggingface.co/lightonai/LightOnOCR-3-4B"
+        },
+        "59.20",
+        "39.56",
+        "84.70",
+        "50.37",
+        "68.39",
+        "69.02",
+        "90.53",
+        "47.85",
+        "92.57%"
+      ],
+      [
+        {
+          "name": "NuExtract3",
+          "url": "https://huggingface.co/numind/NuExtract3"
+        },
+        "60.93",
+        "51.89",
+        "78.40",
+        "45.95",
+        "73.94",
+        "71.10",
+        "91.38",
+        "49.33",
+        "96.71%"
+      ],
+      [
+        {
+          "name": "ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "66.93",
+        "21.11",
+        "83.70",
+        "61.30",
+        "81.52",
+        "69.54",
+        "90.36",
+        "50.52",
+        "92.97%"
+      ],
+      [
+        {
+          "name": "Sico-GUI-4B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-4B"
+        },
+        "66.27",
+        "49.78",
+        "87.80",
+        "71.82",
+        "79.85",
+        "69.91",
+        "90.53",
+        "47.56",
+        "103.40%"
+      ],
+      [
+        {
+          "name": "Fara1.5-4B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-4B"
+        },
+        "58.80",
+        "46.67",
+        "81.60",
+        "62.46",
+        "51.94",
+        "65.68",
+        "82.85",
+        "37.33",
+        "89.71%"
+      ]
+    ],
+    "llm": [
+      [
+        "GSM8K",
+        {
+          "name": "Qwen3.8-4B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-4B-Distill"
+        },
+        "75.28",
+        "92.80",
+        "92.95",
+        "+17.67 pp",
+        "100.16%"
+      ],
+      [
+        "MMLU",
+        {
+          "name": "Qwen3.8-4B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-4B-Distill"
+        },
+        "56.70",
+        "82.88",
+        "78.32",
+        "+21.62 pp",
+        "94.50%"
+      ],
+      [
+        "HumanEval+",
+        {
+          "name": "NeoHorse-1-4B",
+          "url": "https://huggingface.co/TokenRhythm/NeoHorse-1-4B"
+        },
+        "76.83",
+        "77.44",
+        "73.17",
+        "-3.66 pp",
+        "94.49%"
+      ],
+      [
+        "LLM Absorption (Positive Owners Mean)",
+        "3 benchmarks",
+        "—",
+        "—",
+        "—",
+        "—",
+        "96.38%"
+      ]
+    ],
+    "mllm": [
+      [
+        "olmOCR-Bench",
+        {
+          "name": "LightOnOCR-3-4B",
+          "url": "https://huggingface.co/lightonai/LightOnOCR-3-4B"
+        },
+        "44.55",
+        "49.81",
+        "47.92",
+        "+3.37 pp",
+        "96.21%"
+      ],
+      [
+        "HR-Bench-4K",
+        {
+          "name": "ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "72.50",
+        "76.38",
+        "73.62",
+        "+1.12 pp",
+        "96.39%"
+      ],
+      [
+        "ZoomBench",
+        {
+          "name": "ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "47.04",
+        "52.49",
+        "49.88",
+        "+2.84 pp",
+        "95.03%"
+      ],
+      [
+        "vstar",
+        {
+          "name": "ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "79.06",
+        "83.25",
+        "78.53",
+        "-0.53 pp",
+        "94.33%"
+      ],
+      [
+        "MLLM Absorption (Positive Owners Mean)",
+        "4 benchmarks",
+        "—",
+        "—",
+        "—",
+        "—",
+        "95.49%"
+      ],
+      [
+        "ScreenSpot-Pro †",
+        {
+          "name": "Fara1.5-4B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-4B"
+        },
+        "35.42",
+        "31.56",
+        "41.75",
+        "+6.33 pp",
+        "132.29%"
+      ]
+    ],
+    "expertDetails": [
+      [
+        {
+          "name": "Qwen3.8-4B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-4B-Distill"
+        },
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K",
+        "75.28",
+        "92.80",
+        "92.95",
+        "100.16%",
+        "97.33%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "MMLU",
+        "56.70",
+        "82.88",
+        "78.32",
+        "94.50%",
+        ""
+      ],
+      [
+        {
+          "name": "NeoHorse-1-4B",
+          "url": "https://huggingface.co/TokenRhythm/NeoHorse-1-4B"
+        },
+        "LLM",
+        "Tool Use & Research",
+        "HumanEval+",
+        "76.83",
+        "77.44",
+        "73.17",
+        "94.49%",
+        "94.49%"
+      ],
+      [
+        {
+          "name": "FrogNano-4B-2609",
+          "url": "https://huggingface.co/microsoft/FrogNano-4B-2609"
+        },
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+ †",
+        "76.83",
+        "76.83",
+        "73.17",
+        "95.24%",
+        "— †"
+      ],
+      [
+        {
+          "name": "Agents-A1-4B",
+          "url": "https://huggingface.co/InternScience/Agents-A1-4B"
+        },
+        "LLM",
+        "Tool Use & Research",
+        "HumanEval+ †",
+        "76.83",
+        "73.78",
+        "73.17",
+        "99.17%",
+        "— †"
+      ],
+      [
+        {
+          "name": "DR-Tulu2-4B",
+          "url": "https://huggingface.co/allenai/DR-Tulu2-4B"
+        },
+        "LLM",
+        "Tool Use & Research",
+        "MMLU †",
+        "56.70",
+        "49.54",
+        "78.32",
+        "158.09%",
+        "— †"
+      ],
+      [
+        {
+          "name": "LightOnOCR-3-4B",
+          "url": "https://huggingface.co/lightonai/LightOnOCR-3-4B"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench",
+        "44.55",
+        "49.81",
+        "47.92",
+        "96.21%",
+        "96.21%"
+      ],
+      [
+        {
+          "name": "NuExtract3",
+          "url": "https://huggingface.co/numind/NuExtract3"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench",
+        "44.55",
+        "45.06",
+        "47.92",
+        "106.35%",
+        "103.68%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "HR-Bench-4K",
+        "72.50",
+        "72.88",
+        "73.62",
+        "101.02%",
+        ""
+      ],
+      [
+        {
+          "name": "ZoomGain-4B",
+          "url": "https://huggingface.co/inclusionAI/ZoomGain-4B"
+        },
+        "MLLM",
+        "Spatial & High-Res Vision",
+        "ZoomBench",
+        "47.04",
+        "52.49",
+        "49.88",
+        "95.03%",
+        "95.25%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "vstar",
+        "79.06",
+        "83.25",
+        "78.53",
+        "94.33%",
+        ""
+      ],
+      [
+        "",
+        "",
+        "",
+        "HR-Bench-4K",
+        "72.50",
+        "76.38",
+        "73.62",
+        "96.39%",
+        ""
+      ],
+      [
+        {
+          "name": "Sico-GUI-4B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-4B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro †",
+        "35.42",
+        "25.55",
+        "41.75",
+        "163.41%",
+        "— †"
+      ],
+      [
+        {
+          "name": "Fara1.5-4B",
+          "url": "https://huggingface.co/microsoft/Fara1.5-4B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro †",
+        "35.42",
+        "31.56",
+        "41.75",
+        "132.29%",
+        "— †"
+      ]
+    ],
+    "reasoning": [
+      [
+        "GPQA-Diamond",
+        "198",
+        "61.11",
+        "67.68",
+        "+6.57 pp"
+      ],
+      [
+        "MATH-500",
+        "500",
+        "50.40",
+        "78.80",
+        "+28.40 pp"
+      ],
+      [
+        "LiveCodeBench",
+        "175",
+        "28.00",
+        "36.57",
+        "+8.57 pp"
+      ],
+      [
+        "3-Bench Average",
+        "873",
+        "46.50",
+        "61.02",
+        "+14.51 pp"
+      ]
+    ],
+    "specs": [
+      [
+        "Release series",
+        "General-10in1-v1 (1st-Generation Historical Baseline)"
+      ],
+      [
+        "Base model",
+        {
+          "name": "Qwen/Qwen3.5-4B",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
+        }
+      ],
+      [
+        "Architecture",
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      [
+        "Merged experts",
+        "10 (5 General LLM + 5 General MLLM)"
+      ],
+      [
+        "Merge algorithm",
+        "CADS-Flow (training-free activation-calibrated merging)"
+      ],
+      [
+        "Calibration budget",
+        "192 samples per expert (vision + language; text-only experts excluded from vision modules)"
+      ],
+      [
+        "Precision & weights",
+        "BF16 · 2 sharded safetensors files (9.32 GB, 738 tensors)"
+      ],
+      [
+        "License",
+        "Apache-2.0"
+      ]
+    ],
+    "coverage": "Coverage note: All 10 participating experts are evaluated on 7/8 Common-8 benchmarks, with 8/10 coverage on MMStar (NeoHorse-1-4B and DR-Tulu2-4B lack MMStar). Unmeasured cells appear as —.",
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1 --dtype bfloat16 --max-model-len 20480"
+  },
+  "2B": {
+    "model": "inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1",
+    "base": {
+      "name": "Qwen/Qwen3.5-2B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
+    },
+    "headers": {
+      "highlights": [
+        "Metric",
+        "Base",
+        "Merged",
+        "Score / Gain"
+      ],
+      "family": [
+        "Model",
+        "Base",
+        "Method",
+        "Common-8 Ret.",
+        "LLM Abs.",
+        "MLLM Abs.",
+        "Overall Abs.",
+        "16K 3-Bench Avg"
+      ],
+      "roster": [
+        "Expert (HF Repo)",
+        "Base",
+        "Category",
+        "Modality",
+        "Domain",
+        "Evaluation Benchmarks"
+      ],
+      "common": [
+        "Benchmark",
+        "Modality",
+        "Base",
+        "Expert Mean",
+        "Best Expert",
+        "Merged",
+        "Retention (M/B)",
+        "Abs. (M/Mean)",
+        "Abs. (M/Best)"
+      ],
+      "matrix": [
+        "Model",
+        "MMStar",
+        "MMMU",
+        "MMBench-EN",
+        "HallusionBench",
+        "IFEval",
+        "C-Eval",
+        "ARC-Challenge",
+        "BBH",
+        "Retention"
+      ],
+      "llm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "mllm": [
+        "Benchmark",
+        "Best Specialist (Owner)",
+        "Base",
+        "Best Expert",
+        "Merged",
+        "Δ vs Base",
+        "Absorption (M/E)"
+      ],
+      "expertDetails": [
+        "Expert",
+        "Modality",
+        "Domain",
+        "Benchmark",
+        "Base",
+        "Expert",
+        "Merged",
+        "Bench Abs. (M/E)",
+        "Expert Avg Abs."
+      ],
+      "reasoning": [
+        "Benchmark",
+        "Samples",
+        "Base",
+        "Merged",
+        "Δ vs Base"
+      ],
+      "specs": [
+        "Item",
+        "Value"
+      ]
+    },
+    "highlights": [
+      [
+        "General Retention (Common-8)",
+        "60.76",
+        "62.24",
+        "104.91% (+1.48 pp)"
+      ],
+      [
+        "LLM Specialist Absorption (4 owners)",
+        "—",
+        "—",
+        "93.50%"
+      ],
+      [
+        "MLLM Specialist Absorption (1 owners)",
+        "—",
+        "—",
+        "109.59%"
+      ],
+      [
+        "Overall Specialist Absorption (5 owners)",
+        "—",
+        "—",
+        "96.72%"
+      ],
+      [
+        "16K Thinking Reasoning (3-Bench Avg)",
+        "6.09",
+        "35.87",
+        "+29.79 pp"
+      ]
+    ],
+    "family": [
+      [
+        {
+          "name": "UniMerge-Qwen3.5-9B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1"
+        },
+        "Qwen3.5-9B",
+        "CalibFlow (λ_gen=1.0)",
+        "99.35%",
+        "98.67%",
+        "101.86%",
+        "100.04%",
+        "58.06%"
+      ],
+      [
+        {
+          "name": "UniMerge-Qwen3.5-4B-General-10in1-v1",
+          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1"
+        },
+        "Qwen3.5-4B",
+        "CADS-Flow",
+        "104.90%",
+        "96.38%",
+        "95.49%",
+        "95.87%",
+        "61.02%"
+      ],
+      [
+        "UniMerge-Qwen3.5-2B-General-10in1-v1 *(this repo)*",
+        "Qwen3.5-2B",
+        "ModuleFit",
+        "104.91%",
+        "93.50%",
+        "109.59%",
+        "96.72%",
+        "35.87%"
+      ]
+    ],
+    "roster": [
+      [
+        {
+          "name": "empero-ai/Qwen3.8-2B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-2B-Distill"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K, MMLU"
+      ],
+      [
+        {
+          "name": "IndexTeam/Index-Translate-2B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-2B"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "LLM",
+        "Multilingual Translation",
+        "FLORES-200"
+      ],
+      [
+        {
+          "name": "AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B",
+          "url": "https://huggingface.co/AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "allenai/tmax-2b",
+          "url": "https://huggingface.co/allenai/tmax-2b"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+"
+      ],
+      [
+        {
+          "name": "occ-ai/Qwen3.5-2B-Unloop",
+          "url": "https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "LLM",
+        "Instruction Following & Reasoning",
+        "GSM8K"
+      ],
+      [
+        {
+          "name": "infly/Infinity-Parser2-Flash",
+          "url": "https://huggingface.co/infly/Infinity-Parser2-Flash"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench"
+      ],
+      [
+        {
+          "name": "tencent/WePocketModel1.0-2B",
+          "url": "https://huggingface.co/tencent/WePocketModel1.0-2B"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ],
+      [
+        {
+          "name": "typhoon-ai/typhoon-ocr2-2b",
+          "url": "https://huggingface.co/typhoon-ai/typhoon-ocr2-2b"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench"
+      ],
+      [
+        {
+          "name": "AminiTech/Soma-1X-lite",
+          "url": "https://huggingface.co/AminiTech/Soma-1X-lite"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench"
+      ],
+      [
+        {
+          "name": "microsoft/Sico-GUI-2B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-2B"
+        },
+        "Qwen3.5-2B",
+        "General",
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro"
+      ]
+    ],
+    "common": [
+      [
+        "MMStar",
+        "MLLM",
+        "60.07",
+        "56.79",
+        "61.87",
+        "58.67",
+        "97.66%",
+        "103.31%",
+        "94.82%"
+      ],
+      [
+        "MMMU",
+        "MLLM",
+        "35.89",
+        "37.67",
+        "47.11",
+        "48.11",
+        "134.05%",
+        "127.73%",
+        "102.13%"
+      ],
+      [
+        "MMBench-EN",
+        "MLLM",
+        "82.20",
+        "81.47",
+        "86.60",
+        "84.80",
+        "103.16%",
+        "104.09%",
+        "97.92%"
+      ],
+      [
+        "HallusionBench",
+        "MLLM",
+        "67.82",
+        "67.15",
+        "69.30",
+        "68.98",
+        "101.71%",
+        "102.73%",
+        "99.54%"
+      ],
+      [
+        "IFEval",
+        "LLM",
+        "68.02",
+        "52.20",
+        "67.84",
+        "55.27",
+        "81.25%",
+        "105.88%",
+        "81.47%"
+      ],
+      [
+        "C-Eval",
+        "LLM",
+        "54.01",
+        "51.05",
+        "60.03",
+        "57.36",
+        "106.19%",
+        "112.34%",
+        "95.54%"
+      ],
+      [
+        "ARC-Challenge",
+        "LLM",
+        "80.46",
+        "77.97",
+        "83.62",
+        "82.25",
+        "102.23%",
+        "105.49%",
+        "98.36%"
+      ],
+      [
+        "BBH",
+        "LLM",
+        "37.63",
+        "39.32",
+        "43.26",
+        "42.52",
+        "112.99%",
+        "108.14%",
+        "98.29%"
+      ],
+      [
+        "MLLM-4 Average",
+        "MLLM",
+        "61.49",
+        "60.77",
+        "66.22",
+        "65.14",
+        "109.15%",
+        "109.46%",
+        "98.60%"
+      ],
+      [
+        "LLM-4 Average",
+        "LLM",
+        "60.03",
+        "55.14",
+        "63.69",
+        "59.35",
+        "100.67%",
+        "107.96%",
+        "93.42%"
+      ],
+      [
+        "Common-8 Average",
+        "All-8",
+        "60.76",
+        "57.95",
+        "64.95",
+        "62.24",
+        "104.91%",
+        "108.71%",
+        "96.01%"
+      ]
+    ],
+    "matrix": [
+      [
+        "Qwen3.5-2B (Base)",
+        "60.07",
+        "35.89",
+        "82.20",
+        "67.82",
+        "68.02",
+        "54.01",
+        "80.46",
+        "37.63",
+        "100.00%"
+      ],
+      [
+        "UniMerge-Qwen3.5-2B-General-10in1-v1 (Merged)",
+        "58.67",
+        "48.11",
+        "84.80",
+        "68.98",
+        "55.27",
+        "57.36",
+        "82.25",
+        "42.52",
+        "104.91%"
+      ],
+      [
+        {
+          "name": "Qwen3.8-2B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-2B-Distill"
+        },
+        "61.40",
+        "30.33",
+        "80.60",
+        "67.19",
+        "39.19",
+        "17.09",
+        "71.67",
+        "42.52",
+        "84.40%"
+      ],
+      [
+        {
+          "name": "Index-Translate-2B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-2B"
+        },
+        "39.80",
+        "23.22",
+        "73.30",
+        "62.88",
+        "40.67",
+        "41.23",
+        "68.34",
+        "32.30",
+        "77.47%"
+      ],
+      [
+        {
+          "name": "qwen-3.5-sql-27B-Distill-2B",
+          "url": "https://huggingface.co/AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B"
+        },
+        "54.60",
+        "34.56",
+        "78.80",
+        "66.98",
+        "57.30",
+        "54.53",
+        "74.74",
+        "38.52",
+        "95.28%"
+      ],
+      [
+        {
+          "name": "tmax-2b",
+          "url": "https://huggingface.co/allenai/tmax-2b"
+        },
+        "59.60",
+        "32.00",
+        "81.30",
+        "67.93",
+        "66.17",
+        "55.20",
+        "80.89",
+        "37.78",
+        "98.48%"
+      ],
+      [
+        {
+          "name": "Qwen3.5-2B-Unloop",
+          "url": "https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop"
+        },
+        "61.87",
+        "37.44",
+        "82.80",
+        "68.03",
+        "67.84",
+        "54.75",
+        "81.40",
+        "40.44",
+        "102.26%"
+      ],
+      [
+        {
+          "name": "Infinity-Parser2-Flash",
+          "url": "https://huggingface.co/infly/Infinity-Parser2-Flash"
+        },
+        "58.27",
+        "45.78",
+        "84.70",
+        "65.09",
+        "52.13",
+        "55.57",
+        "80.46",
+        "42.07",
+        "101.86%"
+      ],
+      [
+        {
+          "name": "WePocketModel1.0-2B",
+          "url": "https://huggingface.co/tencent/WePocketModel1.0-2B"
+        },
+        "59.73",
+        "47.11",
+        "86.60",
+        "68.14",
+        "57.67",
+        "60.03",
+        "83.62",
+        "41.93",
+        "105.98%"
+      ],
+      [
+        {
+          "name": "typhoon-ocr2-2b",
+          "url": "https://huggingface.co/typhoon-ai/typhoon-ocr2-2b"
+        },
+        "58.33",
+        "44.89",
+        "83.80",
+        "67.30",
+        "63.22",
+        "58.69",
+        "81.06",
+        "43.26",
+        "105.08%"
+      ],
+      [
+        {
+          "name": "Soma-1X-lite",
+          "url": "https://huggingface.co/AminiTech/Soma-1X-lite"
+        },
+        "52.67",
+        "43.44",
+        "82.50",
+        "68.66",
+        "19.78",
+        "57.13",
+        "79.61",
+        "37.04",
+        "92.82%"
+      ],
+      [
+        {
+          "name": "Sico-GUI-2B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-2B"
+        },
+        "61.60",
+        "37.89",
+        "80.30",
+        "69.30",
+        "58.04",
+        "56.32",
+        "77.90",
+        "37.33",
+        "99.20%"
+      ]
+    ],
+    "llm": [
+      [
+        "GSM8K",
+        {
+          "name": "Qwen3.8-2B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-2B-Distill"
+        },
+        "20.92",
+        "76.04",
+        "79.76",
+        "+58.84 pp",
+        "104.89%"
+      ],
+      [
+        "MMLU",
+        {
+          "name": "Qwen3.8-2B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-2B-Distill"
+        },
+        "33.68",
+        "68.63",
+        "69.40",
+        "+35.72 pp",
+        "101.13%"
+      ],
+      [
+        "FLORES-200",
+        {
+          "name": "Index-Translate-2B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-2B"
+        },
+        "54.17",
+        "60.45",
+        "53.60",
+        "-0.57 pp",
+        "88.67%"
+      ],
+      [
+        "HumanEval+",
+        {
+          "name": "tmax-2b",
+          "url": "https://huggingface.co/allenai/tmax-2b"
+        },
+        "51.22",
+        "53.05",
+        "42.07",
+        "-9.15 pp",
+        "79.31%"
+      ],
+      [
+        "LLM Absorption (Positive Owners Mean)",
+        "4 benchmarks",
+        "—",
+        "—",
+        "—",
+        "—",
+        "93.50%"
+      ]
+    ],
+    "mllm": [
+      [
+        "olmOCR-Bench",
+        {
+          "name": "Soma-1X-lite",
+          "url": "https://huggingface.co/AminiTech/Soma-1X-lite"
+        },
+        "46.53",
+        "46.67",
+        "51.15",
+        "+4.62 pp",
+        "109.59%"
+      ],
+      [
+        "MLLM Absorption (Positive Owners Mean)",
+        "1 benchmark",
+        "—",
+        "—",
+        "—",
+        "—",
+        "109.59%"
+      ],
+      [
+        "ScreenSpot-Pro †",
+        {
+          "name": "WePocketModel1.0-2B",
+          "url": "https://huggingface.co/tencent/WePocketModel1.0-2B"
+        },
+        "24.48",
+        "22.33",
+        "22.14",
+        "-2.34 pp",
+        "99.14%"
+      ]
+    ],
+    "expertDetails": [
+      [
+        {
+          "name": "Qwen3.8-2B-Distill",
+          "url": "https://huggingface.co/empero-ai/Qwen3.8-2B-Distill"
+        },
+        "LLM",
+        "Math & Reasoning",
+        "GSM8K",
+        "20.92",
+        "76.04",
+        "79.76",
+        "104.89%",
+        "103.01%"
+      ],
+      [
+        "",
+        "",
+        "",
+        "MMLU",
+        "33.68",
+        "68.63",
+        "69.40",
+        "101.13%",
+        ""
+      ],
+      [
+        {
+          "name": "Index-Translate-2B",
+          "url": "https://huggingface.co/IndexTeam/Index-Translate-2B"
+        },
+        "LLM",
+        "Multilingual Translation",
+        "FLORES-200",
+        "54.17",
+        "60.45",
+        "53.60",
+        "88.67%",
+        "88.67%"
+      ],
+      [
+        {
+          "name": "qwen-3.5-sql-27B-Distill-2B",
+          "url": "https://huggingface.co/AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B"
+        },
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+ †",
+        "51.22",
+        "37.80",
+        "42.07",
+        "111.30%",
+        "— †"
+      ],
+      [
+        {
+          "name": "tmax-2b",
+          "url": "https://huggingface.co/allenai/tmax-2b"
+        },
+        "LLM",
+        "Code & Reasoning",
+        "HumanEval+",
+        "51.22",
+        "53.05",
+        "42.07",
+        "79.31%",
+        "79.31%"
+      ],
+      [
+        {
+          "name": "Qwen3.5-2B-Unloop",
+          "url": "https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop"
+        },
+        "LLM",
+        "Instruction Following & Reasoning",
+        "GSM8K",
+        "20.92",
+        "63.00",
+        "79.76",
+        "126.60%",
+        "126.60%"
+      ],
+      [
+        {
+          "name": "Infinity-Parser2-Flash",
+          "url": "https://huggingface.co/infly/Infinity-Parser2-Flash"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench †",
+        "46.53",
+        "42.46",
+        "51.15",
+        "120.46%",
+        "— †"
+      ],
+      [
+        {
+          "name": "WePocketModel1.0-2B",
+          "url": "https://huggingface.co/tencent/WePocketModel1.0-2B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro †",
+        "24.48",
+        "22.33",
+        "22.14",
+        "99.14%",
+        "— †"
+      ],
+      [
+        {
+          "name": "typhoon-ocr2-2b",
+          "url": "https://huggingface.co/typhoon-ai/typhoon-ocr2-2b"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench †",
+        "46.53",
+        "44.94",
+        "51.15",
+        "113.81%",
+        "— †"
+      ],
+      [
+        {
+          "name": "Soma-1X-lite",
+          "url": "https://huggingface.co/AminiTech/Soma-1X-lite"
+        },
+        "MLLM",
+        "Document OCR & Parsing",
+        "olmOCR-Bench",
+        "46.53",
+        "46.67",
+        "51.15",
+        "109.59%",
+        "109.59%"
+      ],
+      [
+        {
+          "name": "Sico-GUI-2B",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-2B"
+        },
+        "MLLM",
+        "GUI & Web Agent",
+        "ScreenSpot-Pro †",
+        "24.48",
+        "22.01",
+        "22.14",
+        "100.58%",
+        "— †"
+      ]
+    ],
+    "reasoning": [
+      [
+        "GPQA-Diamond",
+        "198",
+        "4.55",
+        "28.28",
+        "+23.73 pp"
+      ],
+      [
+        "MATH-500",
+        "500",
+        "12.00",
+        "62.20",
+        "+50.20 pp"
+      ],
+      [
+        "LiveCodeBench",
+        "175",
+        "1.71",
+        "17.14",
+        "+15.43 pp"
+      ],
+      [
+        "3-Bench Average",
+        "873",
+        "6.09",
+        "35.87",
+        "+29.79 pp"
+      ]
+    ],
+    "specs": [
+      [
+        "Release series",
+        "General-10in1-v1 (1st-Generation Historical Baseline)"
+      ],
+      [
+        "Base model",
+        {
+          "name": "Qwen/Qwen3.5-2B",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
+        }
+      ],
+      [
+        "Architecture",
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      [
+        "Merged experts",
+        "10 (5 General LLM + 5 General MLLM)"
+      ],
+      [
+        "Merge algorithm",
+        "ModuleFit (block-wise activation reconstruction merging)"
+      ],
+      [
+        "Calibration budget",
+        "256 samples per expert (vision + language)"
+      ],
+      [
+        "Precision & weights",
+        "BF16 · Single model.safetensors file (4.55 GB, 632 tensors)"
+      ],
+      [
+        "License",
+        "Apache-2.0"
+      ]
+    ],
+    "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=512)\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1 --dtype bfloat16 --max-model-len 20480"
   }
 }
 </script>
@@ -3708,22 +6576,22 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"qcf568/DefakerOne2","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":7265,"likes":1,"lic":"Apache-2.0","bench":"Visual Forgery & Deepfake Detection 2B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
 {"repo":"THUSI-Lab/GameScaling-2B-S3","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"game_interactive","modality":"MLLM","dl30":4422,"likes":16,"lic":"Apache-2.0","bench":"OpenHA / ViZDoom","benchesA":["Game-Action-Probe"],"releasedIn":[]},
 {"repo":"tencent/WeMM-Video-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":4692,"likes":31,"lic":"Apache-2.0","bench":"Bilingual Audio-Video Understanding 2B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
-{"repo":"typhoon-ai/typhoon-ocr2-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":3149,"likes":20,"lic":"Apache-2.0","bench":"Thai/EN Layout, Table & Formula OCR 2B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1"]},
-{"repo":"tencent/WePocketModel1.0-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":4443,"likes":5,"lic":"Apache-2.0","bench":"Tencent On-Device Mobile Pocket Agent 2B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1"]},
-{"repo":"infly/Infinity-Parser2-Flash","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":1910,"likes":43,"lic":"Apache-2.0","bench":"High-Speed Document, Formula & Chem OCR 2B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1"]},
-{"repo":"AminiTech/Soma-1X-lite","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":3099,"likes":50,"lic":"Apache-2.0","bench":"Multilingual Doc Intelligence · OmniParse 84.4","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1"]},
+{"repo":"typhoon-ai/typhoon-ocr2-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":3149,"likes":20,"lic":"Apache-2.0","bench":"Thai/EN Layout, Table & Formula OCR 2B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"tencent/WePocketModel1.0-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":4443,"likes":5,"lic":"Apache-2.0","bench":"Tencent On-Device Mobile Pocket Agent 2B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"infly/Infinity-Parser2-Flash","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":1910,"likes":43,"lic":"Apache-2.0","bench":"High-Speed Document, Formula & Chem OCR 2B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"AminiTech/Soma-1X-lite","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":3099,"likes":50,"lic":"Apache-2.0","bench":"Multilingual Doc Intelligence · OmniParse 84.4","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"tencent/WeMM-Ecom-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"ecommerce","modality":"MLLM","dl30":3988,"likes":8,"lic":"Apache-2.0","bench":"Multimodal E-Commerce","benchesA":["EcomMM-test"],"releasedIn":[]},
-{"repo":"AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":595,"likes":6,"lic":"Apache-2.0","bench":"27B→2B SQL & Code Synthesis","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1"]},
-{"repo":"empero-ai/Qwen3.8-2B-Distill","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"math_formal","modality":"LLM","dl30":3096,"likes":61,"lic":"Apache-2.0","bench":"Qwen3.8→2B CoT Reasoning Distill","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1"]},
-{"repo":"allenai/tmax-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1605,"likes":6,"lic":"Apache-2.0","bench":"Autonomous Terminal & Shell Agent 2B","benchesA":["HumanEval-Plus"],"releasedIn":["General-10in1"]},
-{"repo":"IndexTeam/Index-Translate-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":1379,"likes":84,"lic":"Apache-2.0","bench":"On-Device 150-Language Translation SOTA 2B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
+{"repo":"AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":595,"likes":6,"lic":"Apache-2.0","bench":"27B→2B SQL & Code Synthesis","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"empero-ai/Qwen3.8-2B-Distill","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"math_formal","modality":"LLM","dl30":3096,"likes":61,"lic":"Apache-2.0","bench":"Qwen3.8→2B CoT Reasoning Distill","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"allenai/tmax-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1605,"likes":6,"lic":"Apache-2.0","bench":"Autonomous Terminal & Shell Agent 2B","benchesA":["HumanEval-Plus"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"IndexTeam/Index-Translate-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":1379,"likes":84,"lic":"Apache-2.0","bench":"On-Device 150-Language Translation SOTA 2B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":["General-10in1-v1"]},
 {"repo":"TMaxxx/tmax-2b-v1.1","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1506,"likes":0,"lic":"Apache-2.0","bench":"Edge DPPO Terminal CLI Agent v1.1 2B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
 {"repo":"okolxc/openmythos-2b-edge","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"math_formal","modality":"LLM","dl30":334,"likes":2,"lic":"Apache-2.0","bench":"Edge Reasoning SFT + GRPO 2B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":[]},
-{"repo":"moganai/MoganOCR-TR","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":482,"likes":15,"lic":"Apache-2.0","bench":"MD + HTML + LaTeX","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1"]},
+{"repo":"moganai/MoganOCR-TR","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":482,"likes":15,"lic":"Apache-2.0","bench":"MD + HTML + LaTeX","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v2"]},
 {"repo":"KRLabsOrg/lettucedect-v2-qwen-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":1327,"likes":4,"lic":"Apache-2.0","bench":"Span-Level RAG / Code / Tool Hallucination Detector 2B","benchesA":["IFEval","WildGuard-Test"],"releasedIn":[]},
 {"repo":"AI45Research/AgentDoG2-Qwen3.5-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B-Base","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":976,"likes":0,"lic":"Apache-2.0","bench":"Lightweight 2B Agent Trajectory Risk Guardrail","benchesA":["IFEval","WildGuard-Test"],"releasedIn":[]},
 {"repo":"infgrad/Prism-Qwen3.5-Reranker-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":758,"likes":2,"lic":"MIT","bench":"Lightweight Agentic Evidence Reranker 2B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"microsoft/Sico-GUI-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":2816,"likes":7,"lic":"MIT","bench":"GUI 41.1 vs 12.1","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
+{"repo":"microsoft/Sico-GUI-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":2816,"likes":7,"lic":"MIT","bench":"GUI 41.1 vs 12.1","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v1"]},
 {"repo":"ai-forever/FRIDA-Embeddings-V2-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":832,"likes":16,"lic":"MIT","bench":"Dense + Late-Interaction Two-Stage Retrieval 2B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"IndexTeam/Index-Nailong-2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":937,"likes":7,"lic":"Apache-2.0","bench":"On-Device 256K Long-Document Translation 2B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"Jackrong/Qwen3.5-2B-Claude-4.6-Opus-Reasoning-Distilled","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"math_formal","modality":"LLM","dl30":498,"likes":13,"lic":"Apache-2.0","bench":"Claude-4.6-Opus CoT Reasoning Distill 2B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond","MathVista"],"releasedIn":[]},
@@ -3737,37 +6605,37 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"sonomoshq/atlas-filing-qwen35-2b-lora","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"finance_law","modality":"LLM","dl30":224,"likes":1,"lic":"Apache-2.0","bench":"Financial Filing & Compliance Extraction","benchesA":["FinEval","FinQA"],"releasedIn":[]},
 {"repo":"experimentalmachines/Qwen3.5-2B-MobileAgent-Dev-AndroidControlOnly","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":179,"likes":0,"lic":"Apache-2.0","bench":"MobileAgent AndroidControl LoRA","benchesA":["ScreenSpot-Pro"],"releasedIn":[]},
 {"repo":"FineEnvs/Qwen3.5-2B-FineProof-RL","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"math_formal","modality":"LLM","dl30":84,"likes":0,"lic":"Apache-2.0","bench":"Olympiad Proof Rubric 0.464","benchesA":["AIME-2025","MATH-500"],"releasedIn":[]},
-{"repo":"occ-ai/Qwen3.5-2B-Unloop","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":187,"likes":5,"lic":"Apache-2.0","bench":"Repetition & Overthinking Suppression 2B","benchesA":["IFEval","Multi-IF"],"releasedIn":["General-10in1"]},
+{"repo":"occ-ai/Qwen3.5-2B-Unloop","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":187,"likes":5,"lic":"Apache-2.0","bench":"Repetition & Overthinking Suppression 2B","benchesA":["IFEval","Multi-IF"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"pleroy214/qwen3.5-2b-triage-chsa","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"medical_bio","modality":"LLM","dl30":110,"likes":1,"lic":"Apache-2.0","bench":"Clinical Medical Triage QA 2B","benchesA":["MedQA-test","MedMCQA-val"],"releasedIn":[]},
 {"repo":"experimentalmachines/Qwen3.5-2B-MobileAgent-Dev-MultiSource","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":140,"likes":0,"lic":"Apache-2.0","bench":"MobileAgent MultiSource LoRA","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
 {"repo":"trl-lab/qwen3.5-2b-grpo-synsql","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":89,"likes":3,"lic":"Apache-2.0","bench":"Verifiable SQL Execution GRPO","benchesA":["HumanEval-Plus"],"releasedIn":[]},
-{"repo":"trl-lab/qwen3.5-2b-grpo-sqale","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":82,"likes":6,"lic":"Apache-2.0","bench":"Structured Query & Tool RL 2B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1"]},
+{"repo":"trl-lab/qwen3.5-2b-grpo-sqale","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":82,"likes":6,"lic":"Apache-2.0","bench":"Structured Query & Tool RL 2B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1-v2"]},
 {"repo":"FINAL-Bench/Darwin-2B-Opus-LoRA","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":55,"likes":20,"lic":"Apache-2.0","bench":"Opus Style & Expressive Reasoning 2B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"ostris/caption_grounding_2B","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":241,"likes":14,"lic":"Apache-2.0","bench":"Rising Grounding","benchesA":["RefCOCO-Suite","HRBench-8k"],"releasedIn":[]},
 {"repo":"Sagicc/Occam-2B-CCoT","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":17,"likes":6,"lic":"CC-BY-4.0","bench":"Concise Chain-of-Thought & Natural Style","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"MDK-YLC/Qwen3.5-2B-WMT26-Ukrainian-LoRA","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":23,"likes":2,"lic":"MIT","bench":"WMT26 Multilingual Translation LoRA","benchesA":["FLORES-200"],"releasedIn":[]},
 {"repo":"Akanyz/Cyber42","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"security_web3","modality":"LLM","dl30":0,"likes":1,"lic":"Apache-2.0","bench":"Cybersecurity Assistant LoRA 2B","benchesA":["CyberSecEval"],"releasedIn":[]},
 {"repo":"datalab-to/chandra-ocr-2","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":893079,"likes":623,"lic":"openrail","bench":"90+ Lang OCR SOTA · 995K DL · 615★","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":[]},
-{"repo":"ccore/Qwen3.5-4B-3D-Coder","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":604760,"likes":1069,"lic":"Apache-2.0","bench":"Viral #1 4B General & Three.js 3D Coding Specialist","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1"]},
-{"repo":"llamaindex/OCRia-1","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":266791,"likes":150,"lic":"Other","bench":"ParseBench-2 Open SOTA","benchesA":["DocVQA-val","ChartQA-test","olmOCR-bench"],"releasedIn":["General-10in1"]},
-{"repo":"empero-ai/Qwen3.8-4B-Distill","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"math_formal","modality":"LLM","dl30":121446,"likes":79,"lic":"Apache-2.0","bench":"MMLU +19.9 pp · GSM8K -6.5 pp","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1"]},
+{"repo":"ccore/Qwen3.5-4B-3D-Coder","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":604760,"likes":1069,"lic":"Apache-2.0","bench":"Viral #1 4B General & Three.js 3D Coding Specialist","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1-v2"]},
+{"repo":"llamaindex/OCRia-1","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":266791,"likes":150,"lic":"Other","bench":"ParseBench-2 Open SOTA","benchesA":["DocVQA-val","ChartQA-test","olmOCR-bench"],"releasedIn":["General-10in1-v2"]},
+{"repo":"empero-ai/Qwen3.8-4B-Distill","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"math_formal","modality":"LLM","dl30":121446,"likes":79,"lic":"Apache-2.0","bench":"MMLU +19.9 pp · GSM8K -6.5 pp","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"ccore/Qwen3.5-4B-GLB-3D-Coder","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":55853,"likes":353,"lic":"Apache-2.0","bench":"Text-to-Editable GLB 3D Procedural Code 4B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
 {"repo":"ccore/CCORE-Web-Coder-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B-Base","tier":"general","domain":"coding_swe","modality":"LLM","dl30":32020,"likes":97,"lic":"Apache-2.0","bench":"Single-File React / HTML / Slide Frontend Coder 4B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
-{"repo":"lightonai/LightOnOCR-3-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":27247,"likes":162,"lic":"Apache-2.0","bench":"Apache-2.0 High-Accuracy Doc & Table OCR 4B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1"]},
-{"repo":"numind/NuExtract3","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":20780,"likes":407,"lic":"Apache-2.0","bench":"ExtractBench · 1.68M DL","benchesA":["DocVQA-val","InfoVQA-val","olmOCR-bench","JSON-Schema-Pass"],"releasedIn":["General-10in1"]},
-{"repo":"h2oai/h2o-lightning-4b","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":5486,"likes":116,"lic":"Apache-2.0","bench":"Typed Decision & Policy Record Routing","benchesA":["JSON-Schema-Pass"],"releasedIn":["General-10in1"]},
-{"repo":"InternScience/Agents-A1-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":87837,"likes":112,"lic":"Apache-2.0","bench":"Long-Horizon General Multi-Tool Assistant 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":[]},
+{"repo":"lightonai/LightOnOCR-3-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":27247,"likes":162,"lic":"Apache-2.0","bench":"Apache-2.0 High-Accuracy Doc & Table OCR 4B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"numind/NuExtract3","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":20780,"likes":407,"lic":"Apache-2.0","bench":"ExtractBench · 1.68M DL","benchesA":["DocVQA-val","InfoVQA-val","olmOCR-bench","JSON-Schema-Pass"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"h2oai/h2o-lightning-4b","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":5486,"likes":116,"lic":"Apache-2.0","bench":"Typed Decision & Policy Record Routing","benchesA":["JSON-Schema-Pass"],"releasedIn":["General-10in1-v2"]},
+{"repo":"InternScience/Agents-A1-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":87837,"likes":112,"lic":"Apache-2.0","bench":"Long-Horizon General Multi-Tool Assistant 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1-v1"]},
 {"repo":"q-future/Q-ReAlign-Lite-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":9877,"likes":2,"lic":"Apache-2.0","bench":"Image & Video Visual Quality / Aesthetics SOTA","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
 {"repo":"enfuse/smol-tools-4b-16k","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":11839,"likes":1,"lic":"Apache-2.0","bench":"16K Long-Context Reliable Function Calling 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":[]},
 {"repo":"vultr/VultronRetrieverCore-Qwen3.5-4.5B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":6591,"likes":4,"lic":"Apache-2.0","bench":"6-Language Visual Document ColBERT Retriever 4B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"Qwen/Qwen-Drive-1.0-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"embodied_robotics","modality":"MLLM","dl30":6776,"likes":240,"lic":"Apache-2.0","bench":"Official Qwen Autonomous Driving 3D Planning 4B","benchesA":["ViewSpatial-Bench","EmbSpatial"],"releasedIn":[]},
-{"repo":"allenai/DR-Tulu2-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":9579,"likes":99,"lic":"Apache-2.0","bench":"Deep Research Tool RL · Trend 23","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":[]},
-{"repo":"tencent/WePocketModel1.0-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":5187,"likes":16,"lic":"Apache-2.0","bench":"Tencent Edge Personal Multimodal Agent 4B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1"]},
+{"repo":"allenai/DR-Tulu2-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":9579,"likes":99,"lic":"Apache-2.0","bench":"Deep Research Tool RL · Trend 23","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1-v1"]},
+{"repo":"tencent/WePocketModel1.0-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":5187,"likes":16,"lic":"Apache-2.0","bench":"Tencent Edge Personal Multimodal Agent 4B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v2"]},
 {"repo":"nvidia/NV-Reason-CT","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"medical_bio","modality":"MLLM","dl30":3749,"likes":99,"lic":"openmdw-1.1","bench":"NVIDIA 3D Chest/Abdomen CT Radiology CoT SOTA","benchesA":["MedQA-test","VQA-RAD-test"],"releasedIn":[]},
 {"repo":"tencent/OmniEVIE-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":4502,"likes":137,"lic":"Apache-2.0","bench":"Omni Multi-Vector Retrieval · MMEB 190-Task #1","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"tencent/WeMM-Ecom-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"ecommerce","modality":"MLLM","dl30":3888,"likes":7,"lic":"Apache-2.0","bench":"Multimodal E-Commerce","benchesA":["EcomMM-test"],"releasedIn":[]},
 {"repo":"maritaca-ai/S5-nano","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":2362,"likes":87,"lic":"Apache-2.0","bench":"Portuguese / Brazilian Cultural & General Specialist 4B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"TokenRhythm/NeoHorse-1-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":2317,"likes":198,"lic":"Apache-2.0","bench":"Recursive Self-Evolving Tool & Coding Agent 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1"]},
+{"repo":"TokenRhythm/NeoHorse-1-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":2317,"likes":198,"lic":"Apache-2.0","bench":"Recursive Self-Evolving Tool & Coding Agent 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"BAAI/AREX-Turbo","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":2012,"likes":54,"lic":"Apache-2.0","bench":"Long-Horizon BrowseComp / GAIA Agent","benchesA":["BFCL-v4"],"releasedIn":[]},
 {"repo":"IMLIULIAN/qwen3.5-4b-memory-v2","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":3026,"likes":1,"lic":"Apache-2.0","bench":"Conversational Agent Memory Compression Module 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":[]},
 {"repo":"xiaomi-research/xiaomi-lens-0","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":2794,"likes":86,"lic":"Apache-2.0","bench":"Reasoning Grounding & Pixel Segmentation 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
@@ -3777,24 +6645,24 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"allenai/tmax-4b","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1775,"likes":8,"lic":"Apache-2.0","bench":"Autonomous Terminal & Shell Agent 4B","benchesA":["HumanEval-Plus"],"releasedIn":[]},
 {"repo":"Minthy/ToriiGate-0.5","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B-Base","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":2179,"likes":120,"lic":"MIT","bench":"Fine-Grained Illustration & Screenshot Captioner 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
 {"repo":"SalahALHaismawi/Nuqta-Arabic-OCR-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":2320,"likes":6,"lic":"Apache-2.0","bench":"Multilingual / Arabic Dense OCR 4B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":[]},
-{"repo":"microsoft/FrogNano-4B-2609","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":8924,"likes":190,"lic":"Apache-2.0","bench":"Microsoft Official 131K Repo-Level Coding RL Agent 4B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
+{"repo":"microsoft/FrogNano-4B-2609","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":8924,"likes":190,"lic":"Apache-2.0","bench":"Microsoft Official 131K Repo-Level Coding RL Agent 4B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1-v1"]},
 {"repo":"tencent/WeMM-Video-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":2596,"likes":9,"lic":"Apache-2.0","bench":"Edge Bilingual Audio-Video Understanding 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
-{"repo":"microsoft/Fara1.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":1284,"likes":58,"lic":"MIT","bench":"Web Browser CUA · 12.7K All-Time DL","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
+{"repo":"microsoft/Fara1.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":1284,"likes":58,"lic":"MIT","bench":"Web Browser CUA · 12.7K All-Time DL","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v1"]},
 {"repo":"Tiiny/OpenFrogNano-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1722,"likes":12,"lic":"Apache-2.0","bench":"SWE-bench-Verified 61.33%","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
 {"repo":"athrael-soju/colqwen3.5-4.5B-v3","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":1123,"likes":17,"lic":"Apache-2.0","bench":"ColQwen Document Retrieval Adapter","benchesA":["RULER","FRAMES"],"releasedIn":[]},
 {"repo":"KORMo-VL/KORMo-Web-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":1034,"likes":67,"lic":"Apache-2.0","bench":"Online-Mind2Web 42.3","benchesA":["ScreenSpot-Pro"],"releasedIn":[]},
 {"repo":"McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":3024,"likes":1,"lic":"CC-BY-4.0","bench":"50 African Languages Multilingual Specialist 4B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"occ-ai/OCC-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":1782,"likes":82,"lic":"Apache-2.0","bench":"Multi-Turn Interactive Tool & Search Assistant 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1"]},
+{"repo":"occ-ai/OCC-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":1782,"likes":82,"lic":"Apache-2.0","bench":"Multi-Turn Interactive Tool & Search Assistant 4B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":["General-10in1-v2"]},
 {"repo":"microsoft/UserRepGen-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":1220,"likes":28,"lic":"MIT","bench":"Microsoft User Preference & Persona Profiler 4B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"tencent/WeMM-Embedding-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":1229,"likes":37,"lic":"other","bench":"Balanced Multimodal Dense Embedding 4B (2560D)","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"math_formal","modality":"LLM","dl30":818,"likes":39,"lic":"Apache-2.0","bench":"DeepSeek-V4 Edge Reasoning CoT Distill 4B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":[]},
 {"repo":"tencent/EVIE-4.5B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":1130,"likes":42,"lic":"Apache-2.0","bench":"Visual Document Multi-Vector Retrieval · ViDoRe #1","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"inclusionAI/ZoomGain-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":371,"likes":12,"lic":"Unspecified","bench":"Global-to-Zoom Fine-Grained Detail RL 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":["General-10in1"]},
+{"repo":"inclusionAI/ZoomGain-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":371,"likes":12,"lic":"Unspecified","bench":"Global-to-Zoom Fine-Grained Detail RL 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"allenai/molmoweb2_4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":2306,"likes":11,"lic":"Apache-2.0","bench":"WebVoyager / Mind2Web","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
 {"repo":"Merlin-Research/Qwen3.5-4B-Safety-Thinking","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":1105,"likes":21,"lic":"Apache-2.0","bench":"1M-Context Explicit Safety Reasoning Guard 4B","benchesA":["IFEval","WildGuard-Test"],"releasedIn":[]},
 {"repo":"AI45Research/AgentDoG-Step-Qwen3.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B-Base","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":1218,"likes":0,"lic":"Apache-2.0","bench":"Shanghai AI Lab Per-Step Agent Action Guardrail 4B","benchesA":["IFEval","WildGuard-Test"],"releasedIn":[]},
 {"repo":"Journey9ni/SpatialStack-Qwen3.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":329,"likes":1,"lic":"Apache-2.0","bench":"3D Geometry-Stream Spatial Reasoning 4B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
-{"repo":"microsoft/Sico-GUI-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":3752,"likes":92,"lic":"MIT","bench":"GUI 54.3 · Trend #1","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
+{"repo":"microsoft/Sico-GUI-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":3752,"likes":92,"lic":"MIT","bench":"GUI 54.3 · Trend #1","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v1"]},
 {"repo":"AI45Research/AgentDoG2-Qwen3.5-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B-Base","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":1012,"likes":0,"lic":"Apache-2.0","bench":"Shanghai AI Lab Long-Horizon Agent Safety Guard 4B","benchesA":["IFEval","WildGuard-Test"],"releasedIn":[]},
 {"repo":"lhpku20010120/Omni-Edu-4B","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B-Base","tier":"general","domain":"math_formal","modality":"MLLM","dl30":566,"likes":5,"lic":"Apache-2.0","bench":"Edge Multimodal Education & Problem-Solving 4B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond","MathVista"],"releasedIn":[]},
 {"repo":"LightOriginsHQ/LightNav-0.5","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"embodied_robotics","modality":"MLLM","dl30":1214,"likes":33,"lic":"other","bench":"Open-World Cross-Embodiment Visual Navigation 4B","benchesA":["ViewSpatial-Bench","EmbSpatial"],"releasedIn":[]},
@@ -3830,36 +6698,36 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"SL-AI/GRaPE-2-Mini","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"math_formal","modality":"MLLM","dl30":46,"likes":13,"lic":"Apache-2.0","bench":"Science & Math Exploration Reasoning","benchesA":["GPQA-Diamond","MATH-500"],"releasedIn":[]},
 {"repo":"wflying/Qwen3.5-4B-RL-IF-CC-NGRPO","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":22,"likes":0,"lic":"Apache-2.0","bench":"Hard Content-Constrained IFEval · 30K","benchesA":["IFEval","Multi-IF"],"releasedIn":[]},
 {"repo":"ornith-ai/Ornith-1.0-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":760002,"likes":563,"lic":"MIT","bench":"High-Throughput General Reasoning & Coding Self-RL 9B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
-{"repo":"ornith-ai/Ornith-1.5-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":513448,"likes":619,"lic":"MIT","bench":"Autonomous Coding & Terminal Self-RL · #1 Popular","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1"]},
-{"repo":"XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":23537,"likes":722,"lic":"MIT","bench":"SWE-Pro 44.6 · 711★","benchesA":["HumanEval-Plus","LiveCodeBench","BFCL-v4"],"releasedIn":[]},
+{"repo":"ornith-ai/Ornith-1.5-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":513448,"likes":619,"lic":"MIT","bench":"Autonomous Coding & Terminal Self-RL · #1 Popular","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
+{"repo":"XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":23537,"likes":722,"lic":"MIT","bench":"SWE-Pro 44.6 · 711★","benchesA":["HumanEval-Plus","LiveCodeBench","BFCL-v4"],"releasedIn":["General-10in1-v1"]},
 {"repo":"black-forest-labs/flux-3-image-klein-pup","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":15896,"likes":87,"lic":"Apache-2.0","bench":"BFL Official FLUX-3 Aesthetic Prompt Enhancer 9B","benchesA":["IFEval"],"releasedIn":[]},
-{"repo":"microsoft/Fara1.5-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":6929,"likes":61,"lic":"MIT","bench":"Web Browser CUA 9B · 61★","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
+{"repo":"microsoft/Fara1.5-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":6929,"likes":61,"lic":"MIT","bench":"Web Browser CUA 9B · 61★","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v1"]},
 {"repo":"LumineResearch/Lumine2","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"game_interactive","modality":"MLLM","dl30":15547,"likes":1035,"lic":"Apache-2.0","bench":"5Hz 720p Game Agent · 768★","benchesA":["Game-Action-Probe"],"releasedIn":[]},
 {"repo":"Qwen/Qwen-Image-2.1-PE-I2I","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":7950,"likes":74,"lic":"other","bench":"Official Qwen Image-to-Image Edit Prompt Enhancer 9B","benchesA":["IFEval"],"releasedIn":[]},
-{"repo":"inclusionAI/UI-Venus-2-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":5217,"likes":51,"lic":"Pending","bench":"WebVoyager · OSWorld 70.8","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":[]},
+{"repo":"inclusionAI/UI-Venus-2-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":5217,"likes":51,"lic":"Pending","bench":"WebVoyager · OSWorld 70.8","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v1"]},
 {"repo":"VNPen/vnpen-writer-9b-v1.0","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":6417,"likes":3,"lic":"Apache-2.0","bench":"Chinese Visual-Novel Natural Prose Rewriter 9B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"hongyue0721/banju-pal","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":6229,"likes":1,"lic":"Apache-2.0","bench":"Edge Smart-Home IoT Control & Companion Agent 9B","benchesA":["BFCL-v4","JSON-Schema-Pass"],"releasedIn":[]},
 {"repo":"Qwen/Qwen-Image-2.1-PE-T2I","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":6376,"likes":74,"lic":"other","bench":"Official Qwen Text-to-Image Aesthetic Prompt Enhancer 9B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"lightx2v/MiniMax-H3-Prompt-Rewriter-Qwen3.5-9B-Ref2VA","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":3821,"likes":11,"lic":"Unspecified","bench":"Audio-Video AIGC Director Prompt Rewriter 9B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"LumineResearch/Lumine2-EN","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"game_interactive","modality":"MLLM","dl30":6715,"likes":56,"lic":"Apache-2.0","bench":"English Open-World 3D Real-Time Game Agent 9B","benchesA":["Game-Action-Probe"],"releasedIn":[]},
-{"repo":"empero-ai/Qwen3.8-9B-Distill","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":4342,"likes":245,"lic":"Apache-2.0","bench":"Qwen3.8 2.4T→9B CoT Reasoning Distill","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1"]},
+{"repo":"empero-ai/Qwen3.8-9B-Distill","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":4342,"likes":245,"lic":"Apache-2.0","bench":"Qwen3.8 2.4T→9B CoT Reasoning Distill","benchesA":["MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"Jackrong/DeepSeek-V4-Pro-Qwen3.5-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":2476,"likes":111,"lic":"Apache-2.0","bench":"DeepSeek-V4 Reasoning Style Distill 9B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":[]},
-{"repo":"ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":3983,"likes":0,"lic":"Pending","bench":"Verifiable Hard-Constraint IFEval GRPO","benchesA":["IFEval","Multi-IF"],"releasedIn":["General-10in1"]},
+{"repo":"ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"ifeval_safety","modality":"LLM","dl30":3983,"likes":0,"lic":"Pending","bench":"Verifiable Hard-Constraint IFEval GRPO","benchesA":["IFEval","Multi-IF"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"tencent/WeMM-Ecom-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"ecommerce","modality":"MLLM","dl30":4168,"likes":9,"lic":"Apache-2.0","bench":"28 E-Com + 64 General (+0.83)","benchesA":["EcomMM-test"],"releasedIn":[]},
 {"repo":"tencent/WeMM-Video-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":5520,"likes":21,"lic":"Apache-2.0","bench":"Bilingual Audio-Video Temporal Understanding 9B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":[]},
 {"repo":"THUSI-Lab/GameScaling-9B-S3","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"game_interactive","modality":"MLLM","dl30":2883,"likes":10,"lic":"Apache-2.0","bench":"OpenHA / ViZDoom 9B Game Agent","benchesA":["Game-Action-Probe"],"releasedIn":[]},
-{"repo":"inclusionAI/ZoomGain-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":1347,"likes":19,"lic":"Unspecified","bench":"Global-to-Zoom Fine-Grained Visual Perception RL 9B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":["General-10in1"]},
+{"repo":"inclusionAI/ZoomGain-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":1347,"likes":19,"lic":"Unspecified","bench":"Global-to-Zoom Fine-Grained Visual Perception RL 9B","benchesA":["HRBench-8k","VSI-Bench","BLINK"],"releasedIn":["General-10in1-v2","General-10in1-v1"]},
 {"repo":"allenai/tmax-9b","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":2361,"likes":21,"lic":"Apache-2.0","bench":"Ai2 Terminal-Bench 2.0 ~27% DPPO CLI Agent 9B","benchesA":["HumanEval-Plus","LiveCodeBench"],"releasedIn":[]},
 {"repo":"FreedomIntelligence/HuatuoGPT-3-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"medical_bio","modality":"LLM","dl30":1983,"likes":12,"lic":"Apache-2.0","bench":"CUHK-SZ Clinical Medical Reasoning 9B","benchesA":["MedQA-test","MedMCQA-val"],"releasedIn":[]},
-{"repo":"datalab-to/lift","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":1693,"likes":212,"lic":"openrail","bench":"Schema-Constrained Long PDF JSON Extraction 9B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":[]},
+{"repo":"datalab-to/lift","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":1693,"likes":212,"lic":"openrail","bench":"Schema-Constrained Long PDF JSON Extraction 9B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":["General-10in1-v1"]},
 {"repo":"tencent/WeMM-Embedding-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"multilingual_rag","modality":"MLLM","dl30":2495,"likes":147,"lic":"other","bench":"Universal Multimodal Dense Embedding 9B (4096D)","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
 {"repo":"HemmingwayAI/Astrea-R8-Chat-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":2424,"likes":27,"lic":"Apache-2.0","bench":"Low-Slop (2.5) Creative Writing & Natural Chat 9B","benchesA":["IFEval"],"releasedIn":[]},
-{"repo":"tencent/UI-Mate-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":2051,"likes":29,"lic":"Apache-2.0","bench":"OSWorld-Verified · WAA 61.7","benchesA":["ScreenSpot-Pro"],"releasedIn":["General-10in1"]},
+{"repo":"tencent/UI-Mate-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":2051,"likes":29,"lic":"Apache-2.0","bench":"OSWorld-Verified · WAA 61.7","benchesA":["ScreenSpot-Pro"],"releasedIn":["General-10in1-v2"]},
 {"repo":"empero-ai/Qwythos-9B-Claude-Mythos-5-1M","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":2363,"likes":1028,"lic":"Apache-2.0","bench":"1M Long-Context Deep Reasoning Specialist 9B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"inclusionAI/VISTA-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":1712,"likes":17,"lic":"Apache-2.0","bench":"View-Consistent Self-Verified GUI Grounding 9B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1"]},
-{"repo":"microsoft/Sico-GUI-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":6993,"likes":26,"lic":"MIT","bench":"GUI 61.5 vs 45.4","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1"]},
-{"repo":"IndexTeam/Index-Translate-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":2899,"likes":51,"lic":"Apache-2.0","bench":"150-Language Instruction Translation SOTA 9B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
-{"repo":"inclusionAI/ZwZ2-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":1508,"likes":17,"lic":"Pending","bench":"Fine-Grained Perception","benchesA":["HRBench-8k","RefCOCO-Suite"],"releasedIn":[]},
+{"repo":"inclusionAI/VISTA-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":1712,"likes":17,"lic":"Apache-2.0","bench":"View-Consistent Self-Verified GUI Grounding 9B","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v2"]},
+{"repo":"microsoft/Sico-GUI-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":6993,"likes":26,"lic":"MIT","bench":"GUI 61.5 vs 45.4","benchesA":["ScreenSpot-Pro","UI-Vision"],"releasedIn":["General-10in1-v2"]},
+{"repo":"IndexTeam/Index-Translate-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":2899,"likes":51,"lic":"Apache-2.0","bench":"150-Language Instruction Translation SOTA 9B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":["General-10in1-v1"]},
+{"repo":"inclusionAI/ZwZ2-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"fine_grained_spatial","modality":"MLLM","dl30":1508,"likes":17,"lic":"Pending","bench":"Fine-Grained Perception","benchesA":["HRBench-8k","RefCOCO-Suite"],"releasedIn":["General-10in1-v1"]},
 {"repo":"abhisheke203/cadence-9b","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":3562,"likes":334,"lic":"cc-by-nc-4.0","bench":"Human-Style Anti-AI-Slop Creative Prose 9B","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"Jackrong/Qwen3.5-9B-Claude-4.6-Opus-Reasoning-Distilled","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":1245,"likes":62,"lic":"Apache-2.0","bench":"Claude-4.6-Opus CoT Reasoning Distill 9B v1","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":[]},
 {"repo":"bespokelabs/Bespoke-Nimble-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":2443,"likes":256,"lic":"Apache-2.0","bench":"Bespoke Labs High-Efficiency Reasoning 9B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":[]},
@@ -3868,8 +6736,8 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"nvidia/BioReason-Pro-2-9B-RL","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"medical_bio","modality":"LLM","dl30":1483,"likes":10,"lic":"Other","bench":"BioNeMo Biomedical RL · Fmax 0.667","benchesA":["MedQA-test"],"releasedIn":[]},
 {"repo":"Jackrong/Qwen3.5-9B-Claude-4.6-Opus-Reasoning-Distilled-v2","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"writing_rp","modality":"LLM","dl30":1213,"likes":175,"lic":"Apache-2.0","bench":"67.2K All-Time DL · Opus Reasoning & Style","benchesA":["IFEval"],"releasedIn":[]},
 {"repo":"nvidia/Flora-TempSeg","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"embodied_robotics","modality":"MLLM","dl30":1077,"likes":23,"lic":"Apache-2.0","bench":"Robotic Manipulation Temporal Seg","benchesA":["ViewSpatial-Bench","EmbSpatial"],"releasedIn":[]},
-{"repo":"empero-ai/Qwythos-9B-v2","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":1294,"likes":183,"lic":"Apache-2.0","bench":"Multi-Stage SFT+DPO Reasoning & Instruction 9B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1"]},
-{"repo":"Tesslate/OmniCoder-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1018,"likes":702,"lic":"Apache-2.0","bench":"TerminalBench 23.6 · GPQA 83.8 · 701★","benchesA":["LiveCodeBench","GPQA-Diamond"],"releasedIn":["General-10in1"]},
+{"repo":"empero-ai/Qwythos-9B-v2","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":1294,"likes":183,"lic":"Apache-2.0","bench":"Multi-Stage SFT+DPO Reasoning & Instruction 9B","benchesA":["AIME-2025","MATH-500","GPQA-Diamond"],"releasedIn":["General-10in1-v2"]},
+{"repo":"Tesslate/OmniCoder-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"coding_swe","modality":"LLM","dl30":1018,"likes":702,"lic":"Apache-2.0","bench":"TerminalBench 23.6 · GPQA 83.8 · 701★","benchesA":["LiveCodeBench","GPQA-Diamond"],"releasedIn":["General-10in1-v2"]},
 {"repo":"apple/LensVLM-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"ocr_doc_chart","modality":"MLLM","dl30":910,"likes":291,"lic":"apple-amlr","bench":"Apple Selective-Expansion Long-Doc VLM 9B","benchesA":["DocVQA-val","olmOCR-bench"],"releasedIn":[]},
 {"repo":"KORMo-VL/KORMo-Web-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"gui_web","modality":"MLLM","dl30":526,"likes":56,"lic":"Apache-2.0","bench":"Online-Mind2Web 9B Agent","benchesA":["ScreenSpot-Pro"],"releasedIn":[]},
 {"repo":"McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"multilingual_rag","modality":"LLM","dl30":1867,"likes":4,"lic":"CC-BY-4.0","bench":"50 African Languages Flagship Specialist 9B","benchesA":["RULER","FRAMES","FLORES-200"],"releasedIn":[]},
@@ -3948,7 +6816,7 @@ python scripts/run_tests.py</code></pre></article>
 {"repo":"Sandflow/dust-research-v1-2b","scale":"2B","verifiedBase":"Qwen/Qwen3.5-2B","tier":"vertical","domain":"coding_swe","modality":"MLLM","dl30":2196,"likes":31,"lic":"CC-BY-NC-4.0","bench":"Dust 2B · Programmatic Image/Text-to-3D & CAD Asset Code Generation (Qwen3_5ForConditionalGeneration BF16)","benchesA":["HumanEval-Plus","MMStar"],"releasedIn":[]},
 {"repo":"Dyfcalid/code-any-shape-4b","scale":"4B","verifiedBase":"Qwen/Qwen3.5-4B","tier":"vertical","domain":"coding_swe","modality":"MLLM","dl30":917,"likes":23,"lic":"Apache-2.0","bench":"Code-Any-Shape 4B · Image-to-3D & CAD Program Synthesis (Qwen3_5ForConditionalGeneration BF16, Apache-2.0)","benchesA":["HumanEval-Plus","MMStar"],"releasedIn":[]},
 {"repo":"Cloudflare/clef-flash","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"tool_struct","modality":"MLLM","dl30":29860,"likes":917,"lic":"Apache-2.0","bench":"Cloudflare Clef-Flash 9B · Single-Forward Multimodal Structured Decision Model (text/JSON/image/video, Apache-2.0)","benchesA":["IFEval","MMStar"],"releasedIn":[]},
-{"repo":"Cloudflare/clairic-flash","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"tool_struct","modality":"MLLM","dl30":3403,"likes":108,"lic":"Apache-2.0","bench":"Cloudflare Clairic-Flash 9B · Multimodal Structured Extraction, Numerical Estimation & Forecasting (Apache-2.0)","benchesA":["IFEval","MMStar"],"releasedIn":["General-10in1"]},
+{"repo":"Cloudflare/clairic-flash","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"tool_struct","modality":"MLLM","dl30":3403,"likes":108,"lic":"Apache-2.0","bench":"Cloudflare Clairic-Flash 9B · Multimodal Structured Extraction, Numerical Estimation & Forecasting (Apache-2.0)","benchesA":["IFEval","MMStar"],"releasedIn":["General-10in1-v2"]},
 {"repo":"turintech/Artemis-Decision-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"tool_struct","modality":"LLM","dl30":173,"likes":12,"lic":"CC-BY-NC-4.0","bench":"Artemis-Decision 9B · Text Decision Model evaluated on Decision Index 0.3 (37 benchmarks, 110K requests)","benchesA":["MMLU","IFEval"],"releasedIn":[]},
 {"repo":"Amazon-FAR/Ora-BF16","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"vertical","domain":"embodied_robotics","modality":"MLLM","dl30":3608,"likes":16,"lic":"Apache-2.0","bench":"Amazon FAR Ora-BF16 · 9B Vision-Language-Action Policy controlling dual robot arms at 30 Hz (Qwen3_5ForConditionalGeneration, Apache-2.0)","benchesA":["MMStar","EmbSpatial"],"releasedIn":[]},
 {"repo":"HuggingFaceSwarms/SmolSwarm-9B","scale":"9B","verifiedBase":"Qwen/Qwen3.5-9B","tier":"general","domain":"math_formal","modality":"LLM","dl30":687,"likes":214,"lic":"Apache-2.0","bench":"SmolSwarm-9B · Multi-Agent Swarm Math SFT (AoPS-400 Solo 58.0 vs 50.5, Team@4 76.0 vs 67.7; SmallMath-600 Solo 73.8 vs 69.9, Apache-2.0)","benchesA":["AoPS-400","SmallMath-600"],"releasedIn":[]},
@@ -4006,6 +6874,7 @@ const num = value => Number.parseFloat(value);
 const link = (url,name) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>';
 const modelUrl = d => "https://huggingface.co/"+d.model;
 const modelData = JSON.parse($("model-data").textContent);
+const modelDataV1 = JSON.parse($("model-data-v1").textContent);
 const EXPERTS = JSON.parse($("radar-data").textContent);
 
 const RELEASE_CATEGORIES = {
@@ -4017,13 +6886,25 @@ const RELEASE_CATEGORIES = {
 const RELEASE_FEED = [
   {
     category: "models",
-    title: ["UniMerge-Qwen3.5 General-10in1 Series (2B / 4B / 9B)","UniMerge-Qwen3.5 General-10in1 系列 (2B / 4B / 9B)"],
+    title: ["UniMerge-Qwen3.5 General-10in1-v2 Series (2B / 4B / 9B)","UniMerge-Qwen3.5 General-10in1-v2 系列 (2B / 4B / 9B)"],
     description: [
-      "Three training-free 10-in-1 (5 LLM + 5 MLLM) open-weight checkpoints released on HuggingFace. Common-8 retention of 101.62%–113.73%, up to 108.81% LLM and 98.64% MLLM specialist absorption, and up to +33.95 pp in 16K reasoning.",
-      "在 HuggingFace 发布三个免训练十合一（5 个 LLM + 5 个 MLLM）开放权重模型。Common-8 通用保持率达 101.62%–113.73%，LLM 与 MLLM 专家吸收率最高分别达 108.81% 和 98.64%，16K 推理增益最高达 +33.95 个百分点。"
+      "Recommended primary release: three CADS-Flow 10-in-1 (5 LLM + 5 MLLM) open-weight checkpoints under Apache-2.0. Common-8 retention of 101.62%–113.73%, up to 108.81% LLM and 98.64% MLLM specialist absorption, and up to +33.95 pp in 16K reasoning. Domain-Mix 16-in-1 is coming next.",
+      "推荐主推：三个采用 CADS-Flow 的十合一（5 个 LLM + 5 个 MLLM）Apache-2.0 开放权重模型。Common-8 通用保持率达 101.62%–113.73%，LLM 与 MLLM 专家吸收率最高分别达 108.81% 和 98.64%，16K 推理增益最高达 +33.95 个百分点。下一系列为 Domain-Mix 16-in-1。"
     ],
     links: [
-      {href:"#models",label:["Explore Models ↓","探索模型 ↓"]},
+      {href:"#models",series:"General-10in1-v2",label:["Explore Models ↓","探索模型 ↓"]},
+      {href:"https://huggingface.co/collections/inclusionAI/uni-merge",label:["HuggingFace Collection ↗","HuggingFace 合集 ↗"]}
+    ]
+  },
+  {
+    category: "models",
+    title: ["UniMerge-Qwen3.5 General-10in1-v1 (1st-Gen Historical Baseline)","UniMerge-Qwen3.5 General-10in1-v1（初代历史基线）"],
+    description: [
+      "Three first-generation checkpoints (9B CalibFlow, 4B CADS-Flow, 2B ModuleFit) preserved for reproducibility. 9B-v1 carries license: other due to upstream specialist terms. General-10in1-v2 is recommended.",
+      "保留三个初代模型（9B CalibFlow、4B CADS-Flow、2B ModuleFit）供复现使用。9B-v1 因上游专家协议适用 license: other。推荐使用 General-10in1-v2。"
+    ],
+    links: [
+      {href:"#models",series:"General-10in1-v1",label:["Inspect v1 Baseline ↓","查看 v1 历史基线 ↓"]},
       {href:"https://huggingface.co/collections/inclusionAI/uni-merge",label:["HuggingFace Collection ↗","HuggingFace 合集 ↗"]}
     ]
   },
@@ -4058,7 +6939,7 @@ const RELEASE_FEED = [
 const INHOUSE_METHODS = [
   {
     name: "CADS-Flow",
-    description: ["Conflict-aware dual-subspace spectral flow driven by calibration activations. Used to produce the released General-10in1 checkpoints.","由校准激活驱动的冲突感知双子空间谱流，用于生成已发布的 General-10in1 模型。"],
+    description: ["Conflict-aware dual-subspace spectral flow driven by calibration activations. Used to produce the released General-10in1-v2 checkpoints.","由校准激活驱动的冲突感知双子空间谱流，用于生成已发布的 General-10in1-v2 模型。"],
     pills: [["Training-Free","免训练"],["1-Pass Spectral","单轮谱流"]]
   },
   {
@@ -4075,24 +6956,44 @@ const INHOUSE_METHODS = [
 
 // Add a future published series using the same model-card table schema.
 const RELEASE_SERIES = Object.freeze({
-  "General-10in1": Object.freeze({
-    label: "General-10in1", models: modelData, defaultScale: "9B",
+  "General-10in1-v2": Object.freeze({
+    label: "General-10in1-v2", positioning: ["Recommended","推荐主推"], models: modelData, defaultScale: "9B",
     experts: 10, rosterNote: ["5 LLM + 5 MLLM", "5 个 LLM + 5 个 MLLM"],
     scaleOrder: ["9B","4B","2B"],
     settings: [
-      {label:["Setting","融合设置"],value:["10-in-1 (5 General LLM + 5 General MLLM)","十合一（5 个通用 LLM + 5 个通用 MLLM）"]},
+      {label:["Setting","融合设置"],value:["10-in-1 v2 · Recommended Primary Release (5 LLM + 5 MLLM)","十合一 v2 · 推荐主推（5 个 LLM + 5 个 MLLM）"]},
       {label:["Method","融合算法"],value:["CADS-Flow (s=192, training-free)","CADS-Flow (s=192，免训练)"]},
       {label:["Base Family","基座系列"],value:["Qwen3.5 (2B · 4B · 9B)","Qwen3.5 (2B · 4B · 9B)"]},
-      {label:["Scope","参数范围"],value:["with-vision · exclude_text_only","with-vision · exclude_text_only"]}
+      {label:["Status / License","状态 / 许可证"],value:["Recommended · Apache-2.0","推荐主推 · Apache-2.0"]}
     ],
     coverageZh: {
       "9B": "全部 10 个参与专家均完成 8 项 Common-8 评测（覆盖率 10/10）。",
       "4B": "覆盖说明：9/10 个参与专家完成本地 Common-8 评测。NeoHorse-1-4B 缺失 MMStar（该项覆盖 8/10），OCRia-1 尚未完成 Common-8 评测。未测数值以 — 表示。",
       "2B": "全部 10 个参与专家均完成 8 项 Common-8 评测（覆盖率 10/10）。"
     }
+  }),
+  "General-10in1-v1": Object.freeze({
+    label: "General-10in1-v1", positioning: ["1st-Gen Baseline","初代历史基线"], models: modelDataV1, defaultScale: "9B",
+    experts: 10, rosterNote: ["5 LLM + 5 MLLM", "5 个 LLM + 5 个 MLLM"],
+    scaleOrder: ["9B","4B","2B"],
+    settings: [
+      {label:["Setting","融合设置"],value:["10-in-1 v1 · 1st-Gen Historical Baseline (5 LLM + 5 MLLM)","十合一 v1 · 初代历史基线（5 个 LLM + 5 个 MLLM）"]},
+      {label:["Method","融合算法"],value:["9B: CalibFlow (λ_gen=1.0) · 4B: CADS-Flow · 2B: ModuleFit","9B: CalibFlow (λ_gen=1.0) · 4B: CADS-Flow · 2B: ModuleFit"]},
+      {label:["Base Family","基座系列"],value:["Qwen3.5 (2B · 4B · 9B)","Qwen3.5 (2B · 4B · 9B)"]},
+      {label:["Status / License","状态 / 许可证"],value:["Historical Baseline · 9B-v1 carries upstream license: other","历史基线 · 9B-v1 适用上游协议 (license: other)"]}
+    ],
+    notice: [
+      "General-10in1-v1 is preserved as our 1st-generation historical baseline for reproducibility. We recommend General-10in1-v2 for general Apache-2.0 usage.",
+      "General-10in1-v1 作为初代历史基线保留，供复现使用。通用 Apache-2.0 使用场景推荐 General-10in1-v2。"
+    ],
+    coverageZh: {
+      "9B": "全部 10 个参与专家均完成 8 项 Common-8 评测（覆盖率 10/10）。",
+      "4B": "全部 10 个参与专家完成 7/8 项 Common-8 评测，MMStar 覆盖 8/10（NeoHorse-1-4B 与 DR-Tulu2-4B 缺失 MMStar）。未测数值以 — 表示。",
+      "2B": "全部 10 个参与专家均完成 8 项 Common-8 评测（覆盖率 10/10）。"
+    }
   })
 });
-let activeSeries = "General-10in1";
+let activeSeries = "General-10in1-v2";
 let selectedScale = RELEASE_SERIES[activeSeries].defaultScale;
 let selectedTab = "common";
 let selectedTask = null;
@@ -4107,7 +7008,7 @@ const tr = (en,zh) => language === "zh" ? zh : en;
 const series = () => RELEASE_SERIES[activeSeries];
 const current = () => series().models[selectedScale];
 const scaleLabel = s => s.scaleOrder.slice().reverse().join(" · ");
-const seriesLabel = s => s.label+tr(" Series ("," 系列 (")+scaleLabel(s)+")";
+const seriesLabel = s => s.label+" · "+tr(...s.positioning)+" ("+scaleLabel(s)+")";
 const summary = d => ({
   retention:d.highlights[0][3].split(" ")[0],
   retentionGain:d.highlights[0][3].split("(")[1].replace(")",""),
@@ -4159,11 +7060,12 @@ function animate(element) {
   element.classList.add("fade");
 }
 function renderKpis() {
-  const entries=Object.values(RELEASE_SERIES).flatMap(s=>s.scaleOrder.map(scale=>({scale,label:s.label,s:summary(s.models[scale])})));
+  const primary=RELEASE_SERIES["General-10in1-v2"];
+  const entries=primary.scaleOrder.map(scale=>({scale,s:summary(primary.models[scale])}));
   const releasedScales=[...new Set(entries.map(e=>e.scale))].sort((a,b)=>num(a)-num(b)).join(" / ");
-  $("peak-kpi-heading").textContent=tr("Peak verified results across released checkpoints","已发布模型的最高实测指标")+" · "+releasedScales;
+  $("peak-kpi-heading").textContent=tr("Peak verified results across General-10in1-v2 checkpoints","General-10in1-v2 模型的最高实测指标")+" · "+releasedScales;
   const allRetained=entries.every(e=>num(e.s.retention)>100);
-  const identify=e=>"UniMerge-"+e.scale+(Object.keys(RELEASE_SERIES).length>1?" · "+e.label:"");
+  const identify=e=>"UniMerge-"+e.scale;
   const peak=key=>entries.reduce((best,entry)=>num(entry.s[key])>num(best.s[key])?entry:best);
   const ret=peak("retention"),llm=peak("llm"),mllm=peak("mllm"),overall=peak("overall"),reason=peak("reasoningGain"),bestReason=peak("reasoning");
   const kpis=[
@@ -4399,7 +7301,10 @@ const DATA_TRANSLATIONS={
  "Code":"代码","GUI Grounding":"GUI 定位","Structured Output":"结构化输出","OCR & GUI Grounding":"OCR 与 GUI 定位","Spatial Reasoning":"空间推理",
  "3D Code & Reasoning":"三维代码与推理","Tool Use & Code":"工具使用与代码","Document OCR":"文档 OCR","Document Extraction":"文档信息提取",
  "GUI Grounding & OCR":"GUI 定位与 OCR","SQL & Code":"SQL 与代码","Code & Instruction Following":"代码与指令遵循","Thai & Document OCR":"泰语与文档 OCR",
- "Document Parsing":"文档解析","Turkish OCR":"土耳其语 OCR"
+ "Document Parsing":"文档解析","Turkish OCR":"土耳其语 OCR",
+ "Instruction Following & Reasoning":"指令遵循与推理","Multilingual Translation":"多语言翻译",
+ "GUI & Web Agent":"GUI 与网页智能体","Spatial & High-Res Vision":"空间与高分辨率视觉",
+ "Document OCR & Parsing":"文档 OCR 与解析","Tool Use & Research":"工具使用与研究"
 };
 function dataText(value) {
   if(language==="en")return value;
@@ -4409,16 +7314,19 @@ function dataText(value) {
 }
 const cell=value=>typeof value==="object"&&value!==null?link(value.url,value.name):esc(dataText(String(value??"")));
 function specText(value) {
-  if(language==="en")return value;
+  if(language==="en")return value.replace("see upstream specialist terms below","see model card for upstream specialist terms");
   return value.replace("sharded safetensors files","个 Safetensors 分片").replace("Single model.safetensors file","单个 model.safetensors 文件")
-    .replace(" tensors"," 个张量").replace("samples per expert (vision + language; text-only experts excluded from vision modules)","条样本/专家（视觉 + 语言；视觉模块排除纯文本专家）");
+    .replace(" tensors"," 个张量").replace("samples per expert (vision + language; text-only experts excluded from vision modules)","条样本/专家（视觉 + 语言；视觉模块排除纯文本专家）")
+    .replace("samples per expert + 256 general anchor samples (vision + language)","条样本/专家 + 256 条通用锚点样本（视觉 + 语言）")
+    .replace("samples per expert (vision + language)","条样本/专家（视觉 + 语言）")
+    .replace("Other (see upstream specialist terms below)","Other（详见模型卡上游专家协议）");
 }
 function renderFeed() {
   document.querySelectorAll("[data-release-filter]").forEach(button=>{
     button.setAttribute("aria-pressed",String(button.dataset.releaseFilter===releaseFilter));
   });
   $("release-feed").innerHTML=RELEASE_FEED.filter(entry=>releaseFilter==="all"||entry.category===releaseFilter).map(entry=>{
-    const links=entry.links.map(action=>'<a href="'+esc(action.href)+'"'+(action.href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(tr(...action.label))+'</a>').join("");
+    const links=entry.links.map(action=>'<a href="'+esc(action.href)+'"'+(action.series?' data-series="'+esc(action.series)+'"':'')+(action.href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(tr(...action.label))+'</a>').join("");
     return '<article class="panel release-card" data-category="'+esc(entry.category)+'"><span class="release-badge">'+esc(tr(...RELEASE_CATEGORIES[entry.category]))+'</span><h3>'+esc(tr(...entry.title))+'</h3><p>'+esc(tr(...entry.description))+'</p><div class="release-links">'+links+'</div></article>';
   }).join("");
 }
@@ -4432,6 +7340,9 @@ function renderSeriesControls() {
   $("release-series").innerHTML=Object.entries(RELEASE_SERIES).map(([id,item])=>'<option value="'+esc(id)+'"'+(id===activeSeries?" selected":"")+'>'+esc(seriesLabel(item))+'</option>').join("");
   $("series-count").textContent=tr(series().scaleOrder.length+" released checkpoints",series().scaleOrder.length+" 个已发布模型");
   $("series-settings").innerHTML=series().settings.map(setting=>'<div><span class="setting-label">'+esc(tr(...setting.label))+'</span><span class="setting-value">'+esc(tr(...setting.value))+'</span></div>').join("");
+  const notice=$("series-notice");
+  notice.hidden=!series().notice;
+  notice.innerHTML=series().notice?'<p>'+esc(tr(...series().notice))+'</p><button type="button" class="button" data-series="General-10in1-v2">'+esc(tr("Switch to v2","切换至 v2"))+'</button>':"";
   $("eval-series-name").textContent=seriesLabel(series());
   document.querySelectorAll(".scale-control").forEach(el=> {
     el.innerHTML=series().scaleOrder.map(scale=>'<button type="button" data-scale="'+esc(scale)+'" aria-pressed="'+String(scale===selectedScale)+'">'+esc(scale)+'</button>').join("");
@@ -4447,11 +7358,13 @@ function selectSeries(id) {
 function renderModels() {
   $("model-cards").innerHTML=series().scaleOrder.map(scale=>{
     const d=series().models[scale],s=summary(d);
+    const method=d.family.find(row=>row[1]===d.base.name.split("/")[1])[2];
+    const specs=Object.fromEntries(d.specs);
     const stats=[[tr("LLM Absorption","LLM 专家吸收率"),s.llm],[tr("MLLM Absorption","MLLM 专家吸收率"),s.mllm],[tr("Overall Absorption","整体吸收率"),s.overall],[tr("16K Reasoning","16K 推理"),s.reasoning+"%"]];
     return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
-      '<div class="big-stat"><div><span>'+esc(tr("Common-8 Retention","Common-8 通用保持率"))+'</span><br><strong>'+esc(s.retention)+'</strong></div><span>'+esc(s.retentionGain)+'</span></div>'+
+      '<div class="big-stat"><div><span>'+esc(tr("Common-8 Retention","Common-8 通用保持率"))+'</span><br><strong>'+esc(s.retention)+'</strong></div><span'+(num(s.retentionGain)<0?' class="loss"':'')+'>'+esc(s.retentionGain)+'</span></div>'+
       '<dl class="stat-list">'+stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+(i===3?'<small>'+esc(s.reasoningGain)+'</small>':"")+'</dd></div>').join("")+'</dl>'+
-      '<p class="model-spec">'+esc(specText(d.specs.find(row=>row[0]==="Precision & weights")[1]))+'<br>'+esc(specText(d.specs.find(row=>row[0]==="Calibration budget")[1]))+'</p>'+
+      '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+'</p>'+
       '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Benchmarks ↓","查看评测 ↓"))+'</a></div></article>';
   }).join("");
 }
@@ -4479,12 +7392,13 @@ function commonChart() {
 }
 function summaryChart() {
   const svg=$("summary-chart"),d=current(),s=summary(d),x=151,w=280;
+  const absorptionMax=Math.max(125,Math.ceil(Math.max(num(s.llm),num(s.mllm),num(s.overall))/25)*25);
   let markup=svgText(0,16,tr("Absorption (M/E)","专家吸收率 (M/E)"),'font-size="11" font-weight="750" fill="#a0b3ce"');
-  const baselineX=x+w*100/125;
+  const baselineX=x+w*100/absorptionMax;
   markup+='<line x1="'+baselineX+'" x2="'+baselineX+'" y1="29" y2="126" stroke="#5eead4" stroke-dasharray="3 3"/>';
   markup+=svgText(baselineX,26,tr("100% reference","100% 参考线"),'font-size="9.5" text-anchor="middle" fill="#a0b3ce"');
   [["LLM",s.llm],["MLLM",s.mllm],[tr("Overall","整体"),s.overall]].forEach(([label,value],i)=>{
-    const y=34+i*30,ww=num(value)*w/125;
+    const y=34+i*30,ww=num(value)*w/absorptionMax;
     markup+=svgText(0,y+13,label,'font-size="12" font-weight="650" fill="#cbd5e1"');
     markup+=svgRect(x,y,w,16,'rx="4" fill="rgba(148,163,184,.09)"')+svgRect(x,y,ww,16,'rx="4" fill="#2dd4bf"');
     markup+=svgText(x+ww+6,y+12,value,'class="metric" font-size="11" font-weight="750" fill="#5eead4"');
@@ -4595,6 +7509,7 @@ document.addEventListener("click",event=>{
   if(!button)return;
   if(button.dataset.lang)setLanguage(button.dataset.lang);
   if(button.dataset.releaseFilter){releaseFilter=button.dataset.releaseFilter;renderFeed();}
+  if(button.dataset.series)selectSeries(button.dataset.series);
   if(button.dataset.scale)selectScale(button.dataset.scale);
   if(button.dataset.inspect){
     event.preventDefault();selectedTab="common";selectScale(button.dataset.inspect);

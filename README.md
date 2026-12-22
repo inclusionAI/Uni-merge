@@ -1,6 +1,6 @@
 # Uni-merge
 
-[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · [9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) · [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) · [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1)
+[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · [9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2) · [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2) · [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2)
 
 Uni-merge is a unified, training-free model merging toolkit for multimodal large language models (MLLMs) and language models (LLMs). It combines specialist checkpoints derived from a shared Base into a single deployable model without additional supervised training. The native runtime supports dense `Qwen3_5ForConditionalGeneration` checkpoints, including language-only experts represented within a compatible multimodal architecture.
 
@@ -15,15 +15,27 @@ Uni-merge provides:
 
 ## Released checkpoints
 
-### UniMerge General-10in1 series
+### UniMerge General-10in1-v2 series (Recommended)
+
+**General-10in1-v2** is our recommended general-domain release (CADS-Flow, Apache-2.0), with **Domain-Mix 16-in-1** coming next.
 
 | Model | Base | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
 
 The retention and absorption columns report relative performance; values above 100% indicate improvement over the corresponding reference. The reasoning column reports the mean score across three benchmarks with a 16K reasoning budget.
+
+### UniMerge General-10in1-v1 series (1st-Generation Historical Baseline)
+
+| Model | Base | Method | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| [UniMerge-Qwen3.5-9B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0) | 99.35% | 98.67% | 101.86% | 100.04% | 58.06% |
+| [UniMerge-Qwen3.5-4B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1) | Qwen3.5-4B | CADS-Flow | 104.90% | 96.38% | 95.49% | 95.87% | 61.02% |
+| [UniMerge-Qwen3.5-2B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1) | Qwen3.5-2B | ModuleFit | 104.91% | 93.50% | 109.59% | 96.72% | 35.87% |
+
+`v1` is preserved as our 1st-generation historical baseline for reproducibility. [9B-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1) carries `license: other` due to upstream specialist terms (see its model card). Prefer `General-10in1-v2` for general Apache-2.0 usage.
 
 ## Supported merging methods (18 baselines)
 
@@ -135,7 +147,7 @@ With `exclude_text_only`, only experts with sampled image inputs contribute to t
 
 ### Example 1. CADS-Flow (10-in-1 General merge)
 
-This ten-expert command illustrates the General-10in1 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
+This ten-expert command illustrates the General-10in1-v2 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
 
 ```bash
 # Bash: replace these ten labels with the corresponding expert roles.
