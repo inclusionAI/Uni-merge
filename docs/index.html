@@ -343,17 +343,30 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
 .nav { gap:18px; }
 .nav-actions { flex-shrink:0; }
 .nav-actions .button { padding:7px 10px; }
-#heroFusionSvg { display:block; width:100%; height:auto; min-width:570px; }
+#heroFusionSvg { display:block; width:100%; height:auto; min-width:640px; }
 #heroFusionSvg text { font-family:var(--sans); }
 #heroFusionSvg text.mono { font-family:var(--mono); }
 .task-flow { transition:stroke-opacity .2s,stroke-width .2s; }
 .task-flow.active { stroke-opacity:1; stroke-width:3.2; filter:drop-shadow(0 0 4px currentColor); }
 .task-flow.inactive { stroke-opacity:.28; }
+.task-flow.more-flow { stroke-dasharray:2 6; }
 .fusion-node.active .node-outline, .fusion-node:hover .node-outline, .fusion-node:focus-visible .node-outline { stroke-opacity:1; stroke-width:2; filter:drop-shadow(0 0 4px rgba(45,212,191,.35)); }
+.fusion-node.more-node:hover .node-outline, .fusion-node.more-node:focus-visible .node-outline, .fusion-node.more-node.active .node-outline { stroke:currentColor; }
 .radar-panel { padding:18px; }
 .radar-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
 .radar-row:last-child { margin-bottom:0; }
 .radar-label { font-size:12px; color:var(--muted); font-weight:700; min-width:82px; }
+.base-row { align-items:flex-start; }
+.base-row .radar-label { padding-top:9px; }
+.base-filters { flex:1 1 950px; flex-wrap:wrap; min-width:0; }
+.base-filters button { padding:6px 9px; }
+[data-family="Qwen3.5"] { --family-color:#5eead4; --family-bg:rgba(45,212,191,.10); }
+[data-family="Qwen3.6"] { --family-color:#fbbf24; --family-bg:rgba(251,191,36,.10); }
+[data-family="Qwen3.8"] { --family-color:#7dd3fc; --family-bg:rgba(56,189,248,.12); }
+[data-family="Qwen4"] { --family-color:#c4b5fd; --family-bg:rgba(167,139,250,.14); }
+.base-filters button[data-family], .tag.base-family { color:var(--family-color,var(--ink-2)); background:var(--family-bg,var(--surface-soft)); }
+.base-filters button[data-family][aria-pressed="true"] { box-shadow:inset 0 0 0 1px var(--family-color,var(--teal-deep)); }
+.tag.base-family { border:1px solid currentColor; white-space:nowrap; display:inline-flex; }
 .radar-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:15px 0 12px; }
 .chip-list { display:flex; flex-wrap:wrap; gap:6px; }
 .domain-chip { border:1px solid var(--line); background:rgba(15,23,42,.72); color:var(--ink-2); border-radius:7px; padding:5px 10px; font-size:12px; }
@@ -393,7 +406,7 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
   .lang-switch [data-lang="zh"] {font-size:0;}
   .lang-switch [data-lang="zh"]::after {font-size:11px;}
   html[lang="zh-CN"] .lang-switch [data-lang="zh"] {font-size:11px;}
-  #heroFusionSvg { min-width:560px; }
+  #heroFusionSvg { min-width:640px; }
   .radar-panel {padding:12px;}
   .radar-row {gap:7px;}
   .radar-label {width:100%;min-width:0;}
@@ -402,7 +415,9 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
   .radar-controls .search {max-width:100%;}
   .specialist-grid {grid-template-columns:1fr;}
   .series-select .series-count {margin-left:0;}
+  .base-row .radar-label {padding-top:0;}
 }
+@media (min-width:901px) and (max-width:1240px), (max-width:720px) { .mobile-hint { display:block; } }
 /* Continuous releases */
 #releases { padding-block: 40px 48px; }
 #releases .section-head { margin-bottom: 18px; }
@@ -504,7 +519,7 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
         <article class="panel topology" aria-label="Interactive fusion diagram">
           <div class="panel-head"><h3 class="stage-label"><span class="pulse"></span><span data-zh="任务融合 · 交互拓扑">Task fusion · Live topology</span></h3></div>
           <p class="mobile-hint" data-zh="横向滑动查看完整融合拓扑。">Scroll horizontally to view the full fusion diagram.</p>
-          <div class="topology-scroll" tabindex="0" aria-label="Scrollable fusion diagram"><svg id="heroFusionSvg" viewBox="0 0 760 524" role="group" aria-label="General and vertical task families flow through Uni-merge Toolkit"></svg></div>
+          <div class="topology-scroll" tabindex="0" aria-label="Scrollable fusion diagram"><svg id="heroFusionSvg" viewBox="0 0 760 608" role="group" aria-label="General and vertical task families flow through Uni-merge Toolkit"></svg></div>
           <div class="legend"><span><i class="mllm"></i><span data-zh="多模态任务">MLLM tasks</span></span><span><i class="llm"></i><span data-zh="语言任务">LLM tasks</span></span></div>
           <div class="diagram-caption" id="fusion-detail" aria-live="polite"></div>
         </article>
@@ -555,11 +570,11 @@ html[lang="zh-CN"] .lang-switch [data-lang="zh"]::after { content:none; }
   </section>
   <section id="radar" class="grid-bg">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2><p data-zh="浏览 294 个公开专家、15 个任务领域（8 个通用领域与 7 个垂直领域）。筛选模型规模、模态和任务，并查看公开模型元数据与原始评测名称。">Explore 294 public specialists across 15 domains (8 general + 7 vertical). Filter by model size, modality, and task, and inspect public model metadata and source benchmark names.</p></div></div>
+      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2><p id="radar-subtitle"></p></div></div>
       <div class="panel radar-panel">
         <div class="radar-row"><span class="radar-label" data-zh="模态">Modality</span><div class="segment" id="radar-modality" aria-label="Modality"></div></div>
         <div class="radar-row"><span class="radar-label" data-zh="类别">Category</span><div class="segment" id="radar-tier" aria-label="Category"></div></div>
-        <div class="radar-row"><span class="radar-label" data-zh="模型规模">Scale</span><div class="segment" id="radar-scale" aria-label="Scale"></div></div>
+        <div class="radar-row base-row"><span class="radar-label" data-zh="基座系列">Base Backbone</span><div class="segment base-filters" id="radar-base" aria-label="Base Backbone"></div></div>
         <div class="radar-row"><span class="radar-label" data-zh="任务领域">Domain</span><div class="chip-list" id="radar-domains" aria-label="Domain"></div></div>
       </div>
       <div class="radar-controls">
@@ -4110,7 +4125,7 @@ const ariaTranslations = {
   "Main navigation":"主导航","Uni-merge home":"Uni-merge 主页","Language":"语言",
   "Interactive fusion diagram":"交互融合示意图","Scrollable fusion diagram":"可横向滑动的融合拓扑",
   "Training-free merging workflow":"免训练融合流程","Modality":"模态","Category":"类别",
-  "Scale":"模型规模","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
+  "Scale":"模型规模","Base Backbone":"基座系列","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
   "Quick start model scale":"快速开始模型规模","Released series":"已发布模型系列",
   "Evaluation model scale":"评测模型规模","Evaluation breakdowns":"评测明细",
   "Release category":"发布类别"
@@ -4180,32 +4195,56 @@ const TASKS=[
 const svgText=(x,y,text,attrs="")=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+esc(text)+'</text>';
 const svgRect=(x,y,w,h,attrs="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+attrs+'/>';
 const taskColor=task=>task.modality==="MLLM"?(task.tier==="general"?"#22d3ee":"#38bdf8"):(task.tier==="general"?"#34d399":"#a78bfa");
+const TASK_GROUPS=[
+  {modality:"MLLM",tier:"general",label:["MLLM · General","多模态 · 通用类"],more:["+ More General MLLM Specialists","更多通用多模态专家"]},
+  {modality:"MLLM",tier:"vertical",label:["MLLM · Vertical","多模态 · 垂类"],more:["+ More Vertical MLLM Specialists","更多垂类多模态专家"]},
+  {modality:"LLM",tier:"general",label:["LLM · General","纯文本 · 通用类"],more:["+ More General LLM Specialists","更多通用语言专家"]},
+  {modality:"LLM",tier:"vertical",label:["LLM · Vertical","纯文本 · 垂类"],more:["+ More Vertical LLM Specialists","更多垂类语言专家"]}
+];
+const FUSION_TASKS=TASK_GROUPS.flatMap(group=>[
+  ...TASKS.filter(task=>task.modality===group.modality&&task.tier===group.tier),
+  {modality:group.modality,tier:group.tier,more:true,name:group.more,desc:[
+    "Uni-merge Toolkit can incorporate arbitrarily many compatible same-base specialists from this category without retraining.",
+    "Uni-merge 工具包支持接入任意数量的同类、同基座兼容专家，无需重新训练。"
+  ]}
+]);
 function drawFusion() {
-  const nodeX=8,nodeWidth=278,nodeHeight=28,centerY=262;
-  const rows=TASKS.map((_,i)=>i<6?28+i*34:285+(i-6)*34);
+  const nodeX=12,nodeWidth=270,nodeHeight=25,centerY=296;
+  const rows=FUSION_TASKS.map((_,i)=>32+Math.floor(i/4)*146+(i%4)*28);
   let svg='<defs>'+
     '<linearGradient id="fuseGradOut" x1="405" y1="262" x2="550" y2="262" gradientUnits="userSpaceOnUse"><stop stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'+
     '<linearGradient id="coreHexStroke"><stop stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'+
     '<linearGradient id="coreDiamond"><stop stop-color="#fff"/><stop offset=".45" stop-color="#5eead4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>'+
     '<radialGradient id="coreGlowBg"><stop stop-color="#2dd4bf" stop-opacity=".42"/><stop offset=".6" stop-color="#38bdf8" stop-opacity=".12"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>'+
     '<linearGradient id="outputFill"><stop stop-color="#10253b"/><stop offset="1" stop-color="#0b1222"/></linearGradient></defs>';
-  svg+=svgText(9,17,tr("MLLM · GENERAL & VERTICAL","MLLM · 通用与垂直任务"),'class="mono" font-size="12" font-weight="750" fill="#7dd3fc"');
-  svg+=svgText(9,274,tr("LLM · GENERAL & VERTICAL","LLM · 通用与垂直任务"),'class="mono" font-size="12" font-weight="750" fill="#6ee7b7"');
-  TASKS.forEach((task,i)=>{
-    const y=rows[i]+nodeHeight/2,c=taskColor(task);
-    const path="M "+(nodeX+nodeWidth)+" "+y+" C 320 "+y+", 333 "+centerY+", 370 "+centerY;
-    svg+='<path d="'+path+'" fill="none" stroke="'+c+'" stroke-opacity=".22" stroke-width="2"/><path data-flow="'+i+'" d="'+path+'" fill="none" stroke="'+c+'" style="color:'+c+'" stroke-opacity=".85" stroke-width="1.8" stroke-linecap="round" class="task-flow beam-anim delay'+(i%4)+'"/>';
-  });
-  TASKS.forEach((task,i)=>{
-    const y=rows[i],c=taskColor(task),title=tr(...task.name),tier=task.tier==="general"?tr("GENERAL","通用"):tr("VERTICAL","垂直");
-    svg+='<g class="fusion-node '+(task.modality==="MLLM"?"mllm":"llm")+'" data-task="'+i+'" tabindex="0" role="button" aria-label="'+esc(title)+'" aria-pressed="false"><title>'+esc(title+" · "+tr(...task.desc))+'</title>';
-    svg+=svgRect(nodeX,y,nodeWidth,nodeHeight,'class="node-outline" rx="7" fill="#0b1222" stroke="'+c+'" stroke-opacity=".42"');
-    svg+=svgRect(nodeX+5,y+3,22,22,'rx="5" fill="'+c+'" fill-opacity=".12"');
-    svg+='<g transform="translate('+(nodeX+7)+' '+(y+5)+') scale(.75)" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+task.icon+'</g>';
-    svg+=svgText(nodeX+34,y+18,title,'font-size="12" font-weight="700" fill="#f8fafc"');
-    svg+=svgText(nodeX+nodeWidth-10,y+18,tier,'class="mono" font-size="9" font-weight="650" fill="'+c+'" text-anchor="end"');
+  TASK_GROUPS.forEach((group,i)=>{
+    const y=7+i*146,c=taskColor(group);
+    svg+='<g class="fusion-category" data-modality="'+group.modality+'" data-tier="'+group.tier+'">';
+    svg+=svgRect(4,y,286,140,'rx="10" fill="'+c+'" fill-opacity=".035" stroke="'+c+'" stroke-opacity=".28"');
+    svg+=svgRect(12,y+8,3,12,'rx="1.5" fill="'+c+'"');
+    svg+=svgText(22,y+18,tr(...group.label),'class="mono" font-size="13" font-weight="750" fill="'+c+'"');
     svg+='</g>';
   });
+  FUSION_TASKS.forEach((task,i)=>{
+    const y=rows[i]+nodeHeight/2,c=taskColor(task);
+    const path="M "+(nodeX+nodeWidth)+" "+y+" C 306 "+y+", 307 "+centerY+", 370 "+centerY;
+    svg+='<path d="'+path+'" fill="none" stroke="'+c+'" stroke-opacity=".22" stroke-width="2"'+(task.more?' stroke-dasharray="2 6"':'')+'/><path data-flow="'+i+'" d="'+path+'" fill="none" stroke="'+c+'" style="color:'+c+'" stroke-opacity=".85" stroke-width="1.8" stroke-linecap="round" class="task-flow beam-anim delay'+(i%4)+(task.more?' more-flow':'')+'"/>';
+  });
+  FUSION_TASKS.forEach((task,i)=>{
+    const y=rows[i],c=taskColor(task),title=tr(...task.name);
+    svg+='<g class="fusion-node '+(task.modality==="MLLM"?"mllm":"llm")+(task.more?' more-node':'')+'" style="color:'+c+'" data-task="'+i+'" tabindex="0" role="button" aria-label="'+esc(title)+'" aria-pressed="false"><title>'+esc(title+" · "+tr(...task.desc))+'</title>';
+    svg+=svgRect(nodeX,y,nodeWidth,nodeHeight,'class="node-outline" rx="7" fill="#0b1222" stroke="'+c+'" stroke-opacity="'+(task.more?'.75':'.42')+'"'+(task.more?' stroke-dasharray="4 3"':''));
+    if(task.more){
+      svg+=svgText(nodeX+16,y+17,"···",'text-anchor="middle" font-size="15" font-weight="850" fill="'+c+'"');
+      svg+=svgText(nodeX+34,y+17,title,'font-size="11.5" font-weight="700" fill="'+c+'"');
+    }else{
+      svg+=svgRect(nodeX+5,y+3,19,19,'rx="5" fill="'+c+'" fill-opacity=".12"');
+      svg+='<g transform="translate('+(nodeX+6.5)+' '+(y+4.5)+') scale(.67)" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+task.icon+'</g>';
+      svg+=svgText(nodeX+34,y+17,title,'font-size="12.5" font-weight="700" fill="#f8fafc"');
+    }
+    svg+='</g>';
+  });
+  svg+='<g transform="translate(0 34)">';
   svg+='<g transform="translate(135 104)"><circle cx="270" cy="158" r="68" fill="url(#coreGlowBg)" class="core-aura"/><circle cx="270" cy="158" r="56" fill="none" stroke="rgba(45,212,191,.30)" stroke-dasharray="4 6" class="core-ring-1"/><circle cx="270" cy="158" r="46" fill="none" stroke="rgba(56,189,248,.34)" stroke-dasharray="14 8" class="core-ring-2"/><polygon points="270,117 305.5,137.5 305.5,178.5 270,199 234.5,178.5 234.5,137.5" fill="#070d1c" stroke="url(#coreHexStroke)" stroke-width="2"/><polygon points="270,136 285,158 270,180 255,158" fill="url(#coreDiamond)"/><polygon points="270,136 285,158 270,158" fill="rgba(255,255,255,.48)"/></g>';
   svg+='<line x1="405" y1="133" x2="405" y2="220" stroke="#94a3b8" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="3 4"/>';
   svg+=svgRect(318,91,174,42,'rx="8" fill="#111c30" stroke="rgba(148,163,184,.28)"');
@@ -4224,9 +4263,10 @@ function drawFusion() {
   svg+=svgText(565,295,tr("Zero Retraining","零重训"),'class="mono" font-size="10.5" fill="#34d399"');
   svg+=svgText(565,311,tr("Composable & Evolving","可组合 · 持续进化"),'class="mono" font-size="10.5" fill="#c4b5fd"');
   svg+='<a href="#models" aria-label="'+esc(tr("Explore released models","查看已发布模型"))+'">'+svgRect(565,324,172,24,'rx="7" fill="rgba(45,212,191,.14)" stroke="rgba(45,212,191,.36)"')+svgText(651,340,tr("Released models ↓","已发布模型 ↓"),'class="mono" text-anchor="middle" font-size="11" font-weight="730" fill="#5eead4"')+'</a>';
-  svg+=svgText(405,511,tr("Θ* = Θ_base + Merge({ΔW_i}) · Zero Retraining","Θ* = Θ_base + Merge({ΔW_i}) · 零重训"),'class="mono" text-anchor="middle" font-size="10.5" font-weight="600" fill="#a0b3ce"');
+  svg+='</g>';
+  svg+=svgText(405,599,tr("Θ* = Θ_base + Merge({ΔW_i}) · Zero Retraining","Θ* = Θ_base + Merge({ΔW_i}) · 零重训"),'class="mono" text-anchor="middle" font-size="10.5" font-weight="600" fill="#a0b3ce"');
   $("heroFusionSvg").innerHTML=svg;
-  $("heroFusionSvg").setAttribute("aria-label",tr("Twelve task families flow through Uni-merge Toolkit into UniMerge","十二个任务族通过 Uni-merge 工具包融合为统一模型"));
+  $("heroFusionSvg").setAttribute("aria-label",tr("Four open-ended expert categories flow through Uni-merge Toolkit into UniMerge","四大开放式专家类别通过 Uni-merge 工具包融合为统一模型"));
   showTask(selectedTask);
 }
 function showTask(index) {
@@ -4243,10 +4283,10 @@ function showTask(index) {
     path.classList.toggle("inactive",index!==null&&!active);
   });
   if(index===null) {
-    $("fusion-detail").textContent=tr("Hover, focus, or select any task to explore its family and domain.","悬停、聚焦或选择任意任务，查看任务类别和领域说明。");
+    $("fusion-detail").textContent=tr("Four open-ended expert categories. Hover or select a task or ellipsis to explore how specialist pools can grow.","四大开放式专家类别。悬停或选择任务及省略号，了解专家池如何扩展。");
     return;
   }
-  const task=TASKS[index];
+  const task=FUSION_TASKS[index];
   $("fusion-detail").innerHTML='<strong style="color:'+taskColor(task)+'">'+esc(tr(...task.name))+'</strong> · '+esc(task.modality+" · "+(task.tier==="general"?tr("General","通用"):tr("Vertical","垂直")))+"<br>"+esc(tr(...task.desc));
 }
 for(const type of ["pointerover","focusin","click","keydown"]){
@@ -4276,18 +4316,35 @@ const DOMAINS = Object.freeze({
   security_web3:["Security & Ops","安全与运维"],
   multilingual_rag:["Multilingual & RAG","多语言与检索增强"]
 });
-const radarState={modality:"all",tier:"all",scale:"all",domain:"all",sort:"dl30",view:"cards",limit:12,query:""};
+const baseBackbone=e=>e.verifiedBase.replace(/^Qwen\//,"").replace(/-Base$/,"");
+const baseFamily=backbone=>backbone.split("-")[0];
+const baseScale=backbone=>backbone.slice(baseFamily(backbone).length+1)+(backbone==="Qwen4-35B-A3B"?" MoE":"");
+const BASE_COUNTS=new Map();
+EXPERTS.forEach(e=>{
+  const backbone=baseBackbone(e);
+  BASE_COUNTS.set(backbone,(BASE_COUNTS.get(backbone)||0)+1);
+});
+const BASE_BACKBONES=[...BASE_COUNTS.keys()].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+const BASE_SUMMARY=[...new Set(BASE_BACKBONES.map(baseFamily))].map(family=>
+  family+" ("+BASE_BACKBONES.filter(base=>baseFamily(base)===family).map(baseScale).join(" / ")+")"
+);
+const radarState={modality:"all",tier:"all",base:"all",domain:"all",sort:"dl30",view:"cards",limit:12,query:""};
 const domainLabel=domain=>tr(...DOMAINS[domain]);
 const tierLabel=tier=>tier==="general"?tr("General","通用"):tr("Vertical","垂直");
 const licenseLabel=lic=>language==="zh"?({"Unspecified":"未注明","Pending":"待确认","other":"其他","Other":"其他"}[lic]||lic):lic;
 function radarButtons(id,key,items,chip=false) {
-  $(id).innerHTML=items.map(([value,label])=>'<button type="button"'+(chip?' class="domain-chip"':'')+' data-radar-key="'+key+'" data-radar-value="'+esc(value)+'" aria-pressed="'+String(radarState[key]===value)+'">'+esc(label)+'</button>').join("");
+  $(id).innerHTML=items.map(([value,label,family])=>'<button type="button"'+(chip?' class="domain-chip"':'')+(family?' data-family="'+esc(family)+'"':'')+' data-radar-key="'+key+'" data-radar-value="'+esc(value)+'" aria-pressed="'+String(radarState[key]===value)+'">'+esc(label)+'</button>').join("");
 }
 function renderRadarControls() {
   const count=(key,value)=>EXPERTS.filter(e=>e[key]===value).length;
+  const families=new Intl.ListFormat(tr("en","zh-CN"),{style:"long",type:"conjunction"}).format(BASE_SUMMARY);
+  $("radar-subtitle").textContent=tr(
+    "Explore "+EXPERTS.length+" public HuggingFace specialists across "+families+" base backbones and 15 task domains (8 general + 7 vertical). Filter by backbone, modality, and task.",
+    "浏览覆盖 "+families+" 基座的 "+EXPERTS.length+" 个 HuggingFace 公开专家，涵盖 15 个任务领域（8 个通用领域与 7 个垂直领域）。按基座、模态和任务筛选。"
+  );
   radarButtons("radar-modality","modality",[["all",tr("All ","全部 ")+EXPERTS.length],["MLLM","MLLM "+count("modality","MLLM")],["LLM","LLM "+count("modality","LLM")]]);
   radarButtons("radar-tier","tier",[["all",tr("All","全部")],["general",tr("General ","通用 ")+count("tier","general")],["vertical",tr("Vertical ","垂直 ")+count("tier","vertical")],["released",tr("In Released Models ","已参与发布 ")+EXPERTS.filter(e=>e.releasedIn.length).length]]);
-  radarButtons("radar-scale","scale",[["all",tr("All","全部")],...["2B","4B","9B","27B","35B-A3B"].map(s=>[s,s])]);
+  radarButtons("radar-base","base",[["all",tr("All Bases","全部基座")+" ("+EXPERTS.length+")"],...BASE_BACKBONES.map(base=>[base,base+(base==="Qwen4-35B-A3B"?" (MoE)":"")+" ("+BASE_COUNTS.get(base)+")",baseFamily(base)])]);
   radarButtons("radar-domains","domain",[["all",tr("All domains","全部领域")],...Object.keys(DOMAINS).map(key=>[key,domainLabel(key)])],true);
   radarButtons("radar-view","view",[["cards",tr("Cards","卡片")],["table",tr("Table","表格")]]);
   $("radar-sort").value=radarState.sort;
@@ -4297,23 +4354,27 @@ function filteredExperts() {
   return EXPERTS.filter(e=>
     (s.modality==="all"||e.modality===s.modality)&&
     (s.tier==="all"||(s.tier==="released"?e.releasedIn.length>0:e.tier===s.tier))&&
-    (s.scale==="all"||e.scale===s.scale)&&
+    (s.base==="all"||baseBackbone(e)===s.base)&&
     (s.domain==="all"||e.domain===s.domain)&&
     (!q||[e.repo,e.verifiedBase,e.scale,e.modality,e.tier,tierLabel(e.tier),...DOMAINS[e.domain],e.bench,...e.benchesA,e.lic,licenseLabel(e.lic),...e.releasedIn].join(" ").toLowerCase().includes(q))
   ).sort((a,b)=>b[s.sort]-a[s.sort]||a.repo.localeCompare(b.repo));
 }
 const formatCount=n=>Number(n).toLocaleString(tr("en-US","zh-CN"));
 const releaseBadges=e=>e.releasedIn.map(name=>'<span class="tag released" title="'+esc(tr("Participating released model","参与已发布模型"))+'">'+esc(name)+'</span>').join("");
+function baseBadge(e) {
+  const backbone=baseBackbone(e),family=baseFamily(backbone);
+  return '<span class="tag base-family" data-family="'+esc(family)+'">'+esc(family+" · "+baseScale(backbone))+'</span>';
+}
 function radarCard(e) {
-  return '<article class="specialist radar-card"><div class="tags"><span class="tag scale-tag">'+esc(e.scale)+'</span><span class="tag '+(e.modality==="MLLM"?"mllm":"")+'">'+esc(e.modality)+'</span><span class="tag '+(e.tier==="vertical"?"vertical":"")+'">'+esc(tierLabel(e.tier))+'</span>'+releaseBadges(e)+'</div>'+
+  return '<article class="specialist radar-card"><div class="tags">'+baseBadge(e)+'<span class="tag '+(e.modality==="MLLM"?"mllm":"")+'">'+esc(e.modality)+'</span><span class="tag '+(e.tier==="vertical"?"vertical":"")+'">'+esc(tierLabel(e.tier))+'</span>'+releaseBadges(e)+'</div>'+
     link("https://huggingface.co/"+e.repo,e.repo)+'<span class="radar-base">'+esc(tr("Base: ","基座：")+e.verifiedBase)+'</span><p class="domain">'+esc(domainLabel(e.domain))+'</p>'+
     '<div class="radar-note"><span class="radar-base">'+esc(tr("Source benchmark note: ","原始评测备注："))+'</span>'+esc(e.bench||"—")+'</div>'+
     '<div class="radar-benchmarks">'+esc(e.benchesA.join(" · ")||"—")+'</div><div class="radar-stat"><span>'+esc(tr("30d DL ","30 天下载 "))+'<b>'+formatCount(e.dl30)+'</b></span><span>'+esc(tr("Likes ","点赞 "))+'<b>'+formatCount(e.likes)+'</b></span><span>'+esc(tr("License ","许可 "))+'<b>'+esc(licenseLabel(e.lic))+'</b></span></div></article>';
 }
 function radarTable(entries) {
-  const headers=[tr("Expert (HF Repo)","专家模型（HF 仓库）"),tr("Scale","规模"),tr("Base","基座"),tr("Modality","模态"),tr("Category","类别"),tr("Domain","领域"),tr("30d Downloads","30 天下载量"),tr("Likes","点赞"),tr("License","许可证"),tr("Source benchmark notes","来源评测备注"),tr("Released series","参与发布系列")];
+  const headers=[tr("Expert (HF Repo)","专家模型（HF 仓库）"),tr("Base Family","基座系列"),tr("Verified Base","核验基座"),tr("Modality","模态"),tr("Category","类别"),tr("Domain","领域"),tr("30d Downloads","30 天下载量"),tr("Likes","点赞"),tr("License","许可证"),tr("Source benchmark notes","来源评测备注"),tr("Released series","参与发布系列")];
   return '<div class="table-scroll radar-table"><table><thead><tr>'+headers.map((h,i)=>'<th class="'+([6,7].includes(i)?"num":"")+'" scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+
-    entries.map(e=>'<tr><th class="long" scope="row">'+link("https://huggingface.co/"+e.repo,e.repo)+'</th><td>'+esc(e.scale)+'</td><td>'+esc(e.verifiedBase)+'</td><td>'+esc(e.modality)+'</td><td>'+esc(tierLabel(e.tier))+'</td><td>'+esc(domainLabel(e.domain))+'</td><td class="num">'+formatCount(e.dl30)+'</td><td class="num">'+formatCount(e.likes)+'</td><td>'+esc(licenseLabel(e.lic))+'</td><td class="long">'+esc(e.bench||"—")+'<br><span class="note">'+esc(e.benchesA.join(" · "))+'</span></td><td>'+releaseBadges(e)+'</td></tr>').join("")+'</tbody></table></div>';
+    entries.map(e=>'<tr><th class="long" scope="row">'+link("https://huggingface.co/"+e.repo,e.repo)+'</th><td>'+baseBadge(e)+'</td><td>'+esc(e.verifiedBase)+'</td><td>'+esc(e.modality)+'</td><td>'+esc(tierLabel(e.tier))+'</td><td>'+esc(domainLabel(e.domain))+'</td><td class="num">'+formatCount(e.dl30)+'</td><td class="num">'+formatCount(e.likes)+'</td><td>'+esc(licenseLabel(e.lic))+'</td><td class="long">'+esc(e.bench||"—")+'<br><span class="note">'+esc(e.benchesA.join(" · "))+'</span></td><td>'+releaseBadges(e)+'</td></tr>').join("")+'</tbody></table></div>';
 }
 function renderRadar() {
   renderRadarControls();
