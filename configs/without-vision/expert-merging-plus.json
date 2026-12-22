@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "baseline": "expert-merging-plus",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^(?:model\\.)?visual\\..*"
+  ],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base"
+}

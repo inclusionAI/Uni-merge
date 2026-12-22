@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "baseline": "modulefit",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^(?:model\\.)?visual\\..*"
+  ],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight"
+  ],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base",
+  "solve_external_tables": true,
+  "modulefit_blocks": [
+    "model.language_model.layers.*"
+  ],
+  "modulefit_stages": [
+    "linear",
+    "attention",
+    "ffn",
+    "block"
+  ]
+}

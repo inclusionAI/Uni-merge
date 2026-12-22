@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "baseline": "ta-svc",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight",
+    "lm_head.weight"
+  ],
+  "non_solver_policy": "sum_delta",
+  "excluded_policy": "base"
+}

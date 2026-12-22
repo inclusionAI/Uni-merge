@@ -1,0 +1,28 @@
+{
+  "implementation": "Independent formula implementation; upstream repository code is not redistributed",
+  "svc": {
+    "repository": "https://github.com/lyymuwu/SVC",
+    "commit": "6ad2b314b7ae94a4b831e22ca88e4a2ee42098fa",
+    "file": "merge_func.py", "symbol": "coef_cal_multi_ranks",
+    "sha256": "e31f7d198b657b268bf62489d1f700f13648ba6487fcd76a8ef52a59e650c67f",
+    "paper": "https://arxiv.org/html/2602.05536v2",
+    "license_note": "README claims MIT; no upstream code bundled"
+  },
+  "csp": {
+    "repository": "https://github.com/SunWenJu123/model-merging",
+    "commit": "ab87731e405b9eeca1f822685ede0276d756907c",
+    "file": "methods/rotate_ta.py", "symbol": "rotate_filter_pertv",
+    "sha256": "ab8573168efb0b3b04e78c92a658860d92548e7ef98c1d1d0e0114f31c03a4f7",
+    "paper": "https://proceedings.mlr.press/v306/sun26r.html",
+    "license_note": "No redistribution permission assumed; independent implementation only"
+  },
+  "poe-ebm": {
+    "repository": "https://github.com/MinhLong210/PoE-EBM-Merging",
+    "commit": "446f0d52a6b66605daac3fea7fec40e5c725fbd9",
+    "file": "vision/task_merger.py", "symbol": "CauchyEBMerger.cauchy_ebm_merge_mode",
+    "sha256": "4e72b30e8fa8eff7f49221809e614e1dfc074689176d5f64444b004722fd0252",
+    "paper": "https://proceedings.mlr.press/v337/bui26a.html",
+    "license_note": "No redistribution permission assumed; independent implementation only"
+  },
+  "checkpoint_audit": {"source": "local expert-merging-plus v0.1.1", "modification": "none"}
+}

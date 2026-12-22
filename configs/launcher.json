@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "samples_per_expert": {
+    "esm": 32,
+    "regmean": 256,
+    "regmean-plusplus": 256,
+    "expert-merging-plus": 10,
+    "prodistill": 256,
+    "modulefit": 256,
+    "cads-flow": 16,
+    "cads-flow-irls": 16,
+    "calibflow": 256
+  },
+  "pools": {},
+  "method_pools": {}
+}

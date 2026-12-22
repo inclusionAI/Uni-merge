@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "base_path": "/models/base",
+  "experts": [
+    {"id": "perception", "role": "perception", "path": "/models/expert-perception"},
+    {"id": "ocr", "role": "ocr", "path": "/models/expert-ocr"}
+  ],
+  "compatibility": {
+    "profile": "qwen35_base_io_v1", "input_contract": "base_all_models",
+    "mtp_policy": "copy_base_exclude_from_merge",
+    "expected_shared_tensors": 1184, "expected_base_mtp_tensors": 15
+  },
+  "scope": "e0_full_vlm_matched",
+  "base_provenance": "The caller supplies a shared Base checkpoint for all experts.",
+  "settings": {
+    "dtype": "bfloat16", "final_scale": 1.0, "carrier_scale": 1.0,
+    "nonmatrix_rule": "mean_delta", "svc": {"alpha": 0.5, "rank_tile": 128},
+    "csp": {"rank": 1},
+    "poe": {"block_rows": 256, "steps": 50, "jitter": 0.001, "tol": 0.00001}
+  }
+}

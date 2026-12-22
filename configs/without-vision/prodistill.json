@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "baseline": "prodistill",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^(?:model\\.)?visual\\..*"
+  ],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "optimized_blocks": [
+    "model.language_model.layers.*"
+  ],
+  "non_solver_policy": "expert_mean",
+  "excluded_policy": "base"
+}

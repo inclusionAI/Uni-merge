@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "esm": {
+    "repository": "https://github.com/kiddo127/ESM",
+    "commit": "d60b50683fd5089578ad69b7c847e2c47025f73c",
+    "paper": "https://arxiv.org/abs/2602.20208",
+    "publication": "CVPR 2026",
+    "reference_files": ["ESM-ViT/src/utils/esm_utils.py", "ESM-ViT/essential_subspace_decomposition.py"],
+    "variant": "static ESM-ViT; not ESM++ routing; not later ESM-Llama U-only recipe",
+    "license": "reference/ESM.LICENSE"
+  },
+  "regmean-plusplus": {
+    "repository": "https://github.com/nthehai01/RegMean-plusplus",
+    "commit": "a9fdd97629707062a5872653dd9b34f7e25c7243",
+    "paper": "https://arxiv.org/abs/2508.03121",
+    "publication": "TMLR 2026 (first arXiv 2025)",
+    "reference_files": ["fusion_bench/method/regmean_plusplus/regmean.py", "fusion_bench/method/regmean_plusplus/clip_regmean.py"],
+    "license": "reference/RegMean.LICENSE"
+  },
+  "local_reuse": {
+    "checkpoint_audit": "parameter-merge-baselines 0.1.1 (frozen copy)",
+    "input_parser": "expert-merging-plus 0.1.1 empp/data.py (training image+question only)",
+    "online_sources_modified": false
+  },
+  "reproduction_level": "upstream operator parity plus Qwen3.5 full-VLM scope adaptation; not original paper benchmark reproduction"
+}

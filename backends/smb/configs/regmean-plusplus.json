@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "base_path": "/models/base",
+  "experts": [
+    {
+      "id": "perception",
+      "role": "perception",
+      "path": "/models/expert-perception"
+    },
+    {
+      "id": "ocr",
+      "role": "ocr",
+      "path": "/models/expert-ocr"
+    }
+  ],
+  "compatibility": {
+    "profile": "qwen35_base_io_v1",
+    "input_contract": "base_all_models",
+    "mtp_policy": "copy_base_exclude_from_merge",
+    "expected_shared_tensors": 1184,
+    "expected_base_mtp_tensors": 15
+  },
+  "training_sources": {
+    "perception": "/data/perception/train.jsonl",
+    "ocr": "/data/ocr/train.jsonl"
+  },
+  "seed": 42,
+  "samples_per_domain": 256,
+  "scope": "e0_full_vlm_matched",
+  "base_provenance": "The caller supplies a shared Base checkpoint for all experts.",
+  "settings": {
+    "dtype": "bfloat16",
+    "attention": "eager",
+    "max_pixels": 1048576,
+    "max_input_tokens": 2048,
+    "cpu_threads": 8,
+    "esm_scale": 1,
+    "regmean_alpha": 0.3,
+    "esm_variant": "pinned_cvpr_vit_static",
+    "input_mode": "image_question_only",
+    "unsupported_selected_rule": "mean_delta"
+  },
+  "sampling_pool_per_domain": 256
+}

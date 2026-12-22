@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/Littleor/ExpertMerging",
+  "commit": "0670bb957d8a353c74dbb73d61b2e99d43112a39",
+  "paper": "https://proceedings.iclr.cc/paper_files/paper/2026/file/24dbe8babeca9f372712bbf19dd3584e-Paper-Conference.pdf",
+  "inspected_on": "2026-10-13",
+  "implementation": "Independent paper/core-semantics implementation; official code not redistributed",
+  "local_audit_reused": "unmodified E0 0.2.1 checkpoints/util/compatibility/tokenizer_contract",
+  "not_a_claim_of": "official Qwen3.5 support or reproduced paper scores"
+}
