@@ -4,101 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Uni-merge consolidates ten Qwen3.5 specialists into one checkpoint. Explore released models, transparent benchmark results, and the open-source merging toolkit.">
-<meta name="theme-color" content="#f7f8f5">
-<title>Uni-merge · Training-Free Unified Model Merging</title>
+<meta name="theme-color" content="#050a14">
+<title>Uni-merge · Fuse the Best Open LLMs/MLLMs. Zero Retraining.</title>
 <style>
 :root {
-  color-scheme: light;
-  --paper: #f7f8f5; --surface: #fff; --ink: #142925; --muted: #536862;
-  --line: #dce5df; --teal: #087d70; --teal-deep: #075c52; --teal-soft: #e5f4ee;
-  --blue: #3966a1; --blue-soft: #e9eff9; --warm: #a15e27; --warm-soft: #fff0dc;
-  --radius: 18px; --shadow: 0 12px 38px rgba(31,65,54,.07);
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+  --paper: #050a14; --paper-alt: #080f1e;
+  --surface: rgba(13, 21, 38, .78); --surface-solid: #0b1222;
+  --surface-elevated: rgba(20, 30, 52, .78); --surface-soft: rgba(148, 163, 184, .08);
+  --ink: #f8fafc; --muted: #a0b3ce; --ink-2: #cbd5e1; --ink-4: #7185a3;
+  --line: rgba(148, 163, 184, .16); --line-strong: rgba(148, 163, 184, .28);
+  --teal: #2dd4bf; --teal-deep: #5eead4; --teal-soft: rgba(45, 212, 191, .12);
+  --cyan: #22d3ee; --blue: #38bdf8; --blue-soft: rgba(56, 189, 248, .12);
+  --emerald: #34d399; --violet: #a78bfa; --warm: #fbbf24; --rose: #fb7185;
+  --radius: 16px;
+  --shadow: 0 12px 36px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .05);
+  --shadow-glow: 0 0 40px rgba(45, 212, 191, .14), 0 18px 48px rgba(0, 0, 0, .45);
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); font-size: 15px; line-height: 1.6; }
+body {
+  margin: 0; font-family: var(--sans); color: var(--ink); background-color: var(--paper);
+  background-image: radial-gradient(900px 520px at 18% -8%, rgba(45,212,191,.12), transparent 60%),
+    radial-gradient(760px 520px at 84% 4%, rgba(56,189,248,.11), transparent 58%),
+    radial-gradient(700px 500px at 50% 42%, rgba(129,140,248,.06), transparent 65%);
+  font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+.grid-bg {
+  background-image: linear-gradient(to right, rgba(148,163,184,.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
 a { color: var(--teal-deep); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #5fa6a0; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }
 .wrap { width: min(1320px, calc(100% - 64px)); margin-inline: auto; }
-.topbar { position: sticky; z-index: 20; top: 0; background: rgba(247,248,245,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+.topbar { position: sticky; z-index: 20; top: 0; background: rgba(4,7,15,.82); border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); }
 .nav { min-height: 68px; display: flex; align-items: center; gap: 30px; }
-.brand { font-size: 22px; font-weight: 850; letter-spacing: -.8px; color: var(--ink); display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; }
-.brand svg { width: 30px; height: 30px; }
+.brand { font-size: 22px; font-weight: 850; letter-spacing: -.8px; color: var(--teal-deep); display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; }
+.brand svg { width: 34px; height: 34px; }
 .navlinks { display: flex; align-items: center; gap: 23px; margin-right: auto; }
 .navlinks a { font-size: 13px; color: var(--muted); font-weight: 650; white-space: nowrap; }
+.navlinks a:hover { color: var(--ink); text-decoration: none; }
 .nav-actions { display: flex; gap: 8px; }
 .button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; font-weight: 720; padding: 10px 15px; min-height: 42px; line-height: 1.25; border-radius: 9px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); text-align: center; white-space: nowrap; transition: background .18s, border-color .18s, transform .18s; }
-.button:hover { background: var(--teal-soft); border-color: #9ec8bc; text-decoration: none; transform: translateY(-1px); }
-.button.primary { background: var(--teal-deep); color: white; border-color: var(--teal-deep); }
-.button.primary:hover { background: #0b7869; }
+.button:hover { background: var(--teal-soft); border-color: rgba(45,212,191,.45); text-decoration: none; transform: translateY(-1px); }
+.button.primary { background: linear-gradient(135deg, #5eead4 0%, #2dd4bf 50%, #38bdf8 100%); color: #04070f; border-color: transparent; box-shadow: 0 0 22px rgba(45,212,191,.18), 0 8px 20px rgba(0,0,0,.22); }
+.button.primary:hover { background: linear-gradient(135deg,#99f6e4,#5eead4,#7dd3fc); box-shadow: 0 0 30px rgba(56,189,248,.36); }
 .nav-actions .button { border-radius: 30px; min-height: 34px; padding: 7px 12px; font-size: 12px; }
 section { padding-block: 68px; }
 section + section { border-top: 1px solid var(--line); }
-.hero { padding-top: 53px; padding-bottom: 42px; background: radial-gradient(ellipse at 95% 25%, #e6f3ec 0, transparent 46%); }
-.hero-grid { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.42fr); gap: 32px; align-items: center; }
-.eyebrow { font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-deep); margin: 0 0 13px; }
+.hero { position: relative; padding-top: 52px; padding-bottom: 48px; }
+.hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent 5%,rgba(45,212,191,.55) 35%,rgba(56,189,248,.65) 65%,transparent 95%); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .99fr) minmax(0, 1.37fr); gap: 36px; align-items: center; }
+.eyebrow { display: flex; align-items:center; gap:8px; font-family:var(--mono); font-size: 11px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; color: var(--teal); margin: 0 0 13px; }
+.eyebrow::before { content:""; width:14px; height:1.5px; display:inline-block; background:linear-gradient(90deg,var(--teal),var(--blue)); }
 h1, h2, h3, p { margin-top: 0; }
-h1 { font-size: clamp(35px, 4.1vw, 61px); line-height: 1.08; letter-spacing: -.045em; margin-bottom: 22px; font-weight: 800; }
-h1 .title-brand { display: block; color: var(--teal-deep); }
-.lead { font-size: clamp(15px, 1.4vw, 18px); color: var(--muted); max-width: 58ch; margin-bottom: 24px; }
+h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.07; letter-spacing: -.04em; margin-bottom: 18px; font-weight: 850; color:#fff; }
+.grad-text { background:linear-gradient(100deg,#5eead4 0%,#38bdf8 48%,#a78bfa 100%); background-clip:text; -webkit-background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.hero-badge { display:inline-flex; align-items:center; gap:9px; padding:5px 14px; border-radius:999px; background:rgba(45,212,191,.08); border:1px solid rgba(45,212,191,.30); color:#5eead4; font:600 11.5px/1.6 var(--mono); margin:0 0 20px; }
+.pulse { flex:none; width:7px; height:7px; border-radius:50%; background:#2dd4bf; box-shadow:0 0 12px #2dd4bf,0 0 0 4px rgba(45,212,191,.22); }
+.lead { font-size: 15.5px; color: var(--muted); max-width: 58ch; line-height:1.65; margin-bottom: 24px; }
 .lead strong { color: var(--ink); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .hero-actions .primary { flex-basis: auto; }
-.hero-meta { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 9px 17px; font-size: 12px; color: var(--muted); }
-.hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
-.hero-meta span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
-.topology { overflow: hidden; padding: 18px 16px 13px; }
+.hero-meta { margin:22px 0 0; display:flex; flex-wrap:wrap; gap:8px; font-family:var(--mono); font-size:11px; color:var(--ink-2); }
+.hero-meta span { display:inline-flex; align-items:center; gap:7px; border-radius:9px; background:rgba(15,23,42,.72); border:1px solid var(--line); padding:6px 10px; }
+.hero-meta strong { color:var(--teal-deep); font-weight:750; }
+.hero-meta span:nth-child(2) strong { color:#7dd3fc; }
+.hero-meta span:nth-child(3) strong { color:#c4b5fd; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter:blur(12px); min-width: 0; }
+.topology {
+  position: relative; overflow: hidden; padding: 16px 18px 14px; border-radius:22px;
+  background: radial-gradient(360px 240px at 50% 48%,rgba(45,212,191,.14),transparent 72%),
+    radial-gradient(280px 220px at 84% 50%,rgba(56,189,248,.14),transparent 70%),rgba(8,14,28,.84);
+  border:1px solid rgba(94,234,212,.22);
+  box-shadow:0 0 60px rgba(45,212,191,.10),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.topology::after { content:""; position:absolute; left:0; right:0; top:0; height:80px; background:linear-gradient(180deg,rgba(45,212,191,.08),transparent); animation:scanLine 6.5s ease-in-out infinite; pointer-events:none; }
+.panel-head h3.stage-label { display:inline-flex; align-items:center; gap:9px; font:700 11px/1.5 var(--mono); color:var(--teal-deep); letter-spacing:.06em; text-transform:uppercase; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin: 0 0 12px; }
 .panel-head h3 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
-.segment { display: inline-flex; align-items: center; gap: 3px; background: #edf1ee; border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
-.segment button { border: 0; background: transparent; color: var(--muted); font-weight: 690; border-radius: 6px; padding: 6px 13px; font-size: 13px; white-space: nowrap; }
-.segment button[aria-pressed="true"] { color: white; background: var(--teal-deep); box-shadow: 0 2px 4px #0c4f3e15; }
+.segment { display: inline-flex; align-items: center; gap: 3px; background: rgba(4,7,15,.72); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+.segment button { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-family:var(--mono); border-radius: 6px; padding: 6px 13px; font-size: 12px; white-space: nowrap; }
+.segment button[aria-pressed="true"] { color: var(--teal-deep); background: rgba(45,212,191,.18); box-shadow: inset 0 0 0 1px rgba(45,212,191,.4); }
 .topology-scroll { overflow-x: auto; }
 .mobile-hint { display: none; margin: 6px 0; font-size: 11px; color: var(--muted); }
 #fusion-svg { display: block; width: 100%; height: auto; min-width: 570px; }
 #fusion-svg text { font-family: var(--sans); }
+#fusion-svg text.mono { font-family: var(--mono); }
 .fusion-node { cursor: pointer; outline: none; }
 .fusion-node rect.node-outline { transition: stroke .15s, fill .15s; }
-.fusion-node:hover rect.node-outline, .fusion-node:focus-visible rect.node-outline, .fusion-node.active rect.node-outline { stroke: var(--teal-deep); stroke-width: 2; fill: #e9f7f1; }
-.fusion-node.mllm:hover rect.node-outline, .fusion-node.mllm:focus-visible rect.node-outline, .fusion-node.mllm.active rect.node-outline { stroke: var(--blue); fill: #e9eff9; }
-.diagram-caption { min-height: 49px; margin: 8px 3px 0; padding: 9px 12px; border-radius: 9px; background: #f2f5f2; color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.fusion-node:hover rect.node-outline, .fusion-node:focus-visible rect.node-outline, .fusion-node.active rect.node-outline { stroke: var(--teal-deep); stroke-width: 2; fill: #153044; }
+.fusion-node.mllm:hover rect.node-outline, .fusion-node.mllm:focus-visible rect.node-outline, .fusion-node.mllm.active rect.node-outline { stroke: var(--blue); fill: #152b43; }
+.diagram-caption { min-height: 49px; margin: 8px 3px 0; padding: 9px 12px; border-radius: 9px; background: rgba(4,7,15,.52); border:1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .diagram-caption a { font-weight: 750; }
 .legend { display: flex; flex-wrap: wrap; gap: 15px; color: var(--muted); font-size: 12px; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; background: var(--teal); }
-.legend i.base { background: #aabcb5; }
-.legend i.llm { background: #087d70; }
-.legend i.mllm { background: #3966a1; }
-.kpis { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-top: 23px; }
-.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 15px; min-width: 0; }
+.legend i.base { background: #7387a5; }
+.legend i.llm { background: #2dd4bf; }
+.legend i.mllm { background: #38bdf8; }
+.kpis { display:grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap:0; margin-top:36px; background:rgba(11,18,34,.72); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px); overflow:hidden; }
+.kpi { padding:18px 20px; min-width:0; border-right:1px solid var(--line); }
+.kpi:last-child { border-right:none; }
 .kpi-label { color: var(--muted); font-size: 11px; font-weight: 720; text-transform: uppercase; letter-spacing: .035em; line-height: 1.35; }
-.kpi-value { font-variant-numeric: tabular-nums; display: block; color: var(--teal-deep); font-size: clamp(22px,2.4vw,34px); line-height: 1.2; letter-spacing: -.045em; font-weight: 790; margin-top: 6px; white-space: nowrap; }
+.kpi-value { font-family:var(--mono); font-variant-numeric:tabular-nums; display:block; color:var(--teal-deep); font-size:clamp(19px,2.05vw,29px); line-height:1.2; letter-spacing:-.04em; font-weight:800; margin-top:6px; white-space:nowrap; }
+.kpi:nth-child(2) .kpi-value { color:#7dd3fc; }
+.kpi:nth-child(3) .kpi-value { color:#c4b5fd; }
+.kpi:nth-child(4) .kpi-value { color:#34d399; }
+.kpi:nth-child(5) .kpi-value { color:#7dd3fc; }
 .kpi-note { font-size: 11px; color: var(--muted); display: block; margin-top: 5px; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
 .section-head h2 { font-size: clamp(27px,3vw,42px); line-height: 1.14; letter-spacing: -.035em; margin: 0; font-weight: 790; }
 .section-head p { margin: 9px 0 0; color: var(--muted); max-width: 78ch; }
-.section-head .eyebrow { margin-bottom: 7px; }
+.section-head .eyebrow { color:var(--teal); margin:0 0 7px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 17px; }
-.model-card { position: relative; padding: 24px; overflow: hidden; display: flex; flex-direction: column; border-top: 4px solid #a5bcb5; }
-.model-card.active { border-top-color: var(--teal); box-shadow: 0 0 0 1px #8ebeb0, var(--shadow); }
+.model-card { position: relative; padding: 24px; overflow: hidden; display: flex; flex-direction: column; border-top: 2px solid var(--line-strong); }
+.model-card.active { border-color:rgba(45,212,191,.45); border-top:2px solid var(--teal); background:linear-gradient(180deg,rgba(45,212,191,.10),rgba(13,20,36,.85) 38%); box-shadow:0 0 42px rgba(45,212,191,.12),var(--shadow); }
+.model-card[data-model-card="4B"]:not(.active) { border-top-color:var(--blue); }
+.model-card[data-model-card="2B"]:not(.active) { border-top-color:var(--violet); }
 .model-top { display: flex; gap: 13px; align-items: center; margin-bottom: 15px; }
-.model-size { flex-shrink: 0; display: grid; place-items: center; width: 57px; height: 57px; border-radius: 14px; color: var(--teal-deep); font-size: 25px; font-weight: 800; background: var(--teal-soft); }
+.model-size { flex-shrink: 0; display: grid; place-items: center; width: 57px; height: 57px; border-radius: 14px; color: var(--teal-deep); font-size: 25px; font-family:var(--mono); font-weight: 800; background: var(--teal-soft); border:1px solid rgba(45,212,191,.28); }
 .model-card h3 { font-size: 16px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
 .model-card .base-line { font-size: 12px; color: var(--muted); margin: 4px 0 0; overflow-wrap: anywhere; }
 .big-stat { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 15px 0; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.big-stat strong { color: var(--teal-deep); font-size: 29px; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.big-stat strong { color: var(--teal-deep); font-family:var(--mono); font-size: 28px; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .big-stat span { font-size: 12px; font-weight: 700; color: var(--muted); }
 .stat-list { margin: 0 0 16px; }
 .stat-list div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; font-size: 13px; }
 .stat-list dt { color: var(--muted); }
-.stat-list dd { margin: 0; font-weight: 740; font-variant-numeric: tabular-nums; text-align: right; }
+.stat-list dd { margin: 0; font-family:var(--mono); font-weight: 740; font-variant-numeric: tabular-nums; text-align: right; }
 .stat-list small { display: block; color: var(--teal-deep); font-weight: 650; font-size: 11px; }
 .model-spec { margin: auto 0 16px; color: var(--muted); font-size: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .model-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -111,7 +152,7 @@ h1 .title-brand { display: block; color: var(--teal-deep); }
 .chart-scroll { overflow-x: auto; }
 .chart-scroll svg { min-width: 420px; }
 .explorer { overflow: hidden; }
-.tabs { display: flex; overflow-x: auto; background: #f3f6f3; border-bottom: 1px solid var(--line); padding: 0 14px; gap: 3px; }
+.tabs { display: flex; overflow-x: auto; background: rgba(15,23,42,.72); border-bottom: 1px solid var(--line); padding: 0 14px; gap: 3px; }
 .tabs button { flex-shrink: 0; background: transparent; color: var(--muted); border: 0; padding: 15px 14px 13px; font-size: 13px; font-weight: 680; border-bottom: 3px solid transparent; }
 .tabs button[aria-selected="true"] { color: var(--teal-deep); border-color: var(--teal); }
 .tab-panel { padding: 21px 23px 24px; }
@@ -120,45 +161,45 @@ h1 .title-brand { display: block; color: var(--teal-deep); }
 .panel-intro span { font-size: 12px; font-weight: 700; color: var(--teal-deep); }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-th, td { padding: 11px 12px; border-bottom: 1px solid #e8ede9; vertical-align: middle; }
-thead th { background: #edf2ef; font-size: 11px; text-transform: uppercase; letter-spacing: .025em; color: #405b53; line-height: 1.4; font-weight: 750; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { background: rgba(20,30,52,.95); font-size: 11px; text-transform: uppercase; letter-spacing: .025em; color: var(--ink-2); line-height: 1.4; font-weight: 750; }
 td.num, th.num { text-align: right; white-space: nowrap; }
 tbody th { font-weight: 650; }
 tbody tr:last-child > * { border-bottom: none; }
-tbody tr:hover { background: #f7faf8; }
+tbody tr:hover { background: rgba(56,189,248,.045); }
 tbody tr.total { background: var(--teal-soft); font-weight: 750; }
-tbody tr.subtotal { background: #f3f6f3; font-weight: 650; }
+tbody tr.subtotal { background: rgba(15,23,42,.72); font-weight: 650; }
 tbody tr.excluded { color: var(--muted); }
 td.good { color: var(--teal-deep); font-weight: 750; }
-td.loss { color: #995229; }
-td.merged { background: #f0f8f4; font-weight: 730; }
+td.loss { color: var(--rose); }
+td.merged { background: rgba(45,212,191,.045); font-weight: 730; }
 .table-scroll a { font-weight: 650; overflow-wrap: anywhere; }
 .table-scroll .long { min-width: 185px; max-width: 300px; }
 .table-scroll .nowrap { white-space: nowrap; }
 .note { color: var(--muted); font-size: 12px; margin: 11px 0; }
-details { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
-summary { cursor: pointer; padding: 12px 15px; font-weight: 720; font-size: 13px; color: var(--teal-deep); background: #f3f6f3; }
+details { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-solid); }
+summary { cursor: pointer; padding: 12px 15px; font-weight: 720; font-size: 13px; color: var(--teal-deep); background: rgba(15,23,42,.72); }
 details > .details-content { padding: 12px; }
-.definitions { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; padding: 18px; margin-top: 17px; background: #eaf1ed; border: 1px solid #d4e2d9; border-radius: 12px; }
+.definitions { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; padding: 18px; margin-top: 17px; background: rgba(45,212,191,.055); border: 1px solid rgba(45,212,191,.20); border-radius: 12px; }
 .definitions h3 { font-size: 13px; margin: 0 0 4px; }
 .definitions p { color: var(--muted); margin: 0; font-size: 12px; }
 .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
-.search { display: flex; align-items: center; gap: 7px; margin-left: auto; border: 1px solid var(--line); background: white; border-radius: 9px; padding: 8px 12px; width: min(320px,100%); }
+.search { display: flex; align-items: center; gap: 7px; margin-left: auto; border: 1px solid var(--line); background: var(--surface-solid); border-radius: 9px; padding: 8px 12px; width: min(320px,100%); }
 .search svg { color: var(--muted); flex-shrink: 0; }
 .search input { width: 100%; border: none; padding: 1px; background: transparent; outline: none; font-size: 13px; color: var(--ink); }
-.search:focus-within { outline: 2px solid #5fa6a0; outline-offset: 2px; }
+.search:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .search input:focus-visible { outline: none; }
 .directory-meta { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
 .specialist-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
 .specialist { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 13px; min-width: 0; }
 .specialist .tags { display: flex; gap: 6px; margin-bottom: 7px; }
 .tag { font-size: 11px; line-height: 1.4; font-weight: 740; border-radius: 5px; padding: 3px 7px; color: var(--teal-deep); background: var(--teal-soft); }
-.tag.mllm { color: #345988; background: var(--blue-soft); }
-.tag.scale-tag { color: var(--muted); background: #eef1ee; }
+.tag.mllm { color: #7dd3fc; background: var(--blue-soft); }
+.tag.scale-tag { color: var(--muted); background: var(--surface-soft); }
 .specialist a { display: block; font-size: 13px; font-weight: 740; line-height: 1.35; overflow-wrap: anywhere; }
 .specialist .domain { margin: 5px 0 0; font-size: 12px; color: var(--ink); font-weight: 620; }
 .specialist .benchmarks { margin: 3px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
-.empty { background: white; border: 1px dashed #abbdb3; border-radius: 10px; text-align: center; padding: 24px; color: var(--muted); grid-column: 1/-1; }
+.empty { background: var(--surface-solid); border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; padding: 24px; color: var(--muted); grid-column: 1/-1; }
 .method-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
 .method-card { padding: 19px; }
 .method-card svg { width: 32px; height: 32px; color: var(--teal-deep); margin-bottom: 9px; }
@@ -167,23 +208,97 @@ details > .details-content { padding: 12px; }
 .method-list { display: grid; grid-template-columns: 1.4fr 1.2fr .7fr; gap: 12px; padding: 18px; }
 .method-list h3 { font-size: 13px; margin-bottom: 10px; }
 .method-list .method-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.method-tags code { background: #eff3f0; border: 1px solid #e3eae4; border-radius: 5px; padding: 4px 7px; font-size: 11px; font-family: var(--mono); }
+.method-tags code { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; font-size: 11px; font-family: var(--mono); }
 .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start; }
-.code-card { min-width: 0; border: 1px solid #243e36; border-radius: 14px; background: #132b25; color: #e4f1e8; overflow: hidden; }
-.code-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; border-bottom: 1px solid #365148; padding: 12px 15px; background: #1c382f; }
+.code-card { min-width: 0; border: 1px solid rgba(94,234,212,.24); border-radius: 14px; background: #070d1c; color: #dbeafe; overflow: hidden; }
+.code-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 15px; background: rgba(20,30,52,.9); }
 .code-head h3 { font-size: 13px; font-weight: 680; margin: 0; }
-.copy { color: #dbefe3; padding: 4px 10px; border: 1px solid #688879; background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
-.copy:hover { background: #355347; }
+.copy { color: var(--teal-deep); padding: 4px 10px; border: 1px solid rgba(94,234,212,.32); background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
+.copy:hover { background: rgba(45,212,191,.12); }
 pre { margin: 0; padding: 17px; overflow: auto; max-height: 410px; font-size: 12px; font-family: var(--mono); line-height: 1.65; tab-size: 2; }
 code { font-family: var(--mono); }
+.lead code, .definitions code, .quick-note code { color:#bae6fd; background:rgba(56,189,248,.09); border:1px solid rgba(56,189,248,.16); border-radius:5px; padding:1px 4px; font-size:.88em; }
 .setup { margin-bottom: 18px; }
 .quick-note { margin: 13px 0 18px; color: var(--muted); font-size: 13px; }
-footer { border-top: 1px solid var(--line); background: #eaf0eb; padding-block: 28px; }
+footer { border-top: 1px solid var(--line); background: #080f1e; padding-block: 28px; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; font-weight: 650; }
 .footer-note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
 .fade { animation: appear .26s ease-out; }
 @keyframes appear { from { opacity: .3; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    @keyframes beamFlow {
+      from { stroke-dashoffset: 48; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseAura {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+    @keyframes scanLine {
+      0% { transform: translateY(-100%); opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(340%); opacity: 0; }
+    }
+    .beam-anim {
+      stroke-dasharray: 8 16;
+      animation: beamFlow 1.6s linear infinite;
+    }
+    .beam-anim.delay1 { animation-delay: -0.4s; }
+    .beam-anim.delay2 { animation-delay: -0.8s; }
+    .beam-anim.delay3 { animation-delay: -1.2s; }
+    .core-ring-1 { transform-box: fill-box; transform-origin: center; animation: spinSlow 24s linear infinite; }
+    .core-ring-2 { transform-box: fill-box; transform-origin: center; animation: spinReverse 16s linear infinite; }
+    .core-aura { transform-box: fill-box; transform-origin: center; animation: pulseAura 3.4s ease-in-out infinite; }
+
+
+/* Dual-scope cards and sequential fusion workflow */
+.dual-goal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:26px; }
+.goal-card { display:flex; flex-direction:column; gap:10px; padding:20px 22px; border-radius:var(--radius); overflow:hidden; }
+.goal-card.goal-strong { border-top:2px solid #2dd4bf; background:linear-gradient(180deg,rgba(45,212,191,.08),rgba(11,18,34,.88) 45%); }
+.goal-card.goal-all { border-top:2px solid #818cf8; background:linear-gradient(180deg,rgba(129,140,248,.10),rgba(11,18,34,.88) 45%); }
+.goal-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.scope-pill { padding:4px 10px; border-radius:999px; color:#5eead4; background:rgba(45,212,191,.12); border:1px solid rgba(45,212,191,.28); font:700 12px var(--mono); }
+.goal-all .scope-pill { color:#c4b5fd; background:rgba(129,140,248,.16); border-color:rgba(129,140,248,.42); }
+.scope-mode { font:600 11px var(--mono); color:var(--muted); }
+.goal-card h3 { margin:0; color:#fff; font-size:18px; font-weight:800; letter-spacing:-.02em; }
+.goal-card p { margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.6; }
+.goal-formula { margin-top:auto; padding:8px 11px; border:1px solid var(--line); border-radius:8px; background:rgba(4,7,15,.65); color:#5eead4; font:600 12px/1.55 var(--mono); }
+.goal-all .goal-formula { color:#c4b5fd; }
+.pipeline-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; position:relative; }
+.pipe-card { display:flex; flex-direction:column; gap:10px; position:relative; padding:19px 17px; transition:transform .2s,border-color .2s,box-shadow .2s; }
+.pipe-card:hover { border-color:rgba(45,212,191,.42); transform:translateY(-3px); box-shadow:var(--shadow-glow); }
+.pipe-card:not(:last-child)::after { content:"›"; position:absolute; top:37%; right:-13px; z-index:1; color:var(--teal-deep); font-size:22px; line-height:1; }
+.pipe-top { display:flex; align-items:center; justify-content:space-between; }
+.pipe-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; color:#5eead4; background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(56,189,248,.12)); border:1px solid rgba(45,212,191,.28); }
+.pipe-icon svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.pipe-card:nth-child(3) .pipe-icon { color:#a78bfa; border-color:rgba(167,139,250,.35); background:rgba(167,139,250,.10); }
+.pipe-card:last-child .pipe-icon { color:#34d399; }
+.pipe-step { font:700 11px var(--mono); color:var(--muted); padding:3px 7px; border:1px solid var(--line); border-radius:6px; }
+.pipe-card h3 { font-size:15px; line-height:1.3; margin:0; }
+.pipe-card p { color:var(--muted); font-size:12.6px; line-height:1.55; margin:0 0 3px; }
+.pipe-foot { margin-top:auto; padding-top:10px; border-top:1px solid var(--line); color:var(--teal-deep); font:650 10.5px/1.4 var(--mono); }
+#models, #toolkit { background:rgba(7,12,24,.55); }
+.method-card { border-top:2px solid var(--teal); transition: border-color .2s, transform .2s, box-shadow .2s; }
+.method-card:nth-child(2) { border-top-color:var(--violet); }
+.method-card:nth-child(3) { border-top-color:var(--cyan); }
+.method-card:nth-child(4) { border-top-color:var(--line-strong); }
+.method-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-glow); }
+.specialist:hover { border-color:rgba(45,212,191,.32); }
+table td.num { font-family:var(--mono); font-size:12px; }
+.chart-card svg text { font-family:var(--sans); }
+.chart-card svg text.metric { font-family:var(--mono); }
+@media (max-width: 1080px) { .pipeline-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .pipe-card::after { display:none; } }
+@media (max-width: 700px) { .dual-goal-grid { grid-template-columns:1fr; } .pipeline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 470px) { .pipeline-grid { grid-template-columns:1fr; } .pipe-card { padding:16px; } }
 @media (max-width: 1130px) {
   .wrap { width: min(100% - 40px,1320px); } .nav { gap: 18px; } .navlinks { gap: 14px; }
   .nav-actions .button { font-size: 11px; } .hero-grid { grid-template-columns: 1fr 1.25fr; gap: 20px; }
@@ -196,7 +311,7 @@ footer { border-top: 1px solid var(--line); background: #eaf0eb; padding-block: 
   .nav-actions { margin-left: auto; } html { scroll-padding-top: 108px; }
   .hero { padding-top: 37px; } .hero-grid { grid-template-columns: 1fr; }
   h1 { max-width: 18ch; } .lead { max-width: 70ch; }
-  .kpis { grid-template-columns: repeat(3,1fr); } .cards { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(3,minmax(0,1fr)); } .kpi { border-bottom:1px solid var(--line); } .cards { grid-template-columns: 1fr; }
   .model-actions { grid-template-columns: 1fr 1fr; } .chart-grid, .quick-grid { grid-template-columns: 1fr; }
   .method-grid { grid-template-columns: repeat(2,1fr); } .specialist-grid { grid-template-columns: repeat(2,1fr); }
   .definitions { grid-template-columns: 1fr; } section { padding-block: 48px; }
@@ -204,51 +319,102 @@ footer { border-top: 1px solid var(--line); background: #eaf0eb; padding-block: 
 @media (max-width: 570px) {
   .wrap { width: calc(100% - 28px); } .nav { gap: 6px 8px; } .brand { font-size: 18px; }
   .brand svg { width: 24px; height: 24px; } .nav-actions { gap: 4px; }
-  .nav-actions .button { padding: 6px 8px; font-size: 10px; } .navlinks { gap: 16px; }
-  .navlinks a { font-size: 12px; } .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .nav-actions .button { padding: 6px 8px; font-size: 10px; } .navlinks { gap: 10px; }
+  .navlinks a { font-size: 11px; } .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
   .hero h1 { font-size: 36px; } .hero-meta { gap: 8px; }
   .topology { padding: 11px; } #fusion-svg { min-width: 560px; } .mobile-hint { display: block; }
-  .kpis { grid-template-columns: repeat(2,1fr); } .kpis .kpi:last-child { grid-column: span 2; }
-  .kpi-value { font-size: 25px; } .chart-card, .tab-panel { padding: 12px; }
+  .kpis { grid-template-columns: repeat(2,1fr); } .kpis .kpi:last-child { grid-column: span 2; } .kpi:nth-child(2n) { border-right:none; }
+  .kpi-value { font-size: 23px; } .chart-card, .tab-panel { padding: 12px; }
   .tabs { padding: 0 5px; } .tabs button { padding-inline: 10px; }
   .specialist-grid, .method-grid, .method-list { grid-template-columns: 1fr; }
   .search { width: 100%; margin-left: 0; } .controls { gap: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
 <header class="topbar">
   <nav class="nav wrap" aria-label="Main navigation">
-    <a class="brand" href="#top" aria-label="Uni-merge home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#075c52"/><path d="M7 8h5l6 8-6 8H7l6-8zm12 0h5l-6 8 6 8h-5l-6-8z" fill="#e7f8ee"/></svg>Uni-merge</a>
-    <div class="navlinks"><a href="#models">Models</a><a href="#evaluation">Evaluation</a><a href="#specialists">Specialists</a><a href="#toolkit">Toolkit</a><a href="#quickstart">Quick Start</a></div>
+    <a class="brand" href="#top" aria-label="Uni-merge home"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navPrismEdge" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5eead4"/>
+              <stop offset="50%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="navCoreFill" x1="14" y1="10" x2="26" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#5eead4"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <polygon points="20,2.5 35.2,11.2 35.2,28.8 20,37.5 4.8,28.8 4.8,11.2" fill="rgba(13,20,36,0.9)" stroke="url(#navPrismEdge)" stroke-width="1.6"/>
+          <path d="M9.5 13.5 L17.2 18.2" stroke="#2dd4bf" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M30.5 13.5 L22.8 18.2" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M9.5 26.5 L17.2 21.8" stroke="#a78bfa" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M30.5 26.5 L22.8 21.8" stroke="#34d399" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="9.2" cy="13.4" r="1.8" fill="#5eead4"/>
+          <circle cx="30.8" cy="13.4" r="1.8" fill="#7dd3fc"/>
+          <circle cx="9.2" cy="26.6" r="1.8" fill="#c4b5fd"/>
+          <circle cx="30.8" cy="26.6" r="1.8" fill="#6ee7b7"/>
+          <polygon points="20,12.2 25.4,20 20,27.8 14.6,20" fill="url(#navCoreFill)"/>
+          <polygon points="20,12.2 25.4,20 20,20" fill="rgba(255,255,255,0.45)"/>
+        </svg>Uni-merge</a>
+    <div class="navlinks"><a href="#engine">Engine</a><a href="#models">Models</a><a href="#evaluation">Evaluation</a><a href="#specialists">Specialists</a><a href="#toolkit">Toolkit</a><a href="#quickstart">Quick Start</a></div>
     <div class="nav-actions"><a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a class="button primary" href="https://huggingface.co/collections/inclusionAI/uni-merge">HuggingFace Collection ↗</a></div>
   </nav>
 </header>
 <main id="top">
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero grid-bg" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <p class="eyebrow">Open-source model merging</p>
-          <h1 id="hero-title"><span class="title-brand">Uni-merge:</span> Training-Free Unified Model Merging for LLMs &amp; MLLMs</h1>
+          <p class="hero-badge"><span class="pulse"></span> OPEN-SOURCE · GENERAL-10IN1</p>
+          <h1 id="hero-title">Fuse the Best Open LLMs/MLLMs.<br><span class="grad-text">Zero Retraining.</span></h1>
           <p class="lead">Consolidate <strong>10 open-source specialists</strong> (5 LLM + 5 MLLM) derived from Qwen3.5 into one <code>bfloat16</code> checkpoint with training-free <strong>CADS-Flow</strong>. Every released scale exceeds 100% Common-8 general retention, with zero retraining.</p>
           <div class="hero-actions">
-            <a class="button primary" href="https://huggingface.co/collections/inclusionAI/uni-merge">Explore on HuggingFace ↗</a>
+            <a class="button primary" href="https://huggingface.co/collections/inclusionAI/uni-merge">HuggingFace Collection ↗</a>
             <a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub Repository ↗</a>
-            <a class="button" href="#evaluation">Interactive Evaluation ↓</a>
+            <a class="button" href="#evaluation">Evaluation Explorer ↓</a>
             <a class="button" href="#quickstart">Quick Start ↓</a>
           </div>
-          <p class="hero-meta"><span>3 released scales</span><span>30 specialist checkpoints</span><span>Apache-2.0</span></p>
+          <div class="hero-meta"><span><strong>5 LLM + 5 MLLM</strong> per model</span><span><strong>2B · 4B · 9B</strong> released</span><span><strong>BF16</strong> · Apache-2.0</span></div>
         </div>
         <article class="panel topology" aria-label="Interactive fusion diagram">
-          <div class="panel-head"><h3>Ten specialist checkpoints → one model</h3><div class="segment scale-control" aria-label="Fusion model scale"><button type="button" data-scale="9B" aria-pressed="true">9B</button><button type="button" data-scale="4B" aria-pressed="false">4B</button><button type="button" data-scale="2B" aria-pressed="false">2B</button></div></div>
+          <div class="panel-head"><h3 class="stage-label"><span class="pulse"></span> Spectral weight fusion · Live topology</h3><div class="segment scale-control" aria-label="Fusion model scale"><button type="button" data-scale="9B" aria-pressed="true">9B</button><button type="button" data-scale="4B" aria-pressed="false">4B</button><button type="button" data-scale="2B" aria-pressed="false">2B</button></div></div>
           <p class="mobile-hint">Scroll horizontally to view the full fusion diagram.</p><div class="topology-scroll" tabindex="0" aria-label="Scrollable fusion diagram"><svg id="fusion-svg" viewBox="0 0 760 479" role="group" aria-label="Ten specialists flow through CADS-Flow into a unified checkpoint"></svg></div>
           <div class="legend"><span><i class="llm"></i>Text specialists</span><span><i class="mllm"></i>Vision-language specialists</span></div>
           <div class="diagram-caption" id="fusion-detail" aria-live="polite">Select a specialist to explore its domain and checkpoint.</div>
         </article>
       </div>
       <div class="kpis" id="hero-kpis" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="engine">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Training-free fusion architecture</p><h2>Two Merging Scopes. One Unified Flywheel.</h2><p>Compose specialist updates from a shared Base, calibrate the selected parameter scope, and audit the exported checkpoint.</p></div></div>
+      <div class="dual-goal-grid">
+        <article class="panel goal-card goal-strong">
+          <div class="goal-top"><span class="scope-pill">with-vision</span><span class="scope-mode">Multimodal merging</span></div>
+          <h3>Fuse language and vision capabilities</h3>
+          <p>Merge the language model with visual modules from image-calibrated specialists. Exclude text-only specialists from the vision pool when using the mixed-modality policy.</p>
+          <div class="goal-formula">Shared Base + language updates + vision updates</div>
+        </article>
+        <article class="panel goal-card goal-all">
+          <div class="goal-top"><span class="scope-pill">without-vision</span><span class="scope-mode">Language-only merging</span></div>
+          <h3>Fuse language capabilities</h3>
+          <p>Apply the selected merging method to language parameters while preserving the Base vision encoder and merger. Both scopes use a shared checkpoint contract.</p>
+          <div class="goal-formula">Shared Base + language updates</div>
+        </article>
+      </div>
+      <div class="pipeline-grid" aria-label="Training-free merging workflow">
+        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="pipe-step">01</span></div><h3>Shared Base &amp; experts</h3><p>Select compatible specialist checkpoints and the desired parameter scope.</p><span class="pipe-foot">Declarative parameter scopes</span></article>
+        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m0 12h18M6 14l3-5 4 3 5-6"/><circle cx="18" cy="6" r="1.5"/></svg></span><span class="pipe-step">02</span></div><h3>Answer-free calibration</h3><p>Collect activation Gram statistics from text and images using system and first-user inputs.</p><span class="pipe-foot">Deterministic sampling</span></article>
+        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 4l4 5-4 5-4-5 4-5z"/></svg></span><span class="pipe-step">03</span></div><h3>Spectral flow</h3><p>CADS-Flow or CalibFlow combines calibrated specialist updates through a spectral solve.</p><span class="pipe-foot">Training-free merge</span></article>
+        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3zM8 12l3 3 5-6"/></svg></span><span class="pipe-step">04</span></div><h3>Strict checkpoint audit</h3><p>Validate Safetensors inventory, tokenizer contract, and export checksums.</p><span class="pipe-foot">Verified artifacts</span></article>
+        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5zm0 9l9-4M12 12L3 8m9 4v9"/></svg></span><span class="pipe-step">05</span></div><h3>Single BF16 checkpoint</h3><p>Export a unified model ready to load in Transformers or serve with vLLM.</p><span class="pipe-foot">Reusable checkpoint</span></article>
+      </div>
     </div>
   </section>
 
@@ -285,7 +451,7 @@ footer { border-top: 1px solid var(--line); background: #eaf0eb; padding-block: 
     </div>
   </section>
 
-  <section id="specialists">
+  <section id="specialists" class="grid-bg">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Community checkpoints</p><h2>Curated specialist directory</h2><p>Explore all participating checkpoints by scale, modality, domain, or benchmark. Each link opens the original Hugging Face repository.</p></div></div>
       <div class="controls">
@@ -304,7 +470,7 @@ footer { border-top: 1px solid var(--line); background: #eaf0eb; padding-block: 
       <div class="method-grid">
         <article class="panel method-card"><h3>CADS-Flow</h3><p>Conflict-aware dual-subspace spectral flow driven by calibration activations. Used to produce the released checkpoints.</p></article>
         <article class="panel method-card"><h3>CalibFlow</h3><p>General-anchor λ<sub>gen</sub> regularization, two-pass smooth-tanh IRLS, frozen Base carrier, and optional Gram caching.</p></article>
-        <article class="panel method-card"><h3>ModuleFit</h3><p>Hierarchical linear, attention, feed-forward, and block fitting with a category-balanced FP64 linear solve.</p></article>
+        <article class="panel method-card"><h3>CADS-Flow-IRLS</h3><p>Two-pass spectral flow with functional-residual reweighting to adapt specialist contributions.</p></article>
         <article class="panel method-card"><h3>WUDI</h3><p>Data-free task-interference reduction through matrix-level optimization.</p></article>
       </div>
       <div class="panel method-list">
@@ -338,7 +504,7 @@ python scripts/run_tests.py</code></pre></article>
   </section>
 </main>
 <footer>
-  <div class="wrap footer-inner"><div><a class="brand" href="#top">Uni-merge</a><p class="footer-note">Thanks to the Qwen team and all contributing community model authors.</p></div><div class="footer-links"><a href="https://github.com/inclusionAI/Uni-merge/blob/main/LICENSE">Apache-2.0 License</a><a href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a href="https://huggingface.co/collections/inclusionAI/uni-merge">HuggingFace Collection ↗</a></div></div>
+  <div class="wrap footer-inner"><div><a class="brand" href="#top">Uni-merge</a><p class="footer-note">Thanks to the Qwen team and all contributing community model authors.</p></div><div class="footer-links"><a href="https://github.com/inclusionAI/Uni-merge/blob/main/LICENSE">Apache-2.0 License</a><a href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a href="https://huggingface.co/collections/inclusionAI/uni-merge">HuggingFace Collection ↗</a><a href="https://www.inclusion-ai.org/Uni-merge/">Project Page ↗</a></div></div>
 </footer>
 <noscript><p class="wrap">Enable JavaScript to explore the benchmark tables: <a href="https://huggingface.co/collections/inclusionAI/uni-merge">view the released model cards</a>.</p></noscript>
 <script type="application/json" id="model-data">
@@ -3437,43 +3603,74 @@ function drawFusion() {
   const nodeX = 9, nodeWidth = 276, nodeHeight = 34;
   const centerY = 238;
   const positions = d.roster.map((_, i) => i < 5 ? 27 + i*38 : 259 + (i-5)*38);
-  let svg = '<defs><linearGradient id="fusion-output" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#075c52"/><stop offset="1" stop-color="#0f8272"/></linearGradient><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087d70"/></marker></defs>';
-  svg += svgText(10, 17, "5 LLM specialists", 'font-size="13" font-weight="750" fill="#075c52"');
-  svg += svgText(10, 249, "5 MLLM specialists", 'font-size="13" font-weight="750" fill="#3966a1"');
+
+  // The original dashboard's converging beams and hyper-prism geometry,
+  // expanded to the complete verified ten-specialist roster.
+  let svg = '<defs>'+
+    '<linearGradient id="fuseGradOut" x1="405" y1="238" x2="550" y2="238" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#5eead4"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient>'+
+    '<linearGradient id="coreHexStroke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'+
+    '<linearGradient id="coreDiamond" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#5eead4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>'+
+    '<radialGradient id="coreGlowBg"><stop stop-color="#2dd4bf" stop-opacity=".42"/><stop offset=".6" stop-color="#38bdf8" stop-opacity=".12"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="outputFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10253b"/><stop offset="1" stop-color="#0b1222"/></linearGradient>'+
+    '</defs>';
+
+  svg += svgText(10,17,"5 LLM SPECIALISTS",'class="mono" font-size="12" font-weight="750" fill="#5eead4"');
+  svg += svgText(10,249,"5 MLLM SPECIALISTS",'class="mono" font-size="12" font-weight="750" fill="#7dd3fc"');
+
   positions.forEach((y,i) => {
-    const color = i < 5 ? "#4d9c86" : "#7798c4";
-    svg += '<path d="M '+(nodeX+nodeWidth)+' '+(y+nodeHeight/2)+' C 310 '+(y+nodeHeight/2)+', 306 '+centerY+', 342 '+centerY+'" fill="none" stroke="'+color+'" stroke-width="1.6" opacity=".7"/>';
+    const color = i < 5 ? "#2dd4bf" : "#38bdf8";
+    const path = "M "+(nodeX+nodeWidth)+" "+(y+nodeHeight/2)+" C 322 "+(y+nodeHeight/2)+", 332 "+centerY+", 370 "+centerY;
+    svg += '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-opacity=".20" stroke-width="2"/>';
+    svg += '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" class="beam-anim delay'+(i%4)+'"/>';
   });
-  svg += '<path d="M 481 238 H 541" fill="none" stroke="#087d70" stroke-width="3" marker-end="url(#arrow)"/>';
-  d.roster.forEach((row, i) => {
+
+  d.roster.forEach((row,i) => {
     const [expert,, , modality, domain] = row;
-    const y = positions[i], color = modality === "LLM" ? "#087d70" : "#3966a1";
+    const y = positions[i], color = modality === "LLM" ? "#2dd4bf" : "#38bdf8";
     const name = expert.name.split("/").pop();
-    const labelAttrs = 'font-size="11.1" font-weight="700" fill="#19322b"' +
-      (name.length > 37 ? ' textLength="254" lengthAdjust="spacingAndGlyphs"' : "");
+    const labelAttrs = 'font-size="11.5" font-weight="700" fill="#f8fafc"'+
+      (name.length > 35 ? ' textLength="246" lengthAdjust="spacingAndGlyphs"' : "");
     svg += '<g class="fusion-node '+(modality === "MLLM" ? "mllm" : "llm")+'" data-node="'+i+'" tabindex="0" role="button" aria-label="'+esc(expert.name+", "+domain)+'" aria-pressed="false">';
     svg += '<title>'+esc(expert.name+" · "+domain+" · "+row[5])+'</title>';
-    svg += svgRect(nodeX,y,nodeWidth,nodeHeight,'class="node-outline" rx="7" fill="#fff" stroke="#dce5df"');
-    svg += svgRect(nodeX,y,4,nodeHeight,'rx="2" fill="'+color+'"');
-    svg += svgText(nodeX+10,y+13,name,labelAttrs);
-    svg += svgText(nodeX+10,y+26,domain,'font-size="9.6" fill="#536862"');
+    svg += svgRect(nodeX,y,nodeWidth,nodeHeight,'class="node-outline" rx="8" fill="rgba(11,18,34,.92)" stroke="'+color+'" stroke-opacity=".45" stroke-width="1.1"');
+    svg += '<circle cx="'+(nodeX+10)+'" cy="'+(y+17)+'" r="3" fill="'+color+'"/>';
+    svg += svgText(nodeX+20,y+12,domain,'class="mono" font-size="9.5" font-weight="650" fill="'+color+'"');
+    svg += svgText(nodeX+20,y+26,name,labelAttrs);
     svg += '</g>';
   });
-  svg += svgRect(338,174,145,128,'rx="16" fill="#e5f4ee" stroke="#8ebfb0"');
-  svg += '<g transform="translate(388 190)" stroke="#087d70" stroke-width="2.3" fill="none"><path d="M0 0L0 18 18 35 36 18 36 0M9 0L9 15 18 24 27 15 27 0"/><circle cx="18" cy="35" r="3" fill="#087d70"/></g>';
-  svg += svgText(410.5,245,"CADS-Flow",'text-anchor="middle" font-size="17" font-weight="800" fill="#075c52"');
-  svg += svgText(410.5,264,"Activation-calibrated",'text-anchor="middle" font-size="10.5" fill="#536862"');
-  svg += svgText(410.5,278,"Training-free",'text-anchor="middle" font-size="10.5" fill="#536862"');
-  svg += svgRect(550,149,201,178,'rx="16" fill="url(#fusion-output)"');
-  svg += svgText(650.5,175,"UNIFIED CHECKPOINT",'text-anchor="middle" font-size="10" font-weight="750" letter-spacing=".6" fill="#dcf1e5"');
-  svg += svgText(650.5,217,selectedScale,'text-anchor="middle" font-size="36" font-weight="800" fill="#fff"');
-  svg += svgText(650.5,240,"UniMerge-Qwen3.5-"+selectedScale,'text-anchor="middle" font-size="13" font-weight="720" fill="#fff"');
-  svg += svgText(650.5,258,"General-10in1",'text-anchor="middle" font-size="13" font-weight="720" fill="#fff"');
-  svg += svgText(650.5,282,"bfloat16 · safetensors",'text-anchor="middle" font-size="10.5" fill="#dcf1e5"');
+
+  // The Base anchor, animated orbital rings and prism reuse the dashboard motif.
+  svg += '<g transform="translate(135 80)">'+
+    '<circle cx="270" cy="158" r="68" fill="url(#coreGlowBg)" class="core-aura"/>'+
+    '<circle cx="270" cy="158" r="56" fill="none" stroke="rgba(45,212,191,.30)" stroke-dasharray="4 6" class="core-ring-1"/>'+
+    '<circle cx="270" cy="158" r="46" fill="none" stroke="rgba(56,189,248,.34)" stroke-dasharray="14 8" class="core-ring-2"/>'+
+    '<polygon points="270,117 305.5,137.5 305.5,178.5 270,199 234.5,178.5 234.5,137.5" fill="#070d1c" stroke="url(#coreHexStroke)" stroke-width="2"/>'+
+    '<polygon points="270,136 285,158 270,180 255,158" fill="url(#coreDiamond)"/>'+
+    '<polygon points="270,136 285,158 270,158" fill="rgba(255,255,255,.48)"/>'+
+    '</g>';
+  svg += '<line x1="405" y1="111" x2="405" y2="195" stroke="#94a3b8" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="3 4"/>';
+  svg += svgRect(325,80,160,31,'rx="8" fill="rgba(15,23,42,.88)" stroke="rgba(148,163,184,.28)"');
+  svg += svgText(405,94,"BASE ANCHOR",'class="mono" text-anchor="middle" font-size="8.5" font-weight="750" fill="#94a3b8"');
+  svg += svgText(405,105,d.base.name.split("/").pop(),'class="mono" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1"');
+  svg += svgText(405,315,"CADS-Flow",'text-anchor="middle" font-size="17" font-weight="850" fill="#5eead4"');
+  svg += svgText(405,331,"Activation-calibrated",'class="mono" text-anchor="middle" font-size="10" fill="#a0b3ce"');
+  svg += svgText(405,345,"Training-free",'class="mono" text-anchor="middle" font-size="10" fill="#a0b3ce"');
+
+  // Output beam and unified checkpoint monolith.
+  svg += '<line x1="441" y1="238" x2="550" y2="238" stroke="url(#fuseGradOut)" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>';
+  svg += '<line x1="441" y1="238" x2="550" y2="238" stroke="url(#fuseGradOut)" stroke-width="3" stroke-linecap="round" class="beam-anim"/>';
+  svg += svgRect(550,147,201,184,'rx="15" fill="url(#outputFill)" stroke="url(#coreHexStroke)" stroke-width="1.8"');
+  svg += svgRect(566,159,135,19,'rx="9.5" fill="rgba(45,212,191,.16)" stroke="rgba(45,212,191,.4)"');
+  svg += svgText(633.5,172,"UNIFIED CHECKPOINT",'class="mono" text-anchor="middle" font-size="9.1" font-weight="750" fill="#5eead4"');
+  svg += svgText(567,213,selectedScale,'class="mono" font-size="34" font-weight="850" fill="#fff"');
+  svg += svgText(567,237,"UniMerge-Qwen3.5-"+selectedScale,'font-size="13" font-weight="750" fill="#f8fafc"');
+  svg += svgText(567,255,"General-10in1",'class="mono" font-size="12" font-weight="700" fill="#7dd3fc"');
+  svg += '<line x1="566" y1="267" x2="735" y2="267" stroke="rgba(148,163,184,.22)"/>';
+  svg += svgText(567,282,"bfloat16 · safetensors",'class="mono" font-size="10.5" fill="#34d399"');
   svg += '<a href="'+esc(modelUrl(d))+'" target="_blank" rel="noopener noreferrer" aria-label="Open merged model on Hugging Face">'+
-    svgRect(577,291,147,24,'rx="7" fill="#e5f4ee"')+
-    svgText(650.5,307,"View model ↗",'text-anchor="middle" font-size="11" font-weight="730" fill="#075c52"')+'</a>';
-  svg += svgText(380,469,"Shared Base: "+d.base.name,'text-anchor="middle" font-size="11" font-weight="650" fill="#536862"');
+    svgRect(566,294,169,24,'rx="7" fill="rgba(45,212,191,.14)" stroke="rgba(45,212,191,.36)"')+
+    svgText(650.5,310,"View model ↗",'class="mono" text-anchor="middle" font-size="11" font-weight="730" fill="#5eead4"')+'</a>';
+  svg += svgText(405,469,"Θ* = Θ_base + Merge({ΔW_i}) · Zero Retraining",'class="mono" text-anchor="middle" font-size="10.5" font-weight="600" fill="#a0b3ce"');
   $("fusion-svg").innerHTML = svg;
   $("fusion-detail").textContent = "Select a specialist to explore its domain and checkpoint.";
   animate($("fusion-svg"));
@@ -3521,16 +3718,16 @@ function commonChart() {
   let markup = "";
   for (const tick of [0,25,50,75,100]) {
     const xx = x+width*tick/100;
-    markup += '<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="359" stroke="#e2eae4" stroke-width="1"/>';
-    markup += svgText(xx,378,String(tick),'font-size="10.5" text-anchor="middle" fill="#536862"');
+    markup += '<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="359" stroke="rgba(148,163,184,.15)" stroke-width="1"/>';
+    markup += svgText(xx,378,String(tick),'font-size="10.5" text-anchor="middle" fill="#a0b3ce"');
   }
   d.common.slice(0,8).forEach((row,i) => {
     const y = yStart+i*step;
-    markup += svgText(0,y+15,row[0],'font-size="12" font-weight="650" fill="#233b32"');
-    for (const [value,offset,color] of [[row[2],0,"#aabcb5"],[row[5],16,"#087d70"]]) {
+    markup += svgText(0,y+15,row[0],'font-size="12" font-weight="650" fill="#cbd5e1"');
+    for (const [value,offset,color] of [[row[2],0,"#7387a5"],[row[5],16,"#2dd4bf"]]) {
       const w = num(value)*width/100;
       markup += svgRect(x,y+offset,w,12,'rx="3" fill="'+color+'"');
-      markup += svgText(x+w+5,y+offset+10,value,'font-size="10.8" font-weight="650" fill="#29443a"');
+      markup += svgText(x+w+5,y+offset+10,value,'class="metric" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
   });
   svg.innerHTML = markup;
@@ -3541,27 +3738,27 @@ function commonChart() {
 function summaryChart() {
   const svg = $("summary-chart"), d = current(), s = summary(d);
   const x = 151, w = 280;
-  let markup = svgText(0,16,"Absorption (M/E)",'font-size="11" font-weight="750" fill="#536862"');
+  let markup = svgText(0,16,"Absorption (M/E)",'font-size="11" font-weight="750" fill="#a0b3ce"');
   const baselineX = x+w*100/125;
-  markup += '<line x1="'+baselineX+'" x2="'+baselineX+'" y1="29" y2="126" stroke="#77998e" stroke-dasharray="3 3"/>';
-  markup += svgText(baselineX,26,"100% reference",'font-size="9.5" text-anchor="middle" fill="#536862"');
+  markup += '<line x1="'+baselineX+'" x2="'+baselineX+'" y1="29" y2="126" stroke="#5eead4" stroke-dasharray="3 3"/>';
+  markup += svgText(baselineX,26,"100% reference",'font-size="9.5" text-anchor="middle" fill="#a0b3ce"');
   [["LLM",s.llm],["MLLM",s.mllm],["Overall",s.overall]].forEach(([label,value],i) => {
     const y = 34+i*30, ww = num(value)*w/125;
-    markup += svgText(0,y+13,label,'font-size="12" font-weight="650" fill="#233b32"');
-    markup += svgRect(x,y,w,16,'rx="4" fill="#eef2ee"');
-    markup += svgRect(x,y,ww,16,'rx="4" fill="#087d70"');
-    markup += svgText(x+ww+6,y+12,value,'font-size="11" font-weight="750" fill="#075c52"');
+    markup += svgText(0,y+13,label,'font-size="12" font-weight="650" fill="#cbd5e1"');
+    markup += svgRect(x,y,w,16,'rx="4" fill="rgba(148,163,184,.09)"');
+    markup += svgRect(x,y,ww,16,'rx="4" fill="#2dd4bf"');
+    markup += svgText(x+ww+6,y+12,value,'class="metric" font-size="11" font-weight="750" fill="#5eead4"');
   });
-  markup += '<line x1="0" x2="510" y1="143" y2="143" stroke="#dce5df"/>';
-  markup += svgText(0,163,"16K THINKING REASONING (%)",'font-size="10.5" font-weight="750" fill="#536862"');
-  markup += svgText(510,163,s.reasoningGain+' average gain','font-size="11" font-weight="750" text-anchor="end" fill="#075c52"');
+  markup += '<line x1="0" x2="510" y1="143" y2="143" stroke="rgba(148,163,184,.16)"/>';
+  markup += svgText(0,163,"16K THINKING REASONING (%)",'font-size="10.5" font-weight="750" fill="#a0b3ce"');
+  markup += svgText(510,163,s.reasoningGain+' average gain','font-size="11" font-weight="750" text-anchor="end" fill="#5eead4"');
   d.reasoning.forEach((row,i) => {
     const y = 180+i*49;
-    markup += svgText(0,y+15,row[0],'font-size="11.8" font-weight="650" fill="#233b32"');
-    for (const [value,offset,color] of [[row[2],0,"#aabcb5"],[row[3],15,"#087d70"]]) {
+    markup += svgText(0,y+15,row[0],'font-size="11.8" font-weight="650" fill="#cbd5e1"');
+    for (const [value,offset,color] of [[row[2],0,"#7387a5"],[row[3],15,"#2dd4bf"]]) {
       const ww = num(value)*w/100;
       markup += svgRect(x,y+offset,ww,11,'rx="3" fill="'+color+'"');
-      markup += svgText(x+ww+5,y+offset+10,value,'font-size="10.8" font-weight="650" fill="#29443a"');
+      markup += svgText(x+ww+5,y+offset+10,value,'class="metric" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
   });
   svg.innerHTML = markup;

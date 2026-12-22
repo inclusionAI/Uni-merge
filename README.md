@@ -1,6 +1,6 @@
 # Uni-merge
 
-[Project Page](https://inclusionai.github.io/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · [9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) · [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) · [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1)
+[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · [9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) · [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) · [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1)
 
 Uni-merge is a unified, training-free model merging toolkit for multimodal large language models (MLLMs) and language models (LLMs). It combines specialist checkpoints derived from a shared Base into a single deployable model without additional supervised training. The native runtime supports dense `Qwen3_5ForConditionalGeneration` checkpoints, including language-only experts represented within a compatible multimodal architecture.
 
@@ -43,7 +43,7 @@ Calibration budgets are per expert. A dash indicates a data-free method. The opt
 | SMB | `regmean` | — | 256 | Activation-Gram regression with a closed-form solve. |
 | SMB | `esm` | — | 32 | Essential Subspace Merging using activation displacement. |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | Sequential blockwise regression using the merged prefix. |
-| SMB | **`modulefit`** | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
+| SMB | `modulefit` | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16 | Conflict-aware dual-subspace spectral flow with one solve. |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16 | Two-pass spectral flow with functional-residual reweighting. |
 | SMB | **`calibflow`** | `cads-flow-v2` | 256 | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
@@ -179,27 +179,7 @@ python scripts/merge.py \
 
 With the default frozen Base carrier, the general-domain inputs contribute curvature to the regularized objective without introducing another expert checkpoint. Gram cache entries are tied to the carrier weights, encoded inputs, collection settings, and operator inventory. The cache stores statistics rather than raw hidden states.
 
-### Example 3. ModuleFit (mixed LLM and MLLM experts)
-
-```bash
-python scripts/merge.py \
-  --baseline modulefit \
-  --parameter-scope with-vision \
-  --visual-policy exclude_text_only \
-  --base /abs/path/to/Qwen3.5-9B-Base \
-  --expert ocr=/abs/path/to/expert-ocr \
-  --expert grounding=/abs/path/to/expert-grounding \
-  --expert math_text=/abs/path/to/expert-math-text \
-  --dataset ocr=/abs/path/to/ocr-calib.jsonl \
-  --dataset grounding=/abs/path/to/grounding-calib.jsonl \
-  --dataset math_text=/abs/path/to/math-text-calib.jsonl \
-  --gpus 0,1,2,3,4,5,6,7 \
-  --output /abs/path/to/outputs/modulefit/model
-```
-
-ModuleFit uses a hierarchical linear, attention, FFN, and block-fitting pipeline. Wide linear solves use CPU FP64 to reduce GPU memory pressure, and CUDA allocation failures during the linear solve trigger the same CPU FP64 equations. Provision sufficient host memory for the Gram matrices and solver workspace.
-
-### Example 4. Data-free merging and language-only scope
+### Example 3. Data-free merging and language-only scope
 
 ```bash
 python scripts/merge.py \
