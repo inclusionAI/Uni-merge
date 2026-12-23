@@ -1,8 +1,18 @@
 # Uni-merge
 
-[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · Domain-Mix 16-in-1 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1)) · General-10in1-v2 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2))
+[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · Domain-Mix 16-in-1 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1)) · General-10in1 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1))
 
 Uni-merge is a unified, training-free model merging toolkit for multimodal large language models (MLLMs) and language models (LLMs). It combines specialist checkpoints derived from a shared Base into a single deployable model without additional supervised training. The native runtime supports dense `Qwen3_5ForConditionalGeneration` checkpoints, including language-only experts represented within a compatible multimodal architecture.
+
+## News & Releases
+
+- **`[Models]`** **UniMerge-Qwen3.5 Domain-Mix 16-in-1 (2B / 4B / 9B)** — Flagship 16-specialist merge (`5+5` general + `3+3` vertical spanning medical, e-commerce, embodied spatial, and multilingual tasks): `101.15%–110.62%` Common-8 retention, with `9B` reaching `99.33%` overall absorption across all four quadrants (`99.73%` LLM Gen · `100.19%` LLM Vert · `98.76%` MLLM Gen · `98.92%` MLLM Vert). → [Checkpoints](#unimerge-domain-mix-16-in-1-series-flagship--general--vertical) · [HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge)
+- **`[Models]`** **UniMerge-Qwen3.5 General-10in1 (2B / 4B / 9B)** — Recommended 10-specialist general-domain release fused via `CADS-Flow`: `102.71%` overall absorption and `69.73%` 16K reasoning (`+23.68 pp`) at `9B`, and `113.73%` Common-8 retention at `4B`. → [Checkpoints](#unimerge-general-10in1-series-recommended--general) · [HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge)
+- **`[Method]`** **CalibFlow** — In-house general-anchor (`λ_gen`) two-pass smooth-tanh IRLS spectral flow with a frozen Base carrier and optional Gram caching (powers `Domain-Mix 16-in-1 9B`). → [Methods](#supported-merging-methods-18-baselines) · [Quick Start](#example-2-calibflow-with-a-general-anchor)
+- **`[Method]`** **CADS-Flow & CADS-Flow-IRLS** — In-house training-free conflict-aware dual-subspace spectral flow for unified LLM + MLLM merging with declarative visual-policy isolation (powers `General-10in1` and `Domain-Mix 16-in-1 4B`). → [Methods](#supported-merging-methods-18-baselines) · [Quick Start](#example-1-cads-flow-10-in-1-general-merge)
+- **`[Toolkit]`** **Uni-merge Toolkit** — Open-source training-free merging framework unifying 18 baselines (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. → [Project Page](https://www.inclusion-ai.org/Uni-merge/) · [Installation](#installation-and-self-check)
+
+## Key capabilities
 
 Uni-merge provides:
 
@@ -27,17 +37,19 @@ Uni-merge provides:
 
 Chinese-EcomQA is evaluated under MLLM Vertical.
 
-Released under Apache-2.0. The `9B` and `4B` models include `McGill-NLP/AfriqueQwen3.5-{9B,4B}-50Langs-Instruct-v1` under CC-BY-4.0 (see model cards for upstream attribution).
+`9B` and `2B` are released under Apache-2.0. The `9B` model includes `McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1` under CC-BY-4.0. The `4B` model carries `license: other` due to upstream `llamaindex/OCRia-1` (Modified OpenRAIL-M, restricting non-research commercial use for organizations with > USD 2M prior-year revenue or > USD 2M total funding and prohibiting competing services, with use restrictions inherited by derivative weights). It also includes `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` under CC-BY-4.0 (see model cards for upstream terms and attribution).
 
-### UniMerge General-10in1-v2 series (Recommended · General Apache-2.0)
+### UniMerge General-10in1 series (Recommended · General)
 
-**General-10in1-v2** fuses a vetted all-Apache-2.0 pool of 10 general specialists via CADS-Flow, achieving 102.71% overall absorption and 69.73% 16K reasoning at 9B, with 113.73% Common-8 retention at 4B.
+**General-10in1** fuses a vetted pool of 10 general specialists via CADS-Flow, achieving 102.71% overall absorption and 69.73% 16K reasoning at 9B, with 113.73% Common-8 retention at 4B.
 
 | Model | Base | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v2) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v2) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+
+`9B` and `2B` are released under Apache-2.0. The `4B` model carries `license: other` due to upstream `llamaindex/OCRia-1` (Modified OpenRAIL-M, see model card).
 
 The retention and absorption columns report relative performance; values above 100% indicate improvement over the corresponding reference. The reasoning column reports the mean score across three benchmarks with a 16K reasoning budget.
 
@@ -151,7 +163,7 @@ With `exclude_text_only`, only experts with sampled image inputs contribute to t
 
 ### Example 1. CADS-Flow (10-in-1 General merge)
 
-This ten-expert command illustrates the General-10in1-v2 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
+This ten-expert command illustrates the General-10in1 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
 
 ```bash
 # Bash: replace these ten labels with the corresponding expert roles.
@@ -271,4 +283,4 @@ Uni-merge builds on the model merging literature and the open-source PyTorch, Hu
 
 ## License
 
-Uni-merge is released under the [Apache License 2.0](LICENSE). See [LEGAL.md](LEGAL.md) for the accompanying legal notice.
+The Uni-merge toolkit is released under the [Apache License 2.0](LICENSE). See [LEGAL.md](LEGAL.md) for the accompanying legal notice.
