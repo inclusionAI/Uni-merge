@@ -19,14 +19,14 @@
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-18%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="18 种融合基线"></a>
+  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-17%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="17 种融合基线"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 发布动态</strong></a> ·
   <a href="#models"><strong>📦 已发布模型</strong></a> ·
-  <a href="#methods"><strong>🧠 18 种融合基线</strong></a> ·
+  <a href="#methods"><strong>🧠 17 种融合基线</strong></a> ·
   <a href="#installation"><strong>🔧 安装与自检</strong></a> ·
   <a href="#agent-auto-merge"><strong>🤖 Agent 一键融合</strong></a> ·
   <a href="#quick-start"><strong>⚡ 快速开始</strong></a> ·
@@ -51,14 +51,14 @@ Uni-merge 是一套面向多模态大语言模型（MLLM）与大语言模型（
 | **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **UniMerge-Qwen3.5 General-10in1（`2B / 4B / 9B`）** — 通用主推 10 合一系列，采用 `CADS-Flow` 融合。`9B` 整体专家吸收率达 **102.71%**、16K 思考推理均分达 **69.73%**（`+23.68 pp`）；`4B` Common-8 通用保持率达 **113.73%**。 | [模型权重](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
 | **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — 自研完整旗舰免训练方案，融合专家数据与通用锚点数据（`λ_gen`）、两轮平滑 `smooth_tanh` IRLS 与冻结基座载体*（驱动 Domain-Mix 16-in-1 `9B`）*。 | [算法矩阵](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
 | **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow** — 自研轻量版冲突感知双子空间谱流，仅需专家校准数据即可联合融合 LLM 与 MLLM 并支持声明式视觉隔离*（内置可选两轮 `cads-flow-irls` 变体；驱动 General-10in1 全系与 Domain-Mix 16-in-1 `4B`）*。 | [算法矩阵](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
-| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge 工具包** — 开源免训练模型融合框架，统一 **18 种基线**（`PMB` / `SMB` / `EMPP`）、声明式 `with-vision` / `without-vision` 参数范围、无答案校准与严格权重审计。 | [🌐 主页](https://www.inclusion-ai.org/Uni-merge/) · [🔧 安装](#installation) |
+| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge 工具包** — 开源免训练模型融合框架，统一 **17 种基线**（`PMB` / `SMB` / `EMPP`）、声明式 `with-vision` / `without-vision` 参数范围、无答案校准与严格权重审计。 | [🌐 主页](https://www.inclusion-ai.org/Uni-merge/) · [🔧 安装](#installation) |
 
 <a id="capabilities"></a>
 ## ✨ 核心能力
 
 Uni-merge 提供以下核心能力：
 
-- **18 种融合基线**：以自研 **CADS-Flow**（专家校准轻量版）与 **CalibFlow**（通用锚点完整版）为核心，同时集成 ModuleFit、WUDI、RegMean++、OptMerge、ProDistill、Expert Merging++ 等主流基线。
+- **17 种融合基线**：以自研 **CADS-Flow**（专家校准轻量版）与 **CalibFlow**（通用锚点完整版）为核心，同时集成 ModuleFit、WUDI、RegMean++、OptMerge、Expert Merging++ 等主流基线。
 - **声明式参数范围**：内置 `with-vision` 与 `without-vision` 预设，支持按算法独立声明张量融合策略。
 - **跨模态视觉隔离**：通过 `--visual-policy` 精确控制哪些专家参与视觉编码器与投影层融合，避免纯文本专家稀释视觉能力。
 - **无答案校准机制**：仅使用系统指令、首轮用户提示词与图像计算激活统计，确定性采样，杜绝参考答案过拟合与评测集泄漏。
@@ -102,7 +102,7 @@ Uni-merge 提供以下核心能力：
 通用保持率与专家吸收率均为相对比值指标，高于 100% 表示超越对应参考基准。16K 推理列报告模型在 16K 思考预算下三项推理基准的绝对平均分。
 
 <a id="methods"></a>
-## 🧠 支持的 18 种融合基线
+## 🧠 支持的 17 种融合基线
 
 校准样本数为单个专家的默认预算；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow 的通用锚点样本数与各专家样本数相互独立。
 
@@ -124,7 +124,6 @@ Uni-merge 提供以下核心能力：
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16 | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16 | 带功能残差重加权的两轮谱流变体。 |
 | SMB | **`calibflow`** | `cads-flow-v2` | 256 | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
-| SMB | `prodistill` | — | 256 | 逐块渐进式融合系数拟合（ProDistill）。 |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
@@ -142,8 +141,8 @@ Uni-merge/
 |   `-- empp/                 # Expert Merging++ 与测试
 |-- configs/
 |   |-- launcher.json         # 默认随机种子与校准预算配置
-|   |-- with-vision/          # 18 套全模态参数范围预设
-|   `-- without-vision/       # 18 套纯语言参数范围预设
+|   |-- with-vision/          # 17 套全模态参数范围预设
+|   `-- without-vision/       # 17 套纯语言参数范围预设
 |-- core/
 |   |-- baseline.py           # 请求规划与后端调度
 |   |-- parameter_scope.py    # 声明式参数张量选择器
@@ -180,7 +179,7 @@ python scripts/check_dependencies.py
 python scripts/run_tests.py
 ```
 
-`check_dependencies.py` 会校验全部 36 套基线/范围规划与 Python 语法，并报告运行时依赖就绪状态。传入 `--strict-runtime` 可强制要求完整计算依赖；传入 `--report /abs/path/report.json` 可指定报告输出路径；`run_tests.py` 支持 `--require-full` 执行全量验证。
+`check_dependencies.py` 会校验全部 34 套基线/范围规划与 Python 语法，并报告运行时依赖就绪状态。传入 `--strict-runtime` 可强制要求完整计算依赖；传入 `--report /abs/path/report.json` 可指定报告输出路径；`run_tests.py` 支持 `--require-full` 执行全量验证。
 
 <a id="agent-auto-merge"></a>
 ## 🤖 一键 Agent 与 9 大领域校准流程（v1.1）
@@ -322,7 +321,7 @@ python scripts/merge.py \
 
 ### 自定义参数范围
 
-`configs/with-vision/` 与 `configs/without-vision/` 下包含 36 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
+`configs/with-vision/` 与 `configs/without-vision/` 下包含 34 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
 
 以下为一个纯语言 CalibFlow 范围配置示例：
 
@@ -345,7 +344,7 @@ python scripts/merge.py \
 }
 ```
 
-`include_regex` 与 `exclude_regex` 控制参与融合的张量集合；`solver_ndim` 指定进入求解器的矩阵维数；`expert_mean_keys` 指定采用等权平均的权重表；`non_solver_policy` 定义其余选中张量的处理方式；`excluded_policy` 保留被排除的基座参数。部分算法还支持 `modulefit_blocks`、`modulefit_stages`、`optimized_blocks`、`compact_svd` 等配置项。
+`include_regex` 与 `exclude_regex` 控制参与融合的张量集合；`solver_ndim` 指定进入求解器的矩阵维数；`expert_mean_keys` 指定采用等权平均的权重表；`non_solver_policy` 定义其余选中张量的处理方式；`excluded_policy` 保留被排除的基座参数。部分算法还支持 `modulefit_blocks`、`modulefit_stages`、`compact_svd` 等配置项。
 
 可在不加载模型权重的前提下导出张量处理清单进行预览：
 

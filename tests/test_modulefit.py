@@ -145,6 +145,50 @@ def _tiny_qwen_fixture(root: Path, steps: int = 2):
 
 
 class ModuleFitUnitTests(unittest.TestCase):
+    def test_recomputed_attention_registration(self):
+        from transformers import Qwen3_5Config
+        from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+        from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5Attention, Qwen3_5VisionAttention
+        from smb.training_attention import RECOMPUTE_ATTN_IMPL, configure_training_attention, training_attention
+
+        config = Qwen3_5Config(
+            text_config={'hidden_size': 32, 'num_attention_heads': 2, 'num_key_value_heads': 1, 'head_dim': 16},
+            vision_config={'hidden_size': 16, 'num_heads': 2},
+        )
+        config.text_config._attn_implementation = 'eager'
+        config.vision_config._attn_implementation = 'eager'
+        block = torch.nn.ModuleList([
+            Qwen3_5Attention(config.text_config, layer_idx=0),
+            Qwen3_5VisionAttention(config.vision_config),
+        ])
+        configure_training_attention(block)
+        self.assertEqual(RECOMPUTE_ATTN_IMPL, 'smb_recompute_eager')
+        self.assertIs(ALL_ATTENTION_FUNCTIONS[RECOMPUTE_ATTN_IMPL], training_attention)
+        for attention, original in zip(block, (config.text_config, config.vision_config)):
+            self.assertIsNot(attention.config, original)
+            self.assertEqual(attention.config._attn_implementation, RECOMPUTE_ATTN_IMPL)
+            self.assertEqual(original._attn_implementation, 'eager')
+
+    def test_recomputed_attention_preserves_mask_and_gradients(self):
+        from types import SimpleNamespace
+        from smb import training_attention
+        from transformers.models.qwen3_5.modeling_qwen3_5 import eager_attention_forward
+        torch.manual_seed(42)
+        module = SimpleNamespace(num_key_value_groups=2, training=False)
+        shapes = [(1, 4, 11, 8), (1, 2, 13, 8), (1, 2, 13, 8)]
+        qkv = [torch.randn(shape).requires_grad_() for shape in shapes]
+        cloned = [x.detach().clone().requires_grad_() for x in qkv]
+        mask = torch.zeros(1, 1, 11, 13).masked_fill(torch.ones(11, 13).bool().triu(1), float('-inf'))
+        expected = eager_attention_forward(module, *qkv, mask, 8**-0.5)[0]
+        with patch.object(training_attention, '_TRAIN_SCORE_TILE_BYTES', 4*4*13*3):
+            result, _ = training_attention.training_attention(module, *cloned, mask, 8**-0.5)
+        dy = torch.randn_like(expected)
+        expected.backward(dy)
+        result.backward(dy)
+        torch.testing.assert_close(expected, result)
+        for a, b in zip(qkv, cloned):
+            torch.testing.assert_close(a.grad, b.grad)
+
     def setUp(self):
         self.old_scope = scope.os.environ.get('MERGE_PARAMETER_SCOPE_JSON')
 

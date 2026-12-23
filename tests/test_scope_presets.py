@@ -17,12 +17,12 @@ class ScopeTests(unittest.TestCase):
         else:
             os.environ['MERGE_PARAMETER_SCOPE_JSON'] = self.old
 
-    def test_both_builtin_scope_folders_have_all_eighteen_files_and_no_test_profile(self):
+    def test_both_builtin_scope_folders_have_all_seventeen_files_and_no_test_profile(self):
         for folder in ('with-vision', 'without-vision'):
             d = ROOT / 'configs' / folder
             self.assertTrue(d.is_dir(), folder)
             files = sorted(p.stem for p in d.glob('*.json'))
-            self.assertEqual(len(files), 18)
+            self.assertEqual(len(files), 17)
             self.assertEqual(files, sorted(baseline.METHODS))
             for method in baseline.METHODS:
                 pol = scope.preset(folder, method)
@@ -62,14 +62,6 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(m_wov['expert_mean_names'], ['model.language_model.embed_tokens.weight'])
         self.assertIn('lm_head.weight', m_wov['solver_names'])
         self.assertIn('model.language_model.layers.0.self_attn.q_proj.weight', m_wov['solver_names'])
-
-        # ProDistill without-vision optimizes only language blocks and excludes visual weights
-        pol_pd = scope.preset('without-vision', 'prodistill')
-        self.assertEqual(pol_pd['optimized_blocks'], ['model.language_model.layers.*'])
-        scope.activate(pol_pd)
-        for k in visual:
-            self.assertFalse(scope.selected(k, {'dtype': 'BF16'}))
-        self.assertTrue(scope.selected('model.language_model.embed_tokens.weight', {'dtype': 'BF16'}))
 
     def test_launcher_with_both_builtin_presets_and_custom_paths(self):
         with tempfile.TemporaryDirectory() as td:

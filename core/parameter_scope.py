@@ -44,12 +44,11 @@ def validate(p):
         raise ValueError('Unsupported excluded_policy')
     if p.get('non_solver_policy') not in {'mean_delta', 'sum_delta', 'expert_mean'}:
         raise ValueError('Unsupported non_solver_policy: ' + str(p.get('non_solver_policy')))
-    if 'optimized_blocks' not in p and p.get('solver_ndim', 2) != 2:
+    if p.get('solver_ndim', 2) != 2:
         raise ValueError('Unsupported solver_ndim')
     for pattern in (
         list(p.get('include_regex', []))
         + list(p.get('exclude_regex', []))
-        + list(p.get('optimized_blocks', []))
         + list(p.get('modulefit_blocks', []))
     ):
         re.compile(pattern)

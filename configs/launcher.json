@@ -5,7 +5,6 @@
     "regmean": 256,
     "regmean-plusplus": 256,
     "expert-merging-plus": 10,
-    "prodistill": 256,
     "modulefit": 256,
     "cads-flow": 16,
     "cads-flow-irls": 16,

@@ -17,7 +17,7 @@ def main():
         from transformers import Qwen3_5ForConditionalGeneration,Qwen3_5Config
         qwen_ok=True;tf_ver=transformers.__version__;qwen_why=''
     except Exception as e:qwen_ok=False;tf_ver=None;qwen_why=str(e)
-    for name,mods,pin in [('interface',['test_prodistill','test_modulefit','test_cads_flow'],False),('pmb',['test_tiny_qwen'],False),
+    for name,mods,pin in [('interface',['test_modulefit','test_cads_flow'],False),('pmb',['test_tiny_qwen'],False),
                           ('smb',['test_adapter_engine','test_multi','test_parallel'],True),
                           ('empp',['test_tiny_pipeline','test_tiny_pipeline_five'],True)]:
         if not qwen_ok:skipped.append({'suite':name,'modules':mods,'reason':qwen_why})

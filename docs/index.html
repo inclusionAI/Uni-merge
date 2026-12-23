@@ -537,7 +537,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
             <a class="button" href="#evaluation" data-zh="交互式评测 ↓">Evaluation Explorer ↓</a>
             <a class="button" href="#quickstart" data-zh="快速开始 ↓">Quick Start ↓</a>
           </div>
-          <div class="hero-meta"><span data-zh="294 个开源专家">294 public specialists</span><span data-zh="15 个任务领域">15 task domains</span><span data-zh="18 种融合基线">18 merging baselines</span><span data-zh="工具包 · Apache-2.0">Toolkit · Apache-2.0</span></div>
+          <div class="hero-meta"><span data-zh="294 个开源专家">294 public specialists</span><span data-zh="15 个任务领域">15 task domains</span><span data-zh="17 种融合基线">17 merging baselines</span><span data-zh="工具包 · Apache-2.0">Toolkit · Apache-2.0</span></div>
         </div>
         <article class="panel topology" aria-label="Interactive fusion diagram">
           <div class="panel-head"><h3 class="stage-label"><span class="pulse"></span><span data-zh="任务融合 · 交互拓扑">Task fusion · Live topology</span></h3></div>
@@ -613,13 +613,13 @@ table td.num { font-family:var(--mono); font-size:12px; }
   </section>
   <section id="toolkit">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="开源模型融合工具包">Open-source model merging toolkit</p><h2 data-zh="统一工具包，18 种融合基线">One toolkit, 18 merging baselines</h2><p data-zh="开源免训练模型融合工具包，汇聚主流融合基线与持续更新的自研融合算法。支持声明式视觉范围、无答案校准、严格权重审计与多 GPU 并行。">Open-source training-free model merging toolkit uniting mainstream baselines with our continuously updated in-house merging algorithms. Declarative vision scopes, answer-free calibration, strict checkpoint audits, and multi-GPU execution.</p></div><a class="button primary" href="https://github.com/inclusionAI/Uni-merge" data-zh="GitHub 仓库 ↗">GitHub Repository ↗</a></div>
+      <div class="section-head"><div><p class="eyebrow" data-zh="开源模型融合工具包">Open-source model merging toolkit</p><h2 data-zh="统一工具包，17 种融合基线">One toolkit, 17 merging baselines</h2><p data-zh="开源免训练模型融合工具包，汇聚主流融合基线与持续更新的自研融合算法。支持声明式视觉范围、无答案校准、严格权重审计与多 GPU 并行。">Open-source training-free model merging toolkit uniting mainstream baselines with our continuously updated in-house merging algorithms. Declarative vision scopes, answer-free calibration, strict checkpoint audits, and multi-GPU execution.</p></div><a class="button primary" href="https://github.com/inclusionAI/Uni-merge" data-zh="GitHub 仓库 ↗">GitHub Repository ↗</a></div>
       <div class="release-layer-head"><h3 data-zh="自研融合算法发布">In-House Method Releases</h3><p data-zh="持续在此公开发布新研发的融合算法与机制。">New in-house merging algorithms and their mechanisms are continuously released here.</p></div>
       <div class="method-grid inhouse-grid" id="inhouse-methods"></div>
-      <div class="release-layer-head"><h3 data-zh="18 种统一基线矩阵">Unified 18-Baseline Catalog</h3></div>
+      <div class="release-layer-head"><h3 data-zh="17 种统一基线矩阵">Unified 17-Baseline Catalog</h3></div>
       <div class="panel method-list">
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
-        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code>cads-flow</code><code>cads-flow-irls</code><code>calibflow</code><code>prodistill</code></div></div>
+        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code>cads-flow</code><code>cads-flow-irls</code><code>calibflow</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
       </div>
     </div>
@@ -638,7 +638,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
         </article>
         <article class="panel" style="--accent:var(--blue)">
           <h3 data-zh="02 · 融合工具箱">02 · Merging Toolkit</h3>
-          <p data-zh="从 CADS-Flow、CalibFlow 等 18 种基线中选择融合方法，严格核查权重和分词器。">Choose from 18 baselines including CADS-Flow and CalibFlow, with strict tensor and tokenizer audits.</p>
+          <p data-zh="从 CADS-Flow、CalibFlow 等 17 种基线中选择融合方法，严格核查权重和分词器。">Choose from 17 baselines including CADS-Flow and CalibFlow, with strict tensor and tokenizer audits.</p>
         </article>
         <article class="panel" style="--accent:var(--violet)">
           <h3 data-zh="03 · 9 大领域校准数据包">03 · 9-Domain Calibration Pack</h3>
@@ -8710,8 +8710,8 @@ const RELEASE_FEED = [
     category: "toolkit",
     title: ["Uni-merge Toolkit Open-Source Release","Uni-merge 工具包开源发布"],
     description: [
-      "18 merging baselines across PMB, SMB, and EMPP, with declarative with-vision / without-vision scopes, answer-free calibration, and strict safetensors and tokenizer audits.",
-      "统一 PMB、SMB 与 EMPP 的 18 种融合基线，支持声明式 with-vision / without-vision 参数范围、无答案校准及严格的 safetensors 与分词器审计。"
+      "17 merging baselines across PMB, SMB, and EMPP, with declarative with-vision / without-vision scopes, answer-free calibration, and strict safetensors and tokenizer audits.",
+      "统一 PMB、SMB 与 EMPP 的 17 种融合基线，支持声明式 with-vision / without-vision 参数范围、无答案校准及严格的 safetensors 与分词器审计。"
     ],
     links: [{href:"https://github.com/inclusionAI/Uni-merge",label:["GitHub Repository ↗","GitHub 仓库 ↗"]}]
   }

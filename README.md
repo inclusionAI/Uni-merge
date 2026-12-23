@@ -19,14 +19,14 @@
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-18%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="18 Merging Baselines"></a>
+  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-17%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="17 Merging Baselines"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 News &amp; Releases</strong></a> ·
   <a href="#models"><strong>📦 Released Checkpoints</strong></a> ·
-  <a href="#methods"><strong>🧠 18 Merging Methods</strong></a> ·
+  <a href="#methods"><strong>🧠 17 Merging Methods</strong></a> ·
   <a href="#installation"><strong>🔧 Installation</strong></a> ·
   <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
   <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
@@ -51,14 +51,14 @@ Uni-merge is a unified, training-free model merging toolkit for multimodal large
 | **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **UniMerge-Qwen3.5 General-10in1 (`2B / 4B / 9B`)** — Recommended 10-specialist general-domain release fused via `CADS-Flow`. `9B` reaches **102.71%** overall absorption and **69.73%** 16K reasoning (`+23.68 pp`); `4B` reaches **113.73%** Common-8 retention. | [Weights](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
 | **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — Full flagship training-free method combining specialist + general-anchor data (`λ_gen`), two-pass smooth-tanh IRLS, and a frozen Base carrier *(powers Domain-Mix 16-in-1 `9B`)*. | [Table](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
 | **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow** — Lightweight training-free conflict-aware dual-subspace spectral flow using specialist calibration data only *(with optional 2-pass `cads-flow-irls` variant; powers General-10in1 & Domain-Mix 16-in-1 `4B`)*. | [Table](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
-| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge Toolkit** — Open-source training-free merging framework unifying **18 baselines** (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. | [🌐 Hub](https://www.inclusion-ai.org/Uni-merge/) · [🔧 Install](#installation) |
+| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge Toolkit** — Open-source training-free merging framework unifying **17 baselines** (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. | [🌐 Hub](https://www.inclusion-ai.org/Uni-merge/) · [🔧 Install](#installation) |
 
 <a id="capabilities"></a>
 ## ✨ Key Capabilities
 
 Uni-merge provides:
 
-- **18 merging baselines**, led by our in-house **CADS-Flow** (lightweight specialist-only) and **CalibFlow** (full general-anchor edition), alongside ModuleFit, WUDI, RegMean++, OptMerge, ProDistill, and Expert Merging++.
+- **17 merging baselines**, led by our in-house **CADS-Flow** (lightweight specialist-only) and **CalibFlow** (full general-anchor edition), alongside ModuleFit, WUDI, RegMean++, OptMerge, and Expert Merging++.
 - Declarative `with-vision` and `without-vision` parameter scopes with per-method tensor selection.
 - Mixed-modality merging with `--visual-policy` to control which experts contribute to the vision tower and merger.
 - Answer-free calibration from system instructions, user prompts, and images, with deterministic sampling and zero reference-label leakage.
@@ -102,7 +102,7 @@ Chinese-EcomQA is evaluated under MLLM Vertical.
 The retention and absorption columns report relative performance; values above 100% indicate improvement over the corresponding reference. The reasoning column reports the mean score across three benchmarks with a 16K reasoning budget.
 
 <a id="methods"></a>
-## 🧠 Supported Merging Methods (18 Baselines)
+## 🧠 Supported Merging Methods (17 Baselines)
 
 Calibration budgets are per expert. A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
 
@@ -124,7 +124,6 @@ Calibration budgets are per expert. A dash indicates a data-free method. The opt
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16 | Conflict-aware dual-subspace spectral flow with one solve. |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16 | Two-pass spectral flow with functional-residual reweighting. |
 | SMB | **`calibflow`** | `cads-flow-v2` | 256 | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
-| SMB | `prodistill` | — | 256 | Progressive blockwise fitting of merge coefficients. |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
@@ -142,8 +141,8 @@ Uni-merge/
 |   `-- empp/                 # Expert Merging++ and tests
 |-- configs/
 |   |-- launcher.json         # Default seed and calibration budgets
-|   |-- with-vision/          # 18 full-modality scope presets
-|   `-- without-vision/       # 18 language-only scope presets
+|   |-- with-vision/          # 17 full-modality scope presets
+|   `-- without-vision/       # 17 language-only scope presets
 |-- core/
 |   |-- baseline.py           # Planning and backend orchestration
 |   |-- parameter_scope.py    # Declarative parameter selection
@@ -178,7 +177,7 @@ python scripts/check_dependencies.py
 python scripts/run_tests.py
 ```
 
-The dependency checker validates all 36 baseline/scope plans and Python syntax, and reports runtime availability. Use `--strict-runtime` to require the computational dependencies. Use `--report /absolute/path/report.json` to select a report location. The test runner supports `--require-full` for full validation on a compatible runtime.
+The dependency checker validates all 34 baseline/scope plans and Python syntax, and reports runtime availability. Use `--strict-runtime` to require the computational dependencies. Use `--report /absolute/path/report.json` to select a report location. The test runner supports `--require-full` for full validation on a compatible runtime.
 
 <a id="agent-auto-merge"></a>
 ## 🤖 One-Click Agent & Calibration Pipeline (v1.1)
@@ -320,7 +319,7 @@ The `query` field is also accepted for question-style records. If present, image
 
 ### Parameter scope customization
 
-The 36 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
+The 34 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
 
 For example, a language-only CalibFlow scope can be declared as follows.
 
@@ -343,7 +342,7 @@ For example, a language-only CalibFlow scope can be declared as follows.
 }
 ```
 
-The include and exclude expressions select eligible tensors. `solver_ndim` specifies matrix-valued solver inputs. `expert_mean_keys` selects equal-weight averaging for designated tables. `non_solver_policy` defines the treatment of other selected tensors, while `excluded_policy` preserves excluded Base parameters. Additional method-specific settings include `modulefit_blocks`, `modulefit_stages`, `optimized_blocks`, and `compact_svd`.
+The include and exclude expressions select eligible tensors. `solver_ndim` specifies matrix-valued solver inputs. `expert_mean_keys` selects equal-weight averaging for designated tables. `non_solver_policy` defines the treatment of other selected tensors, while `excluded_policy` preserves excluded Base parameters. Additional method-specific settings include `modulefit_blocks`, `modulefit_stages`, and `compact_svd`.
 
 Inspect the tensor manifest without loading model weights:
 

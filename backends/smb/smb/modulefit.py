@@ -34,6 +34,7 @@ import torch
 
 from . import adapter
 from .common import event, finite
+from .training_attention import configure_training_attention, RECOMPUTE_ATTN_IMPL
 
 CATBAL_SOLVER = 'catbal_native_regmean_plusplus'
 CATBAL_OBJECTIVE = 'sample_mean_of_class_means_of_per_token_mse_with_regmeanpp_diagonal_shrinkage'
@@ -313,16 +314,14 @@ def configure_fast_block_attention(models, devices, block, sample_cached=None) -
                 continue
 
         if chosen_impl is None:
-            from .prodistill import configure_training_attention
             configure_training_attention(block_mod0)
-            chosen_impl = 'prodistill_recompute_eager'
+            chosen_impl = RECOMPUTE_ATTN_IMPL
             chosen_fast_none = False
 
     state = (chosen_impl, chosen_fast_none)
     for m in models:
         bm = m.get_submodule(block_name)
-        if chosen_impl == 'prodistill_recompute_eager':
-            from .prodistill import configure_training_attention
+        if chosen_impl == RECOMPUTE_ATTN_IMPL:
             configure_training_attention(bm)
         else:
             _set_block_attn_impl(bm, chosen_impl)

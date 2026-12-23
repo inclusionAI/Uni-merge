@@ -55,7 +55,7 @@ def prepare(args):
             if count<n:raise ValueError(f'Dataset for {name} has {count} nonempty rows; {args.baseline} requires {n}')
             sources.append({'expert':name,'path':str(source),'pool_rows':count,'samples':n,
                             'sha256':digest(source),'source_kind':'explicit' if explicit else 'default_pool'})
-    namespace=argparse.Namespace(prodistill_smoke=getattr(args,'prodistill_smoke',False),parameter_scope=getattr(args,"parameter_scope","with-vision"),method=args.baseline,base=args.base,expert=[f'{n}={p}' for n,p in experts],
+    namespace=argparse.Namespace(parameter_scope=getattr(args,"parameter_scope","with-vision"),method=args.baseline,base=args.base,expert=[f'{n}={p}' for n,p in experts],
         experts_json=None,output=args.output,data=[f"{x['expert']}={x['path']}" for x in sources],
         samples_per_expert=budget,seed=cfg['seed'],
         base_provenance='Caller supplies the common Base for these expert checkpoints',confirm_shared_base=True,
@@ -79,7 +79,6 @@ def command(args,experts,sources,output):
          '--output',str(output),'--gpus',args.gpus,'--parameter-scope',getattr(args,"parameter_scope","with-vision"),'--confirm-shared-base','--seed',str(cfg['seed'])]
     for name,path in experts:cmd+=['--expert',name+'='+path]
     for source in sources:cmd+=['--data',source['expert']+'='+source['path']]
-    if getattr(args,'prodistill_smoke',False):cmd+=['--prodistill-smoke']
     for key, value in vars(args).items():
         if calibration_option(key) and value is not None:
             cmd += ['--'+key.replace('_','-'), str(value)]
@@ -93,7 +92,6 @@ def main():
     p.add_argument('--gpus',required=True);p.add_argument('--output',required=True)
     p.add_argument('--dataset', '--data', dest='dataset',action='append',help='NAME=/absolute/path.jsonl; repeat for each expert; overrides default pool')
     p.add_argument('--parameter-scope',default='with-vision',help="Scope preset ('with-vision' or 'without-vision') or path to custom scope directory/JSON")
-    p.add_argument('--prodistill-smoke',action='store_true',help='Real-input limited block/step check; output is a smoke checkpoint')
     p.add_argument('--samples-per-expert', type=int, help='Override the method calibration budget')
     baseline.add_calibration_options(p)
     p.add_argument('--dry-run',action='store_true');args=p.parse_args()

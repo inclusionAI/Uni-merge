@@ -18,7 +18,7 @@ def args(method='svc',n=5):
 
 class Interface(unittest.TestCase):
     def test_all_methods_two_and_five(self):
-        self.assertEqual(len(b.METHODS), 18)
+        self.assertEqual(len(b.METHODS), 17)
         with tempfile.TemporaryDirectory() as td:
             dfiles = []
             for i in range(5):
@@ -84,11 +84,6 @@ class Interface(unittest.TestCase):
                     for i in range(5): (data_dir/f'e{i}.jsonl').write_text('{}\n', encoding='utf-8')
                     a.data=[f'e{i}={data_dir}/e{i}.jsonl' for i in range(5)]
                 req=b.request(a); owner.mkdir(); req['run']=str(owner);req['output']=str(owner/'model')
-                if method=='prodistill':
-                    with patch.object(b,'run_prodistill') as runner:
-                        b.execute(req,[1,2])
-                        runner.assert_called_once_with(req,[1,2])
-                    continue
                 if method in {'wudi','regmean'}:
                     with patch.object(b, 'run_native') as native:
                         b.execute(req,list(range(8))); native.assert_called_once_with(req,list(range(8)))

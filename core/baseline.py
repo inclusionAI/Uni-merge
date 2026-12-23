@@ -28,21 +28,14 @@ WUDI = PACKAGE / 'backends/pmb/wudi'
 REGMEAN = PACKAGE / 'backends/smb/regmean'
 COMBINATIONS = {'ta-svc': 'svc', 'ta-csp': 'csp', 'mean-svc': 'svc', 'mean-csp': 'csp'}
 METHODS = ('mean', 'ta', *COMBINATIONS, 'optmerge', 'poe-ebm', 'wudi', 'regmean',
-           'esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow', 'expert-merging-plus', 'prodistill')
+           'esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow', 'expert-merging-plus')
 METHOD_CHOICES = (*METHODS, 'svc', 'csp')
 CADS_METHODS = ('cads-flow', 'cads-flow-irls', 'calibflow')
 CALIBFLOW_FLAGS = ('general_data', 'lambda_gen', 'general_samples', 'calibflow_reweight_mode',
                   'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau', 'calibflow_min_scale')
 ALIASES = {'cads-flow-v2': 'calibflow', 'task-arithmetic':'ta', 'regmean++':'regmean-plusplus', 'module-fit':'modulefit', 'cads':'cads-flow', 'cads-step1':'cads-flow', 'cads-irls':'cads-flow-irls', 'empp':'expert-merging-plus',
            'em++':'expert-merging-plus', 'expert-merging++':'expert-merging-plus', 'poe':'poe-ebm'}
-PRODISTILL_PARAMETERS = {
-    'optimized': ['model.visual.blocks.*', 'model.visual.merger.*', 'model.language_model.layers.*'],
-    'optimized_dimensions': 'all floating parameter dimensions inside selected blocks',
-    'other_floating_parameters': 'equal_expert_mean',
-    'mtp_and_nonfloating': 'copy_base',
-}
-
-SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':16, 'cads-flow-irls':16, 'calibflow':256, 'expert-merging-plus':10, 'prodistill':256}
+SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':16, 'cads-flow-irls':16, 'calibflow':256, 'expert-merging-plus':10}
 VISUAL_POLICIES = ('exclude_text_only', 'include_all', 'freeze_base', 'weight_only', 'freeze_vision')
 VISUAL_POLICY_CANON = {'exclude_text_only': 'exclude_text_only', 'include_all': 'include_all', 'weight_only': 'include_all', 'freeze_base': 'freeze_base', 'freeze_vision': 'freeze_base'}
 VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *CADS_METHODS)
@@ -124,11 +117,6 @@ def request(args):
     scope_name = getattr(args, 'parameter_scope', 'with-vision')
     scope_policy = preset(scope_name, method)
     activate(scope_policy)
-    smoke = getattr(args, 'prodistill_smoke', False)
-    if smoke and method != 'prodistill':
-        raise ValueError('--prodistill-smoke requires --baseline prodistill')
-    if method == 'prodistill' and 'optimized_blocks' not in scope_policy:
-        raise ValueError('ProDistill scope requires optimized_blocks')
     experts = pairs(args.expert or [], 'expert')
     if args.experts_json:
         if experts: raise ValueError('use --expert OR --experts-json, not both')
@@ -228,7 +216,7 @@ def request(args):
         if not 0 <= alpha <= 1: raise ValueError('regmean-alpha must be in [0,1]')
     elif carrier is not None or alpha is not None:
         raise ValueError('--wudi-output/--regmean-alpha are only valid for regmean')
-    return {**({'prodistill_smoke':smoke} if method=='prodistill' else {}), 'wudi_output':carrier, 'regmean_alpha':alpha, 'schema_version':1, 'method':method, 'base':base,
+    return {'wudi_output':carrier, 'regmean_alpha':alpha, 'schema_version':1, 'method':method, 'base':base,
             'experts':[{'name':name,'path':path} for name,path in experts],
             'output':str(output), 'run':str(owner), 'data':data,
             'samples_per_expert':n, 'seed':args.seed, **options,
@@ -244,7 +232,7 @@ def backend_for(method):
     method = ALIASES.get(method, method)
     if method == 'wudi': return 'pmb'
     if method == 'regmean': return 'smb'
-    return 'smb' if method in {'esm','regmean-plusplus','prodistill','modulefit',*CADS_METHODS} else 'empp' if method == 'expert-merging-plus' else 'pmb'
+    return 'smb' if method in {'esm','regmean-plusplus','modulefit',*CADS_METHODS} else 'empp' if method == 'expert-merging-plus' else 'pmb'
 
 
 def config_for(req):
@@ -312,11 +300,6 @@ def config_for(req):
             c_opts['gram_cache_dir'] = req['cads_gram_cache']
         c_opts.update({k.removeprefix('calibflow_'): req[k] for k in CALIBFLOW_FLAGS if k in req})
         cfg['settings']['cads_flow'] = resolve_settings({'cads_flow': c_opts}, req['method'], base_path=req['base'])
-    if req['method'] == 'prodistill':
-        common = cfg['settings']
-        cfg['settings'] = {key:common[key] for key in ('max_input_tokens','max_pixels','cpu_threads')}
-        cfg['settings'].update(steps=300, lr=0.1, smoke=req['prodistill_smoke'])
-        cfg['parameter_treatment'] = cfg['parameter_scope_policy']
     return cfg
 
 
@@ -335,11 +318,7 @@ def resolved_config(req):
         cfg['compatibility'] = {'profile':'qwen35_base_io_v1','input_contract':'base_all_models',
             'mtp_policy':'copy_base_exclude_from_merge','expected_shared_tensors':len(readers[0].specs)-len(mtp),
             'expected_base_mtp_tensors':len(mtp)}
-    if req['method'] == 'prodistill':
-        from smb.prodistill_weights import check_sources
-        check_sources(readers)
-    else:
-        load_inputs(cfg)  # exhaustive checkpoint inventory / tensor shape check
+    load_inputs(cfg)  # exhaustive checkpoint inventory / tensor shape check
     for p in req['data'].values():
         if not Path(p).is_file(): raise FileNotFoundError('calibration input unavailable: '+p)
     return cfg
@@ -384,28 +363,6 @@ def stage(req, label, operation, extra=()):
     immutable(owner/'events'/(stamp+'-'+label+'-end.json'), {'stage':label,'exit_code':code,'log':str(path)})
     if code: raise RuntimeError(f'{label} failed (exit {code}); read {path}; no deletion or automatic restart')
     emit('stage_complete', stage=label, log=str(path))
-
-
-def run_prodistill(req, devices):
-    owner = Path(req['run'])
-    state = owner/'state'
-    state.mkdir(exist_ok=True)
-    if (owner/'DELIVERY.json').exists():
-        return
-    logs = owner/'logs'
-    logs.mkdir(exist_ok=True)
-    env = environment(owner)
-    lanes = devices[:min(len(devices), len(req['experts']))]
-    env['CUDA_VISIBLE_DEVICES'] = ','.join(map(str, lanes))
-    cmd = [sys.executable, '-B', '-m', 'torch.distributed.run', '--standalone',
-           '--nproc-per-node', str(len(lanes)), '--module', 'smb.prodistill', str(owner)]
-    with (logs/'prodistill.log').open('a') as log:
-        subprocess.run(cmd, cwd=PACKAGE/'backends/smb', env=env,
-                       stdout=log, stderr=subprocess.STDOUT, check=True)
-    result = read(state/'verified.json')
-    immutable(owner/'DELIVERY.json', {'method':'prodistill', 'output':req['output'],
-              'mode':result['mode'], 'checkpoint_verified':True, 'package_sha256':package_identity()})
-    emit('DELIVERED', method='prodistill', mode=result['mode'], model=req['output'])
 
 
 def native_command(req, scratch, num_gpus=1):
@@ -573,8 +530,6 @@ def run_native(req, devices):
 
 def execute(req, devices):
     owner = Path(req['run']); root = owner/'state'; method = req['method']
-    if method == 'prodistill':
-        return run_prodistill(req, devices)
     if method in {'wudi','regmean'}:
         return run_native(req, devices)
     backend = backend_for(method); first = 'cuda:'+str(devices[0])
@@ -682,7 +637,6 @@ def main():
         p.add_argument('--base-provenance',default=''); p.add_argument('--confirm-shared-base',action='store_true')
         p.add_argument('--wudi-output',help='Deprecated: RegMean no longer consumes WUDI checkpoints')
         p.add_argument('--regmean-alpha',type=float,help='RegMean off-diagonal multiplier (default 0.1)')
-        p.add_argument('--prodistill-smoke', action='store_true')
         p.add_argument('--gpus',default='0')
         p.add_argument('--parameter-scope', default='with-vision', help="Scope preset ('with-vision' or 'without-vision') or path to custom scope directory/JSON")
     p = sub.add_parser('resume'); p.add_argument('--run',required=True); p.add_argument('--gpus',required=True)

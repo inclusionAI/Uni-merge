@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only checks for all eighteen baselines and runtime dependencies."""
+"""Read-only checks for all seventeen baselines and runtime dependencies."""
 import argparse, importlib.metadata, importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]

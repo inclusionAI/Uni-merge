@@ -35,6 +35,7 @@ from core.parameter_scope import activate, equal_embedding_mean, preset
 from regmean.regmean_tables import HEAD, head_solve
 from . import adapter, engine, modulefit as mf
 from .common import clean, event, finite, lock, model_path, write
+from .training_attention import configure_training_attention, RECOMPUTE_ATTN_IMPL
 
 _DTYPE_TO_NAME = {
     torch.bfloat16: 'bf16',
@@ -377,9 +378,8 @@ def configure_fast_block_attention_dist(model, device, block, local_sample_cache
                 break
 
         if chosen_impl is None:
-            from .prodistill import configure_training_attention
             configure_training_attention(block_mod)
-            chosen_impl = 'prodistill_recompute_eager'
+            chosen_impl = RECOMPUTE_ATTN_IMPL
             chosen_fast_none = False
         else:
             mf._set_block_attn_impl(block_mod, chosen_impl)
