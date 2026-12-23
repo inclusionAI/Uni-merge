@@ -121,8 +121,8 @@ Uni-merge 提供以下核心能力：
 | SMB | `esm` | — | 32 | 基于激活位移的本质子空间融合（ESM）。 |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | 使用已融合前缀的逐块顺序回归（RegMean++）。 |
 | SMB | `modulefit` | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16 | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
-| SMB | **`cads-flow-irls`** | `cads-irls` | 16 | 带功能残差重加权的两轮谱流变体。 |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 256 | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
+| SMB | **`cads-flow-irls`** | `cads-irls` | 256 | 带功能残差重加权的两轮谱流变体。 |
 | SMB | **`calibflow`** | `cads-flow-v2` | 256 | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
@@ -214,7 +214,7 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
   2. `gui` = `【HF 仓名或本地路径】`（重点：`【桌面与网页 GUI 元素点击定位】`）
   3. `code` = `【HF 仓名或本地路径】`（重点：`【Python/C++ 算法与代码编程】`）
 - 数据方式：`【Agent 自动找公开 train 集 / 使用我提供的本地 ROLE=/abs/path.jsonl 其余自动补齐】`
-- 算法与硬件：`【calibflow（推荐，λ_gen=1.0）/ cads-flow】`，单专家 `【256 或 192】` 条，GPU `【0,1,2,3】`，输出 `【/abs/path/to/output/model】`
+- 算法与硬件：`【calibflow（推荐，λ_gen=1.0）/ cads-flow】`，单专家 `【256】` 条，GPU `【0,1,2,3】`，输出 `【/abs/path/to/output/model】`
 
 请完成专家画像与上游协议审计，按各专家重点构建严格无答案、防评测泄漏的 `train`-only 校准集（CalibFlow 同步准备 `general_anchor.jsonl`），输出《专家数据选型与防泄漏说明表》，运行 `prepare_calib.py --validate --strict-answer-free` 与 `merge.py --dry-run` 预检后暂停待我确认。
 ```
@@ -247,9 +247,11 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 在 `exclude_text_only` 策略下，仅包含有效图像校准样本的专家会参与视觉模块融合；若所有专家均无图像样本，视觉模块将直接沿用基座权重；若仅有一个多模态专家参与，ModuleFit 与 RegMean++ 会直接复用该专家的视觉权重。所有专家均参与语言主干融合。`include_all` 将所有专家纳入视觉权重池，而 `freeze_base` 则保持基座视觉塔不变。
 
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
-### 示例 1：CADS-Flow（10 合一通用融合）
+### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案，10 合一通用融合）*
 
-以下 10 专家命令演示了 General-10in1 系列的完整融合流程。如需复现已发布权重，请提供对应的共享基座、10 个专家目录、各专家校准集与对应角色名（角色名决定默认采样种子）。
+> **所需数据**：仅需各专家的**无答案验证 / 校准数据**（默认 **256 条/专家**）。您可以**人工提供**自有领域 JSONL 文件，或直接调用内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 按领域自动检索、收集并校验公开无答案样本。
+
+以下 10 专家命令演示了自研轻量方案 **CADS-Flow** 的完整流程。如需复现已发布的 `General-10in1` 权重，请提供对应的共享基座、10 个专家目录、各专家校准集与对应角色名（角色名决定默认采样种子），并传入 `--samples-per-expert 192`（工具箱默认预算已统一设为 `256`，与 `Domain-Mix 16-in-1` 对齐）。
 
 ```bash
 # Bash：将下方十个角色标签替换为实际专家角色名
@@ -271,7 +273,9 @@ python scripts/merge.py \
 ```
 
 <a id="example-2-calibflow-with-a-general-anchor"></a>
-### 示例 2：CalibFlow（带通用锚点的完整版融合）
+### 示例 2：CalibFlow *（推荐旗舰 · 自研完整方案，专家数据 + 通用锚点）*
+
+> **所需数据**：需要各专家的**无答案验证 / 校准数据**（默认 **256 条/专家**）**+ 通用域锚点数据**（`--general-data`，默认 **256 条**）。两者均支持**人工提供**，或通过内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动检索、收集并校验专家数据包与 `general_anchor.jsonl`。
 
 ```bash
 python scripts/merge.py \
@@ -290,9 +294,33 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/calibflow/model
 ```
 
-CalibFlow 默认启用冻结基座激活载体与两轮 `smooth_tanh` IRLS，让通用校准集在不引入额外专家权重的情况下约束曲率、保护通用能力。若需在同一组专家上扫描多个 `--lambda-gen` 取值，可额外传入 `--cads-gram-cache /abs/path/to/local-scratch` 复用已校验的 Gram 统计（单次融合无需开启）。
+**CalibFlow** 默认启用冻结基座激活载体与两轮 `smooth_tanh` IRLS，让通用校准集在不引入额外专家权重的情况下约束曲率、保护通用能力，是通用 + 多垂类大专家池（如 `Domain-Mix 16-in-1`）的首选旗舰方案。若需在同一组专家上扫描多个 `--lambda-gen` 取值，可额外传入 `--cads-gram-cache /abs/path/to/local-scratch` 复用已校验的 Gram 统计（单次融合无需开启）。
 
-### 示例 3：免校准数据融合与纯语言范围
+<a id="example-3-modulefit-baseline"></a>
+### 示例 3：ModuleFit *（分层拟合对比基线）*
+
+> **所需数据**：需要各专家的**无答案验证 / 校准数据**（默认 **256 条/专家**）。支持**人工提供**自有领域 JSONL 文件，或通过内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动检索与校验。
+
+```bash
+python scripts/merge.py \
+  --baseline modulefit \
+  --parameter-scope with-vision \
+  --visual-policy exclude_text_only \
+  --base /abs/path/to/Qwen3.5-9B-Base \
+  --expert ocr=/abs/path/to/expert-ocr \
+  --expert math=/abs/path/to/expert-math \
+  --dataset ocr=/abs/path/to/ocr-calib.jsonl \
+  --dataset math=/abs/path/to/math-calib.jsonl \
+  --gpus 0,1,2,3 \
+  --output /abs/path/to/outputs/modulefit/model
+```
+
+ModuleFit 作为分层线性、注意力、FFN 与 Block 级拟合的强对比基线提供。由于其显存占用与计算耗时显著高于闭式谱流方案，日常多专家融合建议优先选用自研的 **CADS-Flow**（示例 1）或 **CalibFlow**（示例 2）。
+
+<a id="example-4-wudi-data-free"></a>
+### 示例 4：WUDI *（免校准数据基线与纯语言范围）*
+
+> **所需数据**：**无需任何验证 / 校准数据（Data-Free）**，直接基于专家权重差分完成融合。
 
 ```bash
 python scripts/merge.py \

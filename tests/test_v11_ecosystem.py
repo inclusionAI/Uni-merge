@@ -208,7 +208,7 @@ class Planner(Workspace):
         def build(*args):
             return auto.build_plan(auto.parser().parse_args(common + list(args)))
         plan = build()
-        self.assertEqual(plan["samples_per_expert"], 192)
+        self.assertEqual(plan["samples_per_expert"], 256)
         self.assertEqual(plan["visual_policy"], "exclude_text_only")
         self.assertEqual([x["has_visual_weights"] for x in plan["experts"]], [True, False])
         self.assertEqual(plan["base"]["tensor_count"], 3)

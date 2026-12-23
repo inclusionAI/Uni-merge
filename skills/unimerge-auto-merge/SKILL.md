@@ -39,7 +39,7 @@ When asked to source calibration data for any specialist (standard or custom ver
    - **Verticals (medical, e-commerce, embodied, code, finance, multilingual)**: align image modality (e.g., radiology/pathology vs natural photos), language mix, and task style (MCQ, free-form QA, coding problem, spatial grounding).
 3. **Prompt & resolution fidelity**: Match the expert's expected input format (`<image>\n...`, optional system prompt) and preserve authentic image resolution (never downscale dense OCR scans or GUI screenshots into illegibility). Keep text-only experts strictly `images: []`.
 4. **Strict answer-free & anti-leakage hygiene**: Use **`train` splits only**. Never draw samples from any evaluation benchmark's `test`, `dev`, or `validation` holdouts (e.g., exclude `DocVQA-val`, `ScreenSpot`, `MATH-500`, `MMStar`). Strip all reference fields (`answer`, `answers`, `solution`, `response`, `bbox`, `point`, `cop`, `rationales`, and `assistant` turns).
-5. **Sample budget, diversity & general anchor**: Prepare at least `192` deduplicated samples per expert for `cads-flow` and `256` per expert for `calibflow` or `modulefit`, covering diverse sub-tasks within the domain. For `calibflow` with positive `--lambda-gen` (recommended `1.0`), also prepare `general_anchor.jsonl` (`256` rows: 50% general text + 50% general multimodal).
+5. **Sample budget, diversity & general anchor**: Prepare at least `256` deduplicated samples per expert (the unified default for `cads-flow`, `calibflow`, and `modulefit`), covering diverse sub-tasks within the domain. For `calibflow` with positive `--lambda-gen` (recommended `1.0`), also prepare `general_anchor.jsonl` (`256` rows: 50% general text + 50% general multimodal).
 6. **Dataset license & strict validation**: Prefer ungated public datasets, store images as verified local absolute-path PNGs, and validate every JSONL before running the merge launcher.
 
 ### Build & verify calibration files
@@ -85,7 +85,7 @@ Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in U
   2. `gui` = `[HF repo or /abs/path]` | Focus: `[e.g., desktop & web UI element grounding]`
   3. `code` = `[HF repo or /abs/path]` | Focus: `[e.g., Python/C++ algorithmic & repo coding]`
 - **Calibration Data Mode**: `[Auto-source public train splits / Use my local ROLE=/abs/path.jsonl and auto-source the rest]`
-- **Method & Hardware**: `[calibflow (recommended, --lambda-gen 1.0) / cads-flow]`, `[256 or 192]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
+- **Method & Hardware**: `[calibflow (recommended, --lambda-gen 1.0) / cads-flow]`, `[256]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
 
 ### Required Steps
 1. Profile each expert (shared base, modality, vision tower, upstream license risks).

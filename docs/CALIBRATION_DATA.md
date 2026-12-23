@@ -17,7 +17,7 @@ When selecting or discovering calibration data for a specific expert (whether ma
 | **2. Sub-task granularity** | Match the expert's exact capability focus rather than only a broad label. | **OCR**: document/form QA (`DocumentVQA`) vs handwritten/formulas (`MathWriting-human`) vs scene text.<br>**GUI**: single-step UI element grounding (`ShowUI-desktop`, `wave-ui`) vs multi-step web trajectories (`Multimodal-Mind2Web`). |
 | **3. Prompt & resolution fidelity** | Preserve `<image>` placement, optional system prompts, and native image readability; keep text-only experts strictly `images: []`. | Keep high-res document scans and UI screenshots crisp so visual-tower activations reflect real inference. |
 | **4. Train-only anti-leakage** | Sample strictly from `train` splits; never touch benchmark `test`/`val` holdouts, and strip all answer/label/bbox/assistant fields. | Exclude `DocVQA-val`, `ScreenSpot`, `MATH-500`, `MMStar`, etc. from every calibration file. |
-| **5. Budget, diversity & anchor** | Match per-expert budget (`192` for `cads-flow`, `256` for `calibflow` / `modulefit`) across diverse sub-tasks; add `256`-row `general_anchor` for `calibflow --lambda-gen 1.0`. | Mix document types for OCR, desktop+web screens for GUI, and 50% text + 50% visual for `general_anchor`. |
+| **5. Budget, diversity & anchor** | Match the default per-expert budget (`256` for `cads-flow`, `calibflow`, and `modulefit`) across diverse sub-tasks; add `256`-row `general_anchor` for `calibflow --lambda-gen 1.0`. | Mix document types for OCR, desktop+web screens for GUI, and 50% text + 50% visual for `general_anchor`. |
 | **6. License & strict validation** | Prefer ungated public datasets, save verified local absolute-path PNGs, and pass `prepare_calib.py --validate --strict-answer-free`. | Reject relative paths, placeholder mismatches, corrupt images, duplicates, or leaked answer keys before merging. |
 
 ### Copy-and-run Agent prompt (discover data & preflight)
@@ -32,7 +32,7 @@ Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in U
   2. `gui` = `[HF repo or /abs/path]` (Focus: `[desktop/web GUI element grounding]`)
   3. `code` = `[HF repo or /abs/path]` (Focus: `[Python/C++ coding]`)
 - Data Mode: `[Auto-source public train splits / Use my local ROLE=/abs/path.jsonl + auto-source the rest]`
-- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256 or 192]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
+- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
 
 Audit upstream licenses, source strictly answer-free `train`-only calibration JSONLs matching each specialist's focus (plus `general_anchor.jsonl` for CalibFlow), print an Expert Data Selection & Anti-Leakage Table, validate with `scripts/prepare_calib.py --validate --strict-answer-free`, and stop after `scripts/merge.py --dry-run` for my review.
 ```
@@ -97,7 +97,7 @@ Every config below uses the **train** split. The last column specifies the compl
 3. Validate the required sample count, then bind the file to the matching role. The following example uses a private support set alongside the public coding pool.
 
 ```bash
-python scripts/prepare_calib.py --validate /data/support.jsonl --min-samples 192 --strict-answer-free
+python scripts/prepare_calib.py --validate /data/support.jsonl --min-samples 256 --strict-answer-free
 python scripts/auto_merge.py plan --offline --base /models/base \
   --expert support=/models/support --expert code=/models/code \
   --dataset support=/data/support.jsonl --dataset code=code --calib-dir ./calib_data

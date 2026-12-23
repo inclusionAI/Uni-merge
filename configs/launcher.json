@@ -6,8 +6,8 @@
     "regmean-plusplus": 256,
     "expert-merging-plus": 10,
     "modulefit": 256,
-    "cads-flow": 16,
-    "cads-flow-irls": 16,
+    "cads-flow": 256,
+    "cads-flow-irls": 256,
     "calibflow": 256
   },
   "pools": {},

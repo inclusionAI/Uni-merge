@@ -121,8 +121,8 @@ Calibration budgets are per expert. A dash indicates a data-free method. The opt
 | SMB | `esm` | — | 32 | Essential Subspace Merging using activation displacement. |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | Sequential blockwise regression using the merged prefix. |
 | SMB | `modulefit` | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16 | Conflict-aware dual-subspace spectral flow with one solve. |
-| SMB | **`cads-flow-irls`** | `cads-irls` | 16 | Two-pass spectral flow with functional-residual reweighting. |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 256 | Conflict-aware dual-subspace spectral flow with one solve. |
+| SMB | **`cads-flow-irls`** | `cads-irls` | 256 | Two-pass spectral flow with functional-residual reweighting. |
 | SMB | **`calibflow`** | `cads-flow-v2` | 256 | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
@@ -212,7 +212,7 @@ Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in U
   2. `gui` = `[HF repo or /abs/path]` (Focus: `[desktop & web UI element grounding]`)
   3. `code` = `[HF repo or /abs/path]` (Focus: `[Python/C++ coding]`)
 - Data Mode: `[Auto-source public train splits / Use my local ROLE=/abs/path.jsonl + auto-source rest]`
-- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256 or 192]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
+- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
 
 Profile each specialist & audit upstream licenses, source strictly answer-free `train`-only calibration JSONLs matching each expert's focus (plus `general_anchor.jsonl` for CalibFlow), show an Expert Data Selection & Anti-Leakage Table, validate with `--strict-answer-free`, and stop after `scripts/merge.py --dry-run` for review.
 ```
@@ -245,9 +245,11 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 With `exclude_text_only`, only experts with sampled image inputs contribute to the visual modules. If none have image inputs, visual weights are copied from the Base. ModuleFit and RegMean++ copy the visual donor directly when only one image-calibrated expert participates. All expert roles remain eligible for the language model. `include_all` includes all experts in the visual weight pool, and `freeze_base` preserves the Base vision tower.
 
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
-### Example 1. CADS-Flow (10-in-1 General merge)
+### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
 
-This ten-expert command illustrates the General-10in1 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
+> **Data required**: Answer-free **specialist validation / calibration data** (`256` samples/expert by default). You can either **supply your own domain JSONL files manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically discover, collect, and validate answer-free prompts for each specialist.
+
+This ten-expert command illustrates our lightweight **CADS-Flow** workflow (`General-10in1` style). To reproduce the released `General-10in1` checkpoints, supply the original shared Base, ten specialist checkpoints, calibration sets, corresponding role names (which control the default sampling seed), and `--samples-per-expert 192` (the toolkit default is `256` to match `Domain-Mix 16-in-1`).
 
 ```bash
 # Bash: replace these ten labels with the corresponding expert roles.
@@ -269,7 +271,9 @@ python scripts/merge.py \
 ```
 
 <a id="example-2-calibflow-with-a-general-anchor"></a>
-### Example 2. CalibFlow with a general anchor
+### Example 2. CalibFlow *(Recommended Flagship · Specialist + General Anchor)*
+
+> **Data required**: Answer-free **specialist validation / calibration data** (`256` samples/expert) **+ general-domain anchor data** (`--general-data`, `256` samples). You can either **supply both manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically collect and validate both specialist packs and `general_anchor.jsonl`.
 
 ```bash
 python scripts/merge.py \
@@ -288,9 +292,33 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/calibflow/model
 ```
 
-By default, CalibFlow uses the frozen Base activation carrier and two-pass `smooth_tanh` IRLS, so general-domain inputs regularize curvature without introducing another expert checkpoint. When sweeping multiple `--lambda-gen` values on the same expert pool, you may optionally pass `--cads-gram-cache /abs/path/to/local-scratch` to reuse verified Gram statistics.
+By default, **CalibFlow** uses the frozen Base activation carrier and two-pass `smooth_tanh` IRLS, so general-domain inputs regularize curvature without introducing another expert checkpoint—making it our flagship choice for large general + vertical pools (such as `Domain-Mix 16-in-1`). When sweeping multiple `--lambda-gen` values on the same expert pool, you may optionally pass `--cads-gram-cache /abs/path/to/local-scratch` to reuse verified Gram statistics.
 
-### Example 3. Data-free merging and language-only scope
+<a id="example-3-modulefit-baseline"></a>
+### Example 3. ModuleFit *(Hierarchical Fitting Baseline)*
+
+> **Data required**: Answer-free **specialist validation / calibration data** (`256` samples/expert by default). You can either **supply your own domain JSONL files manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically collect and validate them.
+
+```bash
+python scripts/merge.py \
+  --baseline modulefit \
+  --parameter-scope with-vision \
+  --visual-policy exclude_text_only \
+  --base /abs/path/to/Qwen3.5-9B-Base \
+  --expert ocr=/abs/path/to/expert-ocr \
+  --expert math=/abs/path/to/expert-math \
+  --dataset ocr=/abs/path/to/ocr-calib.jsonl \
+  --dataset math=/abs/path/to/math-calib.jsonl \
+  --gpus 0,1,2,3 \
+  --output /abs/path/to/outputs/modulefit/model
+```
+
+ModuleFit provides a strong hierarchical linear, attention, FFN, and block fitting comparison baseline. Because it requires substantially higher GPU memory and longer runtime than closed-form spectral flow, we recommend starting with **CADS-Flow** (Example 1) or **CalibFlow** (Example 2) for most multi-expert merges.
+
+<a id="example-4-wudi-data-free"></a>
+### Example 4. WUDI *(Data-Free Baseline & Language-Only Scope)*
+
+> **Data required**: **None (data-free)** — merges directly from checkpoint deltas with no calibration or validation datasets required.
 
 ```bash
 python scripts/merge.py \

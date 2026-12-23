@@ -208,7 +208,7 @@ def recommend_strategy(experts, args):
         policy = "exclude_text_only" if "LLM" in modalities else "include_all"
     samples = None
     if method in baseline.SAMPLES:
-        samples = args.samples_per_expert or (192 if method.startswith("cads-flow") else baseline.SAMPLES[method])
+        samples = args.samples_per_expert or baseline.SAMPLES[method]
     return dict(baseline=method, parameter_scope=scope, visual_policy=policy, samples_per_expert=samples,
                 lambda_gen=args.lambda_gen if method == "calibflow" else None)
 

@@ -9283,7 +9283,7 @@ function updateQuickStart() {
     "--dataset vision=/abs/path/to/vision-calib.jsonl"];
   const command=(method,options)=>["python scripts/merge.py","  --baseline "+method,...common.map(x=>"  "+x),
     ...options.map(x=>"  "+x),"  --gpus 0,1,2,3","  --output /abs/path/to/outputs/"+method+"/model"].join(slash);
-  $("cads-code").textContent=command("cads-flow",["--samples-per-expert 192"]);
+  $("cads-code").textContent=command("cads-flow",["--samples-per-expert 256"]);
   $("calib-code").textContent=command("calibflow",["--lambda-gen 1.0","--general-data /abs/path/to/general-anchor.jsonl",
     "--general-samples 256"]);
 }

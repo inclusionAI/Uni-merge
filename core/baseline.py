@@ -35,7 +35,7 @@ CALIBFLOW_FLAGS = ('general_data', 'lambda_gen', 'general_samples', 'calibflow_r
                   'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau', 'calibflow_min_scale')
 ALIASES = {'cads-flow-v2': 'calibflow', 'task-arithmetic':'ta', 'regmean++':'regmean-plusplus', 'module-fit':'modulefit', 'cads':'cads-flow', 'cads-step1':'cads-flow', 'cads-irls':'cads-flow-irls', 'empp':'expert-merging-plus',
            'em++':'expert-merging-plus', 'expert-merging++':'expert-merging-plus', 'poe':'poe-ebm'}
-SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':16, 'cads-flow-irls':16, 'calibflow':256, 'expert-merging-plus':10}
+SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':256, 'cads-flow-irls':256, 'calibflow':256, 'expert-merging-plus':10}
 VISUAL_POLICIES = ('exclude_text_only', 'include_all', 'freeze_base', 'weight_only', 'freeze_vision')
 VISUAL_POLICY_CANON = {'exclude_text_only': 'exclude_text_only', 'include_all': 'include_all', 'weight_only': 'include_all', 'freeze_base': 'freeze_base', 'freeze_vision': 'freeze_base'}
 VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *CADS_METHODS)
