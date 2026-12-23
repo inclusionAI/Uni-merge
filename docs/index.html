@@ -689,7 +689,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .term-dots i:last-child { background:var(--violet); }
 .term-state { margin-left:auto; color:var(--cyan); background:#22d3ee10; border:1px solid #22d3ee45; font-size:11px; letter-spacing:.05em; border-radius:20px; padding:3px 10px; }
 .term-state.verified { color:var(--emerald); background:#34d39910; border-color:#34d39955; }
-#agent-term-replay { padding:5px 11px; min-height:30px; font-size:12px; }
 .term-body { padding:18px 22px; display:grid; gap:12px; font:500 13px/1.7 var(--mono); overflow-wrap:anywhere; }
 .term-body .pending { visibility:hidden; }
 .term-ready.running { position:relative; }
@@ -703,8 +702,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .flywheel-loop,.agent-loop-track { font-size:11px; }
   .agent-loop-track span,.flywheel-loop span { display:inline-block; }
   .term-head { gap:9px; padding:12px 14px; font-size:11.5px; }
-  .term-state { margin-left:0; }
-  #agent-term-replay { margin-left:auto; }
+  .term-state { margin-left:auto; }
   .term-body { padding:15px; font-size:11.5px; }
 }
 
@@ -959,7 +957,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span id="term-title" data-zh="auto_merge.py · 一键融合实时执行流">auto_merge.py · Live Agent Workflow</span>
           <span class="term-state" role="status" id="term-state"></span>
-          <button class="button" type="button" id="agent-term-replay" data-zh="重播">Replay</button>
         </div>
         <div class="term-body" id="term-body"></div>
       </article>
@@ -9281,13 +9278,13 @@ function initAgentTerminal(){
     clearTimeout(timer);
     if(reducedMotion.matches)completedSteps=agentSteps.length;
     renderTerminal();
-    if(playing&&completedSteps<agentSteps.length){
-      timer=setTimeout(()=>{completedSteps++;advance();},1000);
+    if(playing&&!reducedMotion.matches){
+      const done=completedSteps>=agentSteps.length;
+      timer=setTimeout(()=>{completedSteps=done?0:completedSteps+1;advance();},done?2400:1100);
     }
   }
   watchMotion(document.querySelector(".agent-loop-track"));
   watchMotion($("agent-terminal"),active=>{playing=active;advance();});
-  $("agent-term-replay").addEventListener("click",()=>{completedSteps=0;advance();});
 }
 
 function initParallax(){
