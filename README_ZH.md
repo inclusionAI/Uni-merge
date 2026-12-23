@@ -44,14 +44,14 @@ Uni-merge 是一套面向多模态大语言模型（MLLM）与大语言模型（
 
 > 持续跟踪 `inclusionAI/Uni-merge` 的最新**开源融合模型**、**自研融合算法**与**工具箱生态更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步更新。
 
-| 日期 | 类别 | 发布内容与核心亮点 | 链接 |
+| 日期 | 类别 | 发布亮点 | 入口 |
 | :--- | :---: | :--- | :--- |
-| **`2026-12`** | ![Agent & Data](https://img.shields.io/badge/Agent%20%26%20Data-0ea5e9?style=flat-square) | 🤖 **Uni-merge v1.1 生态升级** — 发布 9 大领域 + 通用锚点无答案校准集自动构建工具（`scripts/prepare_calib.py`）、支持自动协议合规审计的一键融合 CLI 规划器（`scripts/auto_merge.py`），以及通用 Agent 技能（`skills/unimerge-auto-merge/SKILL.md`）。 | [🤖 Agent 指南](#agent-auto-merge) · [📊 校准指南](docs/CALIBRATION_DATA.md) · [🧩 Skill](skills/unimerge-auto-merge/SKILL.md) |
-| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0d9488?style=flat-square&logo=huggingface&logoColor=white) | 🚀 **UniMerge-Qwen3.5 Domain-Mix 16-in-1（`2B / 4B / 9B`）** — 通用+垂类 16 合一旗舰系列（`5+5` 通用专家 + `3+3` 医疗、电商、具身空间与多语言垂类专家）。全尺寸 Common-8 通用保持率达 **101.15%–110.62%**；`9B` 四象限整体专家吸收率达 **99.33%**（LLM 通用 `99.73%` · LLM 垂类 `100.19%` · MLLM 通用 `98.76%` · MLLM 垂类 `98.92%`）。 | [模型权重](#domain-mix-16in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
-| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **UniMerge-Qwen3.5 General-10in1（`2B / 4B / 9B`）** — 通用主推 10 合一系列，采用 `CADS-Flow` 融合。`9B` 整体专家吸收率达 **102.71%**、16K 思考推理均分达 **69.73%**（`+23.68 pp`）；`4B` Common-8 通用保持率达 **113.73%**。 | [模型权重](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
-| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — 自研完整旗舰免训练方案，融合专家数据与通用锚点数据（`λ_gen`）、两轮平滑 `smooth_tanh` IRLS 与冻结基座载体*（驱动 Domain-Mix 16-in-1 `9B`）*。 | [算法矩阵](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
-| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow** — 自研轻量版冲突感知双子空间谱流，仅需专家校准数据即可联合融合 LLM 与 MLLM 并支持声明式视觉隔离*（内置可选两轮 `cads-flow-irls` 变体；驱动 General-10in1 全系与 Domain-Mix 16-in-1 `4B`）*。 | [算法矩阵](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
-| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge 工具包** — 开源免训练模型融合框架，统一 **17 种基线**（`PMB` / `SMB` / `EMPP`）、声明式 `with-vision` / `without-vision` 参数范围、无答案校准与严格权重审计。 | [🌐 主页](https://www.inclusion-ai.org/Uni-merge/) · [🔧 安装](#installation) |
+| **`2026-12`** | ![Agent & Data](https://img.shields.io/badge/Agent%20%26%20Data-0ea5e9?style=flat-square) | 🤖 **v1.1 一键融合生态** — 9 大领域无答案校准集生成、自动协议审计规划器与 Auto-Merge Agent Skill。 | [🤖 Agent](#agent-auto-merge) · [📊 数据](docs/CALIBRATION_DATA.md) · [🧩 Skill](skills/unimerge-auto-merge/SKILL.md) |
+| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0d9488?style=flat-square&logo=huggingface&logoColor=white) | 🚀 **Domain-Mix 16-in-1（`2B/4B/9B`）** — 10 通用 + 6 垂类专家；9B 吸收率 **99.33%**，全系保持率 **101%–111%**。 | [权重](#domain-mix-16in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
+| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **General-10in1（`2B/4B/9B`）** — 5 LLM + 5 MLLM 通用专家；9B 吸收率 **102.71%**，16K 推理 **69.73%**。 | [权重](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — 自研旗舰免训练谱流，融合通用锚点（`λ_gen`）与两轮平滑 IRLS。 | [矩阵](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow** — 自研轻量双子空间谱流，仅需 `16–256` 条专家校准样本即可融合。 | [矩阵](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
+| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge 工具箱** — 开源 LLM + MLLM 免训练融合框架，集成 **17 种基线**与严格权重审计。 | [🌐 主页](https://www.inclusion-ai.org/Uni-merge/) · [🔧 安装](#installation) |
 
 <a id="capabilities"></a>
 ## ✨ 核心能力
