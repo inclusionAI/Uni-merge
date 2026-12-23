@@ -73,8 +73,13 @@ h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.07; letter-spacing: -.0
 .pulse { flex:none; width:7px; height:7px; border-radius:50%; background:#2dd4bf; box-shadow:0 0 12px #2dd4bf,0 0 0 4px rgba(45,212,191,.22); }
 .lead { font-size: 15.5px; color: var(--muted); max-width: 58ch; line-height:1.65; margin-bottom: 24px; }
 .lead strong { color: var(--ink); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.hero-actions .primary { flex-basis: auto; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; max-width: 600px; }
+.hero-actions .button { flex-grow: 1; }
+@media (max-width: 540px), (min-width: 901px) and (max-width: 1310px) {
+  .hero-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hero-actions .primary { grid-column: 1 / -1; }
+  .hero-actions .button { padding-inline: 6px; font-size: 12px; white-space: normal; }
+}
 .hero-meta { margin:22px 0 0; display:flex; flex-wrap:wrap; gap:8px; font-family:var(--mono); font-size:11px; color:var(--ink-2); }
 .hero-meta span { display:inline-flex; align-items:center; gap:7px; border-radius:9px; background:rgba(15,23,42,.72); border:1px solid var(--line); padding:6px 10px; }
 .hero-meta strong { color:var(--teal-deep); font-weight:750; }
@@ -359,7 +364,7 @@ code { font-family: var(--mono); }
   #qs-tabs button span { display:block; }
   #qs-tabs small { white-space:normal; font-size:10px; line-height:1.3; margin-top:3px; min-height:2.6em; }
   .qs-stage { padding:10px 0 0; gap:10px; }
-  .qs-flow { border:0; }
+  .qs-flow { border:0; padding-block:11px; gap:11px; }
   #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:280px; }
   #qs-code-card pre { padding:12px; font-size:11px; height:250px; }
   #qs-code-card pre:has(+ .is-free) { font-size:11px; line-height:1.8; }
@@ -579,6 +584,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
 @media (max-width:900px) {
   #releases .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
+#releases [data-category="benchmark"] { --release-accent: var(--warm); }
 #releases [data-category="models"] { --release-accent: var(--blue); }
 #releases [data-category="methods"] { --release-accent: var(--teal-deep); }
 #releases [data-category="toolkit"] { --release-accent: var(--violet); }
@@ -689,7 +695,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .series-notice p { flex: 1 1 300px; margin: 0; color: var(--muted); font-size: 13px; }
 .model-spec strong { color: var(--ink-2); font-size: 12px; }
 .big-stat .loss { color: var(--rose); white-space: nowrap; }
-@media (min-width: 1001px) and (max-width: 1060px) { .nav { gap: 12px; } .navlinks { gap: 8px; } }
 @media (min-width: 901px) and (max-width: 1000px) {
   .nav { min-height: 58px; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; }
   .navlinks { order: 3; width: 100%; overflow-x: auto; padding: 2px 0; margin: 0; }
@@ -706,11 +711,51 @@ table td.num { font-family:var(--mono); font-size:12px; }
   #releases { padding-block: 32px 36px; }
   .release-grid, .inhouse-grid { grid-template-columns: 1fr; }
   .release-card { padding: 16px; }
-  .release-filters button { padding: 6px 9px; font-size: 11px; }
+  .release-filters button { flex: 1; padding: 7px 4px; font-size: 11px; }
   #release-ticker { padding: 6px; }
   .ticker-live { font-size: 10px; padding: 5px 8px; }
   .ticker-group a { font-size: 11px; padding-inline: 12px; }
   .series-setting-grid > div { padding: 8px 10px; }
+}
+/* Research papers and same-base expert suites */
+#research .section-head p { max-width: 100ch; }
+.research-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.research-card { display: flex; flex-direction: column; align-items: flex-start; padding: 20px; gap: 12px; }
+.research-heading, .bench-header, .bench-domains { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.research-heading { width: 100%; justify-content: space-between; }
+.research-heading :is(h3,h4) { margin: 0; font-size: 17px; line-height: 1.35; }
+.method-card .research-heading { margin-bottom: 8px; }
+.research-heading .tag { border-radius: 20px; padding: 4px 10px; }
+.paper-status { color: #c4b5fd; background: rgba(167,139,250,.12); }
+#research-papers .research-card { background: linear-gradient(120deg,rgba(167,139,250,.08),transparent 64%),var(--surface); }
+.research-card p, #mergebench-panel > p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.research-card code { margin-top: auto; color: var(--teal-deep); font-size: 13px; overflow-wrap: anywhere; }
+.research-note { margin: 12px 0 28px; font-size: 13px; color: var(--muted); }
+#mergebench-panel {
+  padding: 24px; border-color: rgba(56,189,248,.24);
+  background: radial-gradient(ellipse at top left,rgba(56,189,248,.1),transparent 65%),var(--surface);
+}
+.bench-header { margin-bottom: 14px; }
+.bench-header h3 { margin: 0 6px 0 0; font-size: 23px; letter-spacing: -.03em; }
+.bench-header .button { margin-left: auto; }
+#mergebench-panel > h4 { margin: 0 0 4px; font-size: 16px; }
+.bench-domains { margin: 14px 0 20px; }
+.bench-domains .tag { border-radius: 20px; font: 600 12px/1.5 var(--mono); padding: 4px 11px; }
+#mergebench-backbones .research-card { background: rgba(4,7,15,.48); box-shadow: none; }
+.research-heading .pending { border: 1px solid rgba(251,191,36,.22); background: rgba(251,191,36,.1); color: var(--warm); }
+.bench-label { font: 600 12px/1.5 var(--mono); color: var(--muted); }
+.bench-score { margin-top: -7px; font: 700 clamp(22px,2.6vw,34px)/1.3 var(--mono); letter-spacing: -.04em; }
+.bench-score span { font-size: .6em; letter-spacing: normal; color: var(--emerald); vertical-align: middle; }
+#mergebench-backbones .release-links { font-size: 13px; color: var(--muted); font-weight: 600; }
+@media (max-width: 800px) {
+  .research-grid { grid-template-columns: 1fr; }
+  .research-card, #mergebench-panel { padding: 16px; }
+  .bench-header .button { margin-left: 0; }
+}
+@media (max-width: 540px) {
+  .bench-domains { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; }
+  .bench-domains .tag { padding-inline: 4px; }
+  .research-card .research-heading { flex-direction: column; align-items: flex-start; }
 }
 .agent-pillars, .agent-workflow { display:grid; gap:15px; }
 .agent-pillars { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:20px; }
@@ -723,11 +768,12 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .agent-workflow pre { white-space:pre-wrap; overflow-wrap:anywhere; flex:1; }
 .agent-workflow .release-links { padding:0 17px 16px; }
 #agent .section-head p { max-width:100ch; }
-@media (min-width:1001px) and (max-width:1230px) {
+@media (min-width:1001px) and (max-width:1340px) {
   .navlinks { gap:12px; }
   .navlinks a { font-size:12px; }
   .nav-actions .collection-nav { display:none; }
 }
+@media (min-width: 1001px) and (max-width: 1060px) { .nav { gap: 12px; } .navlinks { gap: 8px; } }
 @media (max-width:1000px) {
   .agent-pillars, .agent-workflow { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .agent-workflow article:last-child { grid-column:1 / -1; }
@@ -930,7 +976,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <polygon points="20,12.2 25.4,20 20,27.8 14.6,20" fill="url(#navCoreFill)"/>
           <polygon points="20,12.2 25.4,20 20,20" fill="rgba(255,255,255,0.45)"/>
         </svg>Uni-merge</a>
-    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#agent" data-zh="Agent 一键融合">Auto-Merge Agent</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
+    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#research" data-zh="论文与基准">Research</a><a href="#agent" data-zh="Agent 一键融合">Auto-Merge Agent</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
     <div class="nav-actions"><div class="segment lang-switch" id="langSwitch" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button type="button" data-lang="zh" aria-pressed="false" aria-label="Chinese">ZH</button></div><a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a class="button primary collection-nav" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a></div>
   </nav>
 </header>
@@ -947,6 +993,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
             <a class="button primary" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a>
             <a class="button" href="https://github.com/inclusionAI/Uni-merge" data-zh="GitHub 仓库 ↗">GitHub Repository ↗</a>
             <a class="button" href="#evaluation" data-zh="交互式评测 ↓">Evaluation Explorer ↓</a>
+            <a class="button" href="#research" data-zh="论文与融合基准 ↓">Research &amp; Benchmark ↓</a>
             <a class="button" href="#quickstart" data-zh="快速开始 ↓">Quick Start ↓</a>
           </div>
           <div class="hero-meta"><span data-zh="326 个开源专家">326 public specialists</span><span data-zh="15 个任务领域">15 task domains</span><span data-zh="17 种融合基线">17 merging baselines</span><span data-zh="工具包 · Apache-2.0">Toolkit · Apache-2.0</span></div>
@@ -966,9 +1013,10 @@ table td.num { font-family:var(--mono); font-size:12px; }
   <section id="releases">
     <div class="wrap">
       <div class="section-head">
-        <div><h2 data-zh="持续发布动态">Updates &amp; Releases</h2><p data-zh="持续发布新自研融合算法，以及面向不同融合设置的开放权重模型系列。">Follow new in-house merging algorithms and open-weight model series across diverse merging settings.</p></div>
+        <div><h2 data-zh="持续发布动态">Updates &amp; Releases</h2><p data-zh="关注团队自研融合算法、开源模型、融合基准与工具箱的最新进展。">Follow our latest merging methods, open-weight models, benchmarks, and toolkit releases.</p></div>
         <div class="segment release-filters" role="group" aria-label="Release category">
           <button type="button" data-release-filter="all" aria-pressed="true" data-zh="全部">All</button>
+          <button type="button" data-release-filter="benchmark" aria-pressed="false" data-zh="融合基准">Benchmark</button>
           <button type="button" data-release-filter="methods" aria-pressed="false" data-zh="新自研方案">New Methods</button>
           <button type="button" data-release-filter="models" aria-pressed="false" data-zh="新融合模型">New Models</button>
           <button type="button" data-release-filter="toolkit" aria-pressed="false" data-zh="工具箱">Toolkit</button>
@@ -1080,6 +1128,34 @@ table td.num { font-family:var(--mono); font-size:12px; }
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
         <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code class="inhouse-tag">modulefit</code><code class="inhouse-tag">cads-flow</code><code class="inhouse-tag">cads-flow-irls</code><code class="inhouse-tag">calibflow</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="research">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow" data-zh="自研论文与融合基准">RESEARCH &amp; MERGING BENCHMARK</p>
+        <h2 data-zh="团队论文与 MergeBench-VL 专家基准">In-House Papers &amp; MergeBench-VL</h2>
+        <p data-zh="持续收录团队自研融合算法论文，并开源面向模型融合研究社区的同基座标准多领域专家库与评测基线。">Scalable registry for our model merging papers and standardized multi-domain specialist checkpoints built for merging researchers.</p>
+      </div></div>
+      <div class="release-layer-head"><h3 data-zh="自研算法论文">Research Papers</h3></div>
+      <div class="research-grid" id="research-papers"></div>
+      <p class="research-note" data-zh="团队后续所有自研模型融合论文都将持续收录于此并原生集成至 Uni-merge。">All upcoming team merging papers will be published here and natively supported in Uni-merge.</p>
+
+      <div class="panel" id="mergebench-panel">
+        <div class="bench-header">
+          <h3>MergeBench-VL</h3>
+          <span class="tag scale-tag">Apache-2.0</span>
+          <span class="tag mllm" data-zh="6 个领域 · 18 项领域评测 + 7 项通用评测">6 Domains · 18 Domain + 7 General Evals</span>
+          <a class="button" href="https://huggingface.co/inclusionAI/MergeBench-VL" target="_blank" rel="noopener noreferrer" data-zh="HuggingFace 仓库 ↗">HuggingFace Hub ↗</a>
+        </div>
+        <h4 data-zh="面向多模态融合研究的标准专家库">Standardized Expert Suite for MLLM Merging Research</h4>
+        <p data-zh="每组 6 个专家均从同一基座微调而来。使用相同的专家权重与可复现的评测基线，公平比较 Uni-merge 的 17 种融合方法。">Each set of six specialists is fine-tuned from a single base model. Use the same checkpoints and reproducible evaluation baselines to compare Uni-merge’s 17 merging methods fairly.</p>
+        <div class="bench-domains">
+          <span class="tag">Grounding</span><span class="tag">Chart</span><span class="tag">VQA</span>
+          <span class="tag">OCR</span><span class="tag">GUI</span><span class="tag">Embodied</span>
+        </div>
+        <div class="research-grid" id="mergebench-backbones"></div>
       </div>
     </div>
   </section>
@@ -9238,13 +9314,28 @@ const modelData = JSON.parse($("model-data").textContent);
 const modelDataMix16 = JSON.parse($("model-data-mix"+16).textContent);
 const EXPERTS = JSON.parse($("radar-data").textContent);
 
+const MERGEBENCH_HUB = "https://huggingface.co/inclusionAI/MergeBench-VL";
 const RELEASE_CATEGORIES = {
+  benchmark: ["Benchmark","融合基准"],
   models: ["New Models","新融合模型"],
   methods: ["New Methods","新自研方案"],
   toolkit: ["Toolkit","工具箱"]
 };
 // Add public release announcements in display order.
 const RELEASE_FEED = [
+  {
+    category: "benchmark",
+    highlight: ["MergeBench-VL · 6-Expert Suite","MergeBench-VL · 6 专家研究基准"],
+    title: ["MergeBench-VL · Standardized 6-Expert Suite for MLLM Merging Research","MergeBench-VL · 多模态融合研究标准 6 专家库"],
+    description: [
+      "Compare merging methods on Grounding / Chart / VQA / OCR / GUI / Embodied with baselines on 18 domain and 7 general benchmarks. The 18-benchmark averages (Base → Expert) are 68.89 → 80.85 for Qwen3.5-9B (available now) and 55.10 → 68.70 for Gemma-4-12B-IT (coming soon).",
+      "覆盖 Grounding / Chart / VQA / OCR / GUI / Embodied，提供 18 项领域评测与 7 项通用评测基线。18 项领域评测均分（基座 → 专家）分别为 Qwen3.5-9B（已发布）68.89 → 80.85，Gemma-4-12B-IT（即将发布）55.10 → 68.70。"
+    ],
+    links: [
+      {href:"#research",label:["Explore Benchmark ↓","查看研究基准 ↓"]},
+      {href:MERGEBENCH_HUB,label:["HuggingFace Hub ↗","HuggingFace 仓库 ↗"]}
+    ]
+  },
   {
     category: "toolkit",
     highlight: ["Auto-Merge Agent v1.1","一键融合 Agent v1.1"],
@@ -9326,19 +9417,52 @@ const RELEASE_FEED = [
     links: [{href:"https://github.com/inclusionAI/Uni-merge",label:["GitHub Repository ↗","GitHub 仓库 ↗"]}]
   }
 ];
+// Set href once a paper is public. The registry and method cards share the same record.
+const RESEARCH_PAPERS = [
+  {
+    name: ["CalibFlow (incl. CADS-Flow)","CalibFlow（含 CADS-Flow）"],
+    baselines: ["calibflow","cads-flow"],
+    summary: [
+      "CalibFlow combines general-anchor spectral flow (λ_gen) with two-pass smooth-tanh IRLS and a frozen Base carrier to merge LLMs and MLLMs.",
+      "CalibFlow 结合通用锚点谱流（λ_gen）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合。"
+    ],
+    // TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view
+    label: ["arXiv","arXiv"], href: null
+  },
+  {
+    name: ["ModuleFit","ModuleFit"],
+    baselines: ["modulefit"],
+    summary: [
+      "ModuleFit uses an FP64 solve to fit activations hierarchically across linear layers, attention, FFNs, and whole blocks.",
+      "ModuleFit 采用 FP64 求解，对线性层、注意力、FFN 与整块进行分层激活拟合。"
+    ],
+    // TODO: ModuleFit arXiv link pending
+    label: ["Paper","论文"], href: null
+  }
+];
+const paperByBaseline = Object.fromEntries(RESEARCH_PAPERS.flatMap(paper =>
+  paper.baselines.map(baseline => [baseline,paper])
+));
+const MERGEBENCH_BACKBONES = [
+  {name:"Qwen3.5-9B", base:68.89, expert:80.85, experts:MERGEBENCH_HUB+"/tree/main/experts/Qwen3.5-9B"},
+  {name:"Gemma-4-12B-IT", base:55.10, expert:68.70, experts:null}
+];
 const INHOUSE_METHODS = [
   {
     name: "CADS-Flow",
+    paper: paperByBaseline["cads-flow"],
     description: ["Lightweight training-free conflict-aware dual-subspace spectral flow using specialist calibration data only (includes optional 2-pass cads-flow-irls variant). Powers General-10in1 and Domain-Mix-16in1 4B.","轻量版免训练冲突感知双子空间谱流，仅需专家校准数据（内置可选两轮 cads-flow-irls 变体），用于生成 General-10in1 与 Domain-Mix-16in1 4B 模型。"],
     pills: [["Training-Free","免训练"],["Specialist-Only","仅需专家数据"],["1-Pass / 2-Pass IRLS","单轮 / 两轮 IRLS"]]
   },
   {
     name: "CalibFlow",
+    paper: paperByBaseline["calibflow"],
     description: ["Full flagship edition combining specialist + general-anchor (λ_gen) calibration, two-pass smooth-tanh IRLS, and a frozen Base carrier with tuned defaults. Powers Domain-Mix-16in1 9B.","完整旗舰版，融合专家与通用锚点（λ_gen）校准数据、两轮平滑 tanh IRLS 与冻结基座载体（核心超参均已内置最优默认），用于生成 Domain-Mix-16in1 9B 模型。"],
     pills: [["Training-Free","免训练"],["General Anchor λ_gen","通用锚点 λ_gen"],["2-Pass Smooth IRLS","两轮平滑 IRLS"]]
   },
   {
     name: "ModuleFit",
+    paper: paperByBaseline["modulefit"],
     description: ["Hierarchical linear, attention, FFN, and blockwise activation fitting with an FP64 linear solve using specialist calibration data. Powers Domain-Mix-16in1 2B.","对线性层、注意力、FFN 与整块执行 FP64 分层激活拟合（仅需专家校准数据），用于生成 Domain-Mix-16in1 2B 模型。"],
     pills: [["Training-Free","免训练"],["Hierarchical FP64 Fit","分层 FP64 拟合"],["Domain-Mix 2B","赋能 2B 旗舰"]]
   }
@@ -9431,13 +9555,17 @@ function applyStaticLanguage() {
   });
 }
 function setLanguage(lang) {
-  // Translated content above the workflow can change height by several screens.
-  const terminal=$("agent-terminal"),before=terminal.getBoundingClientRect();
-  const keepTerminal=before.top<innerHeight&&before.bottom>document.querySelector(".topbar").offsetHeight;
+  // Translated sections above the visible content can change height by several screens.
+  const header=document.querySelector(".topbar").offsetHeight;
+  const anchor=[$("agent-terminal"),$("mergebench-panel"),$("research")].find(el=>{
+    const rect=el.getBoundingClientRect();
+    return rect.bottom>header && rect.top<=(el.id==="agent-terminal"?innerHeight:header+80);
+  });
+  const before=anchor?.getBoundingClientRect().top;
   language=lang==="zh"?"zh":"en";
   try {localStorage.setItem("unimerge-language",language);} catch {}
   renderAll();
-  if(keepTerminal)window.scrollBy({top:terminal.getBoundingClientRect().top-before.top,behavior:"instant"});
+  if(anchor)window.scrollBy({top:anchor.getBoundingClientRect().top-before,behavior:"instant"});
   syncSegments();
 }
 
@@ -10085,8 +10213,8 @@ function renderFeed() {
   const feed=$("release-feed"),entries=RELEASE_FEED.filter(entry=>releaseFilter==="all"||entry.category===releaseFilter);
   feed.classList.toggle("cols-3",releaseFilter!=="all"&&entries.length===3);
   feed.innerHTML=entries.map((entry,index)=>{
-    const featured=releaseFilter==="all"&&entries.length%2===1&&index===0;
-    const latest=featured?'<span class="release-latest">'+tr("LATEST","最新")+'</span>':"";
+    const featured=entries.length%2===1&&index===0;
+    const latest=entry===RELEASE_FEED[0]?'<span class="release-latest">'+tr("LATEST","最新")+'</span>':"";
     const links=entry.links.map(action=>'<a href="'+esc(action.href)+'"'+(action.series?' data-series="'+esc(action.series)+'"':'')+(action.href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(tr(...action.label))+'</a>').join("");
     return '<article class="panel release-card'+(featured?' is-featured':'')+'" data-category="'+esc(entry.category)+'" style="--stagger: '+index*55+'ms">'+
       '<div class="release-badges"><span class="release-badge">'+esc(tr(...RELEASE_CATEGORIES[entry.category]))+'</span>'+latest+'</div>'+
@@ -10094,10 +10222,42 @@ function renderFeed() {
   }).join("");
   syncSegments();
 }
+function paperStatus(paper,fromToolkit=false) {
+  const label=esc(tr(...paper.label));
+  if(paper.href) return `<a class="tag released" href="${esc(paper.href)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+  const pending=label+tr(" · Coming Soon"," · 即将公开");
+  return fromToolkit
+    ? `<a class="tag paper-status" href="#research">${pending} ↓</a>`
+    : `<span class="tag paper-status">${pending}</span>`;
+}
+function renderResearch() {
+  $("research-papers").innerHTML=RESEARCH_PAPERS.map(paper=>`
+    <article class="panel research-card">
+      <div class="research-heading"><h4>${esc(tr(...paper.name))}</h4>${paperStatus(paper)}</div>
+      <p>${esc(tr(...paper.summary))}</p>
+      <code>--baseline ${esc(paper.baselines.join(" / "))}</code>
+    </article>`).join("");
+  $("mergebench-backbones").innerHTML=MERGEBENCH_BACKBONES.map(({name,base,expert,experts})=>{
+    const status=experts ? tr("Available Now · 6 Experts","已发布 · 6 个专家") : tr("Coming Soon · 6 Experts","即将发布 · 6 个专家");
+    const actions=experts
+      ? link(experts,tr("Browse 6 Experts","浏览 6 个专家"))+link(MERGEBENCH_HUB+"/blob/main/results/README.md",tr("Per-Bench CSVs","逐项评测 CSV"))
+      : tr("Standardized 6-domain specialist weights in preparation","6 大领域同基座专家权重筹备发布中");
+    const delta=expert-base;
+    return `<article class="panel research-card">
+      <div class="research-heading"><h4>${esc(name)}</h4><span class="tag ${experts?"released":"pending"}">${status}</span></div>
+      <div class="bench-label">${tr("18-Bench Avg · Base → Expert","18 项领域评测均分 · 基座 → 专家")}</div>
+      <div class="bench-score">${base.toFixed(2)} → ${expert.toFixed(2)} <span>${delta>0?"+":""}${delta.toFixed(2)}</span></div>
+      <div class="release-links">${actions}</div>
+    </article>`;
+  }).join("");
+}
 function renderInhouse() {
   $("inhouse-methods").innerHTML=INHOUSE_METHODS.map(method=>{
     const pills=method.pills.map(pill=>'<span class="tag">'+esc(tr(...pill))+'</span>').join("");
-    return '<article class="panel method-card"><h3>'+esc(method.name)+'</h3><p>'+esc(tr(...method.description))+'</p><div class="inhouse-pills">'+pills+'</div></article>';
+    return `<article class="panel method-card">
+      <div class="research-heading"><h3>${esc(method.name)}</h3>${paperStatus(method.paper,true)}</div>
+      <p>${esc(tr(...method.description))}</p><div class="inhouse-pills">${pills}</div>
+    </article>`;
   }).join("");
 }
 function renderSeriesControls() {
@@ -10734,7 +10894,7 @@ function renderRelease() {
   syncSegments();
 }
 function renderAll() {
-  applyStaticLanguage();drawFusion();renderKpis();renderReleaseTicker();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();renderTerminal();renderRecipe();
+  applyStaticLanguage();drawFusion();renderKpis();renderReleaseTicker();renderFeed();renderRadar();renderInhouse();renderResearch();drawMethodViz();renderRelease();renderTerminal();renderRecipe();
   syncSegments();
 }
 function selectScale(scale) {

@@ -18,18 +18,21 @@
 
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
+  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-Uni--merge%20Research-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="论文 · Uni-merge 自研论文"></a>
+  <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-17%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="17 种融合基线"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 发布动态</strong></a> ·
   <a href="#models"><strong>📦 已发布模型</strong></a> ·
-  <a href="#methods"><strong>🧠 17 种融合基线</strong></a> ·
-  <a href="#installation"><strong>🔧 安装与自检</strong></a> ·
+  <a href="#research-benchmark"><strong>📚 自研论文与融合基准</strong></a> ·
+  <a href="#methods"><strong>🧠 17 种融合方法</strong></a> ·
+  <a href="#installation"><strong>🔧 环境与安装</strong></a> ·
   <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
   <a href="#quick-start"><strong>⚡ 快速开始</strong></a> ·
+  <a href="#citation"><strong>📝 引用</strong></a> ·
   <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 项目主页 ↗</strong></a>
 </p>
 
@@ -42,12 +45,13 @@
 <a id="news"></a>
 ## 🔥 发布动态
 
-> 持续跟踪最新**开源融合模型**、**自研融合算法**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
+> 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
 - **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B 吸收率 **99.33%**，全系保持率 **101%–111%**）与 **[General-10in1](#general-10in1)**（`2B/4B/9B`，9B 吸收率 **102.71%**、16K 推理 **69.73%**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。
+- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（CalibFlow 与 ModuleFit [论文](#research-benchmark)将于 arXiv 公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
+- **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
 
 <a id="capabilities"></a>
 ## ✨ 核心能力
@@ -82,6 +86,33 @@
 
 > 完整评测明细、参与专家名单、指标定义与上游许可条款（`9B`/`2B` 为 `Apache-2.0`；`4B` 含上游 Modified OpenRAIL-M 条款）均详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与 [项目主页](https://www.inclusion-ai.org/Uni-merge/#evaluation)。
 
+<a id="research-benchmark"></a>
+## 📚 自研论文与融合基准
+
+### 📄 自研算法论文
+
+<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
+<!-- TODO: ModuleFit arXiv link pending -->
+
+| 论文 / 方法 | 核心贡献 | 工具箱参数（`--baseline`） | 论文 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| **CalibFlow** *（含 CADS-Flow）* | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | *arXiv（即将公开）* | 预印本待公开 |
+| **ModuleFit** | 对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解 | `modulefit` | *论文（即将公开）* | 撰写中 |
+
+*团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
+
+<a id="mergebench-vl"></a>
+### 🧪 MergeBench-VL：面向多模态融合研究的标准专家库
+
+针对每种基座，MergeBench-VL 提供从同一基座模型微调得到的 6 个专家权重，分别覆盖 6 个多模态领域。研究者可使用相同的专家，结合 **18 项领域评测与 7 项通用评测**的可复现基线，公平比较不同融合方法的领域能力与通用能力保持情况。
+
+| 基座模型 | 6 个领域专家 | 18 项领域评测均分（`基座 → 专家`） | 状态与链接 |
+| :--- | :--- | ---: | :--- |
+| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `68.89 → 80.85`（`+11.96`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
+| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **即将发布** |
+
+从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 6 个专家权重，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的对比实验。
+
 <a id="methods"></a>
 ## 🧠 支持的 17 种融合基线
 
@@ -101,10 +132,10 @@
 | SMB | `regmean` | — | 256 | 基于激活 Gram 矩阵的闭式线性回归融合。 |
 | SMB | `esm` | — | 32 | 基于激活位移的本质子空间融合（ESM）。 |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | 使用已融合前缀的逐块顺序回归（RegMean++）。 |
-| SMB | **`modulefit`** | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256（默认 256） | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
+| SMB | **`modulefit`** | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 [论文](#research-benchmark) |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256（默认 256） | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 [论文](#research-benchmark) |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256（默认 256） | 带功能残差重加权的两轮谱流变体。 |
-| SMB | **`calibflow`** | `cads-flow-v2` | 16–256（默认 256） | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
+| SMB | **`calibflow`** | `cads-flow-v2` | 16–256（默认 256） | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 [论文](#research-benchmark) |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
@@ -415,6 +446,32 @@ python core/parameter_scope.py \
 融合成功后会生成标准 Hugging Face 兼容权重目录，包含 `safetensors` 权重文件（必要时附带分片索引 `model.safetensors.index.json`）以及基座的模型、分词器与处理器配置文件，可直接用于下游推理与评测框架加载。
 
 启动器会在 `<output-parent>/records/merge-<baseline>-*/`（或环境变量 `MERGE_RECORDS_ROOT` 指定路径）下留存审计与运行记录，包含请求参数、解析配置、运行日志、校准采样记录、交付回执 `DELIVERY.json` 与完成标记 `COMPLETE.json`。逐块 SMB 求解器还会额外导出 `merge_manifest.json`，记录逐张量融合动作、校准角色参与情况、数值诊断与文件校验和（CalibFlow 同时记录通用锚点、重加权诊断与 Gram 缓存命中信息）。
+
+<a id="citation"></a>
+## 📝 引用
+
+如使用 Uni-merge 工具箱或 MergeBench-VL 专家库，请按需引用下列条目。如使用自研融合方法，请在相应[论文](#research-benchmark)公开后同时引用。
+
+```bibtex
+@misc{unimerge2026,
+  title = {{Uni-merge}: Unified Training-Free Model Merging Toolkit for {LLMs} and {MLLMs}},
+  year  = {2026},
+  url   = {https://github.com/inclusionAI/Uni-merge}
+}
+```
+
+```bibtex
+@misc{mergebenchvl2026,
+  title = {{MergeBench-VL}: Standardized Expert Suite for {MLLM} Merging Research},
+  year  = {2026},
+  url   = {https://huggingface.co/inclusionAI/MergeBench-VL}
+}
+```
+
+**CalibFlow** 和 **ModuleFit** 的论文在 arXiv 公开后，我们将立即补充各自的官方 BibTeX 条目。
+
+<!-- TODO: Add official CalibFlow BibTeX upon publication (submit/8569908). -->
+<!-- TODO: Add official ModuleFit BibTeX upon publication. -->
 
 ## 🙏 致谢
 

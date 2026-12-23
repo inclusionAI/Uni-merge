@@ -18,18 +18,21 @@
 
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
+  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-Uni--merge%20Research-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="Papers · Uni-merge Research"></a>
+  <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="Benchmark · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-17%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="17 Merging Baselines"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 News &amp; Releases</strong></a> ·
   <a href="#models"><strong>📦 Released Checkpoints</strong></a> ·
+  <a href="#research-benchmark"><strong>📚 Research &amp; Merging Benchmark</strong></a> ·
   <a href="#methods"><strong>🧠 17 Merging Methods</strong></a> ·
   <a href="#installation"><strong>🔧 Installation</strong></a> ·
   <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
   <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
+  <a href="#citation"><strong>📝 Citation</strong></a> ·
   <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 Project Page ↗</strong></a>
 </p>
 
@@ -42,12 +45,13 @@
 <a id="news"></a>
 ## 🔥 News & Releases
 
-> Follow the latest **open-weight models**, **in-house merging algorithms**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
+> Follow the latest **open-weight models**, **in-house merging algorithms**, **merging benchmarks**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
 
 ### `2026-12`
 - **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, **99.33%** absorption at 9B & **101%–111%** retention) & **[General-10in1](#general-10in1)** (`2B/4B/9B`, **102.71%** absorption & **69.73%** 16K reasoning at 9B). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B).
+- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([Papers](#research-benchmark) for CalibFlow and ModuleFit · arXiv coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
+- **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
 
 <a id="capabilities"></a>
 ## ✨ Key Capabilities
@@ -82,6 +86,33 @@
 
 > Full benchmark breakdowns, specialist rosters, metric definitions, and upstream license terms (`Apache-2.0` for `9B`/`2B`; `4B` carries upstream Modified OpenRAIL-M restrictions) are detailed on each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge) and our [Project Page](https://www.inclusion-ai.org/Uni-merge/#evaluation).
 
+<a id="research-benchmark"></a>
+## 📚 Research & Merging Benchmark
+
+### 📄 Research Papers
+
+<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
+<!-- TODO: ModuleFit arXiv link pending -->
+
+| Paper / Method | Core Contribution | Toolkit Flag (`--baseline`) | Paper | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **CalibFlow** *(incl. CADS-Flow)* | General-anchor spectral flow (`λ_gen`) and two-pass smooth-tanh IRLS with a frozen Base carrier for unified LLM and MLLM merging | `calibflow`, `cads-flow` | *arXiv (Coming Soon)* | Preprint Pending |
+| **ModuleFit** | Hierarchical activation fitting for linear layers, attention, FFNs, and whole blocks with an FP64 solve | `modulefit` | *Paper (Coming Soon)* | In Preparation |
+
+*All upcoming in-house model merging papers from our team will be listed here and natively integrated into Uni-merge.*
+
+<a id="mergebench-vl"></a>
+### 🧪 MergeBench-VL: Standardized Expert Suite for MLLM Merging Research
+
+For each backbone, MergeBench-VL provides six specialist checkpoints fine-tuned from the same base model, one per multimodal domain. Reproducible baselines on **18 domain benchmarks and 7 general benchmarks** let researchers compare merging methods with the same experts and measure how well each method preserves general capabilities.
+
+| Foundation Backbone | 6-Domain Experts | 18-Bench Avg (`Base → Expert`) | Status & Links |
+| :--- | :--- | ---: | :--- |
+| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `68.89 → 80.85` (`+11.96`) | **Available Now** · [6 Experts ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [Per-Bench CSVs ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
+| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70` (`+13.60`) | **Coming Soon** |
+
+Use the six experts from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
+
 <a id="methods"></a>
 ## 🧠 Supported Merging Methods (17 Baselines)
 
@@ -101,10 +132,10 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 | SMB | `regmean` | — | 256 | Activation-Gram regression with a closed-form solve. |
 | SMB | `esm` | — | 32 | Essential Subspace Merging using activation displacement. |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | Sequential blockwise regression using the merged prefix. |
-| SMB | **`modulefit`** | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256 (default 256) | Conflict-aware dual-subspace spectral flow with one solve. |
+| SMB | **`modulefit`** | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. [Paper](#research-benchmark) |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256 (default 256) | Conflict-aware dual-subspace spectral flow with one solve. [Paper](#research-benchmark) |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256 (default 256) | Two-pass spectral flow with functional-residual reweighting. |
-| SMB | **`calibflow`** | `cads-flow-v2` | 16–256 (default 256) | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
+| SMB | **`calibflow`** | `cads-flow-v2` | 16–256 (default 256) | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. [Paper](#research-benchmark) |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
@@ -413,6 +444,32 @@ python core/parameter_scope.py \
 A successful merge produces a checkpoint directory compatible with Hugging Face containing `safetensors` weights, the shard index when applicable, and Base model, tokenizer, and processor configuration files. The checkpoint is ready for downstream inference and evaluation in compatible runtimes.
 
 The launcher retains audit and execution records under `<output-parent>/records/merge-<baseline>-*/`, or under `MERGE_RECORDS_ROOT` when configured. Records include the request, resolved configuration, logs, calibration selection where applicable, delivery receipt, and completion marker. SMB methods with blockwise solvers also export `merge_manifest.json` with per-tensor actions, calibration role participation, numerical diagnostics, and file checksums. CalibFlow records general-anchor and reweighting diagnostics and Gram cache hit/miss counts.
+
+<a id="citation"></a>
+## 📝 Citation
+
+If you use Uni-merge or the MergeBench-VL expert suite, please cite the corresponding resource below. For method-specific research, please also cite the relevant [paper](#research-benchmark) once published.
+
+```bibtex
+@misc{unimerge2026,
+  title = {{Uni-merge}: Unified Training-Free Model Merging Toolkit for {LLMs} and {MLLMs}},
+  year  = {2026},
+  url   = {https://github.com/inclusionAI/Uni-merge}
+}
+```
+
+```bibtex
+@misc{mergebenchvl2026,
+  title = {{MergeBench-VL}: Standardized Expert Suite for {MLLM} Merging Research},
+  year  = {2026},
+  url   = {https://huggingface.co/inclusionAI/MergeBench-VL}
+}
+```
+
+We will add official BibTeX entries for **CalibFlow** and **ModuleFit** as soon as each paper appears on arXiv.
+
+<!-- TODO: Add official CalibFlow BibTeX upon publication (submit/8569908). -->
+<!-- TODO: Add official ModuleFit BibTeX upon publication. -->
 
 ## 🙏 Acknowledgements
 
