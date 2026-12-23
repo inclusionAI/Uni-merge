@@ -524,7 +524,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .viz-modes small { display:block; font-size:11px; font-weight:500; }
 .viz-modes [data-viz-mode="calib"][aria-pressed="true"] { background:rgba(167,139,250,.14); color:#d8caff; box-shadow:inset 0 0 0 1px rgba(167,139,250,.5); }
 .viz-playback { gap:10px; }
-#viz-replay { min-height:38px; padding:7px 12px; }
 .viz-scroll { overflow-x:auto; margin:12px 0; scrollbar-color:var(--line-strong) transparent; }
 .viz-scroll:focus-visible { outline:2px solid var(--cyan); border-radius:8px; }
 #method-viz-svg { display:block; width:100%; min-width:960px; font:600 12px var(--sans); fill:var(--ink-2); }
@@ -815,7 +814,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
                 <button type="button" data-viz-step="2" aria-pressed="false">03</button>
                 <button type="button" data-viz-step="3" aria-pressed="false">04</button>
               </div>
-              <button type="button" class="button" id="viz-replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span data-zh="重播">Replay</span></button>
             </div>
           </div>
         </div>
@@ -9738,7 +9736,7 @@ function renderModels() {
   }).join("");
   tweenModelStats();
 }
-let vizMode="calib",vizStep=reducedMotion.matches?3:0,vizTimer=0,vizStarted=false;
+let vizMode="calib",vizStep=reducedMotion.matches?3:0,vizTimer=0,vizPlaying=false;
 function vizStages(){
   const calib=vizMode==="calib";
   return [
@@ -9855,26 +9853,28 @@ function showVizStep(step,follow=true){
     rail.scrollTo({left:114+244*step-rail.clientWidth/2,behavior:reducedMotion.matches?"instant":"smooth"});
   }
 }
-function playViz(){
+function scheduleViz(delay){
   clearTimeout(vizTimer);
-  vizStarted=true;
-  function advance(step){
-    showVizStep(step);
-    if(step<3)vizTimer=setTimeout(()=>advance(step+1),1700);
-  }
-  advance(reducedMotion.matches?3:0);
+  if(!vizPlaying||reducedMotion.matches)return;
+  const wait=delay??(vizStep===3?2300:1700);
+  vizTimer=setTimeout(()=>{
+    showVizStep((vizStep+1)%4);
+    scheduleViz();
+  },wait);
 }
 $("method-visualizer").addEventListener("click",event=>{
   const button=event.target.closest("button");
   if(!button)return;
-  clearTimeout(vizTimer);
-  vizStarted=true;
   if(button.dataset.vizMode){
     vizMode=button.dataset.vizMode;
+    vizStep=reducedMotion.matches?3:0;
     drawMethodViz();
     animate($("method-viz-svg"));
-  }else if(button.dataset.vizStep!==undefined)showVizStep(Number(button.dataset.vizStep));
-  else playViz();
+    scheduleViz();
+  }else if(button.dataset.vizStep!==undefined){
+    showVizStep(Number(button.dataset.vizStep));
+    scheduleViz(3200);
+  }
 });
 
 function signedPoints(delta){
@@ -10263,7 +10263,7 @@ reducedMotion.addEventListener("change",()=>{
   kpisCounted=true;
   renderKpis();
   showCharts();
-  playViz();
+  showVizStep(3,false);
   document.querySelectorAll(".reveal-up").forEach(el=>el.classList.add("in"));
 });
 renderAll();
@@ -10278,7 +10278,11 @@ initScrollNav();
 initSpotlight();
 whenVisible($("hero-kpis"),countKpis);
 whenVisible($("evaluation"),showCharts,.15);
-whenVisible($("method-visualizer"),()=>{if(!vizStarted)playViz();},.3);
+watchMotion($("method-visualizer"),active=>{
+  vizPlaying=active;
+  if(reducedMotion.matches)showVizStep(3,false);
+  scheduleViz();
+});
 </script>
 </body>
 </html>
