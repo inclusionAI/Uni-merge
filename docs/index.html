@@ -448,33 +448,22 @@ footer { border-top: 1px solid var(--line); background: #080f1e; padding-block: 
     .core-aura { transform-box: fill-box; transform-origin: center; animation: pulseAura 3.4s ease-in-out infinite; }
 
 
-/* Dual-scope cards and sequential fusion workflow */
-.dual-goal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:26px; }
-.goal-card { display:flex; flex-direction:column; gap:10px; padding:20px 22px; border-radius:var(--radius); overflow:hidden; }
-.goal-card.goal-strong { border-top:2px solid #2dd4bf; background:linear-gradient(180deg,rgba(45,212,191,.08),rgba(11,18,34,.88) 45%); }
-.goal-card.goal-all { border-top:2px solid #818cf8; background:linear-gradient(180deg,rgba(129,140,248,.10),rgba(11,18,34,.88) 45%); }
-.goal-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-.scope-pill { padding:4px 10px; border-radius:999px; color:#5eead4; background:rgba(45,212,191,.12); border:1px solid rgba(45,212,191,.28); font:700 12px var(--mono); }
+/* Compact dual merging objectives & unified model-evaluation sub-block */
+.dual-goal-strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:26px; }
+.goal-card { display:flex; flex-direction:column; gap:7px; padding:15px 18px; border-radius:var(--radius); overflow:hidden; }
+.goal-card.goal-strong { border-top:2px solid #2dd4bf; background:linear-gradient(180deg,rgba(45,212,191,.07),rgba(11,18,34,.86) 52%); }
+.goal-card.goal-all { border-top:2px solid #818cf8; background:linear-gradient(180deg,rgba(129,140,248,.09),rgba(11,18,34,.86) 52%); }
+.goal-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; }
+.scope-pill { padding:3px 9px; border-radius:999px; color:#5eead4; background:rgba(45,212,191,.12); border:1px solid rgba(45,212,191,.28); font:700 11.5px var(--mono); }
 .goal-all .scope-pill { color:#c4b5fd; background:rgba(129,140,248,.16); border-color:rgba(129,140,248,.42); }
 .scope-mode { font:600 11px var(--mono); color:var(--muted); }
-.goal-card h3 { margin:0; color:#fff; font-size:18px; font-weight:800; letter-spacing:-.02em; }
-.goal-card p { margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.6; }
-.goal-formula { margin-top:auto; padding:8px 11px; border:1px solid var(--line); border-radius:8px; background:rgba(4,7,15,.65); color:#5eead4; font:600 12px/1.55 var(--mono); }
-.goal-all .goal-formula { color:#c4b5fd; }
-.pipeline-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; position:relative; }
-.pipe-card { display:flex; flex-direction:column; gap:10px; position:relative; padding:19px 17px; transition:transform .2s,border-color .2s,box-shadow .2s; }
-.pipe-card:hover { border-color:rgba(45,212,191,.42); transform:translateY(-3px); box-shadow:var(--shadow-glow); }
-.pipe-card:not(:last-child)::after { content:"›"; position:absolute; top:37%; right:-13px; z-index:1; color:var(--teal-deep); font-size:22px; line-height:1; }
-.pipe-top { display:flex; align-items:center; justify-content:space-between; }
-.pipe-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; color:#5eead4; background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(56,189,248,.12)); border:1px solid rgba(45,212,191,.28); }
-.pipe-icon svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.pipe-card:nth-child(3) .pipe-icon { color:#a78bfa; border-color:rgba(167,139,250,.35); background:rgba(167,139,250,.10); }
-.pipe-card:last-child .pipe-icon { color:#34d399; }
-.pipe-step { font:700 11px var(--mono); color:var(--muted); padding:3px 7px; border:1px solid var(--line); border-radius:6px; }
-.pipe-card h3 { font-size:15px; line-height:1.3; margin:0; }
-.pipe-card p { color:var(--muted); font-size:12.6px; line-height:1.55; margin:0 0 3px; }
-.pipe-foot { margin-top:auto; padding-top:10px; border-top:1px solid var(--line); color:var(--teal-deep); font:650 10.5px/1.4 var(--mono); }
-#models, #toolkit { background:rgba(7,12,24,.55); }
+.goal-card p { margin:0; font-size:13px; color:var(--ink-2); line-height:1.55; }
+.models-eval-block { margin-top:36px; padding-top:28px; border-top:1px solid var(--line); scroll-margin-top:88px; }
+.eval-subhead { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px 20px; margin-bottom:18px; }
+.eval-subhead .eyebrow { margin:0 0 6px; }
+.eval-subhead h3 { font-size:clamp(21px,2.2vw,28px); line-height:1.2; letter-spacing:-.03em; margin:0; font-weight:780; }
+.eval-subhead p { margin:6px 0 0; color:var(--muted); font-size:13.5px; max-width:78ch; }
+#toolkit, #research { background:rgba(7,12,24,.55); }
 .method-card { border-top:2px solid var(--teal); transition: border-color .2s, transform .2s, box-shadow .2s; }
 .method-card:nth-child(2) { border-top-color:var(--violet); }
 .method-card:nth-child(3) { border-top-color:var(--cyan); }
@@ -484,9 +473,7 @@ footer { border-top: 1px solid var(--line); background: #080f1e; padding-block: 
 table td.num { font-family:var(--mono); font-size:12px; }
 .chart-card svg text { font-family:var(--sans); }
 .chart-card svg text.metric { font-family:var(--mono); }
-@media (max-width: 1080px) { .pipeline-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .pipe-card::after { display:none; } }
-@media (max-width: 700px) { .dual-goal-grid { grid-template-columns:1fr; } .pipeline-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width: 470px) { .pipeline-grid { grid-template-columns:1fr; } .pipe-card { padding:16px; } }
+@media (max-width: 760px) { .dual-goal-strip { grid-template-columns:1fr; } .models-eval-block { margin-top:28px; padding-top:22px; scroll-margin-top:108px; } }
 @media (max-width: 1130px) {
   .wrap { width: min(100% - 40px,1320px); } .nav { gap: 18px; } .navlinks { gap: 14px; }
   .nav-actions .button { font-size: 11px; } .hero-grid { grid-template-columns: 1fr 1.25fr; gap: 20px; }
@@ -799,13 +786,13 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .reveal-up.in, .reveal-up:focus-within, .reveal-up:target { opacity:1; transform:none; }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card) { position:relative; isolation:isolate; }
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card)::before {
+  :is(.goal-card,.release-card,.method-card,.model-card) { position:relative; isolation:isolate; }
+  :is(.goal-card,.release-card,.method-card,.model-card)::before {
     content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
     background:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(45,212,191,.09),transparent);
     opacity:0; transition:opacity .2s;
   }
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card):hover::before { opacity:1; }
+  :is(.goal-card,.release-card,.method-card,.model-card):hover::before { opacity:1; }
 }
 
 /* Method comparison */
@@ -841,29 +828,12 @@ table td.num { font-family:var(--mono); font-size:12px; }
   #method-viz-caption { flex-direction:column; align-items:flex-start; gap:8px; font-size:13px; min-height:150px; }
 }
 
-/* Shared motion and loop tracks */
+/* Shared motion */
 .hero-ambient i { --depth:1; translate:calc(var(--px,0px)*var(--depth)) calc(var(--py,0px)*var(--depth)); transition:translate .55s ease-out; }
 .hero-ambient i:nth-child(2) { --depth:-.7; }
 .hero-ambient i:last-child { --depth:.5; }
 #core-ripple { opacity:.25; transform-origin:405px 296px; animation:coreRipple 2.8s ease-out infinite; }
 @keyframes coreRipple { from { transform:scale(1); opacity:.38; } to { transform:scale(2.16667); opacity:0; } }
-.pipe-card:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
-.pipe-card.flywheel-active {
-  border-color:rgba(45,212,191,.55); border-top-color:var(--cyan);
-  box-shadow:inset 0 2px 0 -1px var(--teal), inset 0 12px 24px -15px #22d3ee77, 0 0 24px #2dd4bf18;
-}
-.flywheel-active .pipe-step { color:var(--teal-deep); border-color:#2dd4bf66; }
-.flywheel-active .pipe-icon { animation:iconGlow 1.6s ease-in-out infinite; }
-.pipe-card.flywheel-active::after { color:#abfff5; text-shadow:0 0 9px var(--cyan); animation:forward .8s ease-in-out infinite alternate; }
-@keyframes iconGlow { 50% { box-shadow:0 0 16px #2dd4bf52; } }
-@keyframes forward { to { transform:translateX(3px); } }
-.flywheel-loop { text-align:center; font:600 12px/1.9 var(--mono); color:var(--ink-2); text-wrap:balance; }
-.flywheel-loop { margin-top:24px; }
-.loop-rail { position:relative; height:1px; margin:0 0 12px; background:linear-gradient(90deg,transparent,#2dd4bf75 10%,#38bdf888,#a78bfa88 90%,transparent); }
-.flywheel-loop .loop-rail::before {
-  content:""; position:absolute; left:var(--position,10%); top:-3px; width:7px; height:7px; margin-left:-3.5px;
-  background:#bcfff5; border-radius:50%; box-shadow:0 0 8px 2px var(--teal); transition:left .56s cubic-bezier(.26,.75,.25,1);
-}
 
 /* Expert radar */
 .radar-title { display:flex; align-items:center; gap:12px; }
@@ -907,8 +877,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .term-ready { color:#a5f3fc; font-weight:700; }
 @keyframes blink { 50% { opacity:.15; } }
 @media (max-width:760px) {
-  .flywheel-loop { font-size:11px; }
-  .flywheel-loop span { display:inline-block; }
   .term-head { gap:6px; padding:10px; font-size:11px; }
   .term-dots { display:none; }
   .term-state { padding:2px 5px; font-size:10px; }
@@ -941,12 +909,9 @@ table td.num { font-family:var(--mono); font-size:12px; }
 #releases.motion-paused :is(.ticker-track,.release-card,.release-latest),
 #releases.motion-paused :is(.ticker-live,.release-badge)::before,
 #releases.motion-paused .release-card.is-featured::after,
-.motion-paused :is(.hero-ambient i,.core-aura,.core-ring-1,.core-ring-2,.beam-anim,#core-ripple,.pipe-icon,.inhouse-tag),
-.motion-paused .topology::after,.motion-paused .pipe-card::after,
+.motion-paused :is(.hero-ambient i,.core-aura,.core-ring-1,.core-ring-2,.beam-anim,#core-ripple,.inhouse-tag),
+.motion-paused .topology::after,
 .radar-paused .radar-scanner * { animation-play-state:paused; }
-@media (prefers-reduced-motion:reduce) {
-  .flywheel-loop .loop-rail::before { display:none; }
-}
 </style>
 </head>
 <body>
@@ -978,7 +943,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <polygon points="20,12.2 25.4,20 20,27.8 14.6,20" fill="url(#navCoreFill)"/>
           <polygon points="20,12.2 25.4,20 20,20" fill="rgba(255,255,255,0.45)"/>
         </svg>Uni-merge</a>
-    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#research" data-zh="论文与基准">Research</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
+    <div class="navlinks"><a href="#releases" data-zh="发布动态">Releases</a><a href="#toolkit" data-zh="工具包">Merge Toolkit</a><a href="#models" data-zh="模型发布">Models</a><a href="#research" data-zh="论文与基准">Research</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#radar" data-zh="专家雷达">Expert Radar</a></div>
     <div class="nav-actions"><div class="segment lang-switch" id="langSwitch" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button type="button" data-lang="zh" aria-pressed="false" aria-label="Chinese">ZH</button></div><a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a class="button primary collection-nav" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a></div>
   </nav>
 </header>
@@ -1031,72 +996,19 @@ table td.num { font-family:var(--mono); font-size:12px; }
       <div class="release-grid" id="release-feed" aria-live="polite"></div>
     </div>
   </section>
-  <section id="engine">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="免训练融合架构">Training-free fusion architecture</p><h2 data-zh="两大融合目标，一个自演进飞轮">Two Merging Objectives. One Self-Updating Flywheel.</h2><p data-zh="面向同一领域的最强专家融合，并持续组合跨领域通用能力，形成从专家发现到公开权重发布的免训练流程。">Fuse leading specialists within a domain, and compose general and vertical capabilities across domains in a repeatable workflow from expert discovery to open-weight release.</p></div></div>
-      <div class="dual-goal-grid">
-        <article class="panel goal-card goal-strong">
-          <div class="goal-top"><span class="scope-pill" data-zh="目标 01 · 领域最强">Goal 01 · Domain SOTA</span><span class="scope-mode" data-zh="领域内融合">Intra-domain merging</span></div>
-          <h3 data-zh="领域内融合 → 领域最强模型">Intra-Domain Merging → Domain SOTA</h3>
-          <p data-zh="筛选同源基座的领先专家，在代码、数学、OCR、GUI 或其他领域内组合互补能力，以领域评测表现为优化目标。">Select leading same-base specialists within a domain, such as code, math, OCR, or GUI, and combine complementary capabilities with domain benchmark performance as the objective.</p>
-          <div class="goal-formula" data-zh="共享基座 + 同领域专家更新">Shared Base + same-domain specialist updates</div>
-        </article>
-        <article class="panel goal-card goal-all">
-          <div class="goal-top"><span class="scope-pill" data-zh="目标 02 · 全能模型">Goal 02 · All-round model</span><span class="scope-mode" data-zh="跨领域统一融合">Cross-domain unified merging</span></div>
-          <h3 data-zh="跨领域统一融合 → 全能模型">Cross-Domain Unified Merging → All-Round Model</h3>
-          <p data-zh="融合通用与垂直领域的 LLM 和 MLLM 专家，以通用能力保持和专家能力吸收为目标。当前三个已发布规模的通用保持率均超过 100%。">Compose general and vertical LLM and MLLM specialists with general retention and specialist absorption as objectives. All three released scales exceed 100% Common-8 retention.</p>
-          <div class="goal-formula" data-zh="共享基座 + 通用专家更新 + 垂直专家更新">Shared Base + general updates + vertical updates</div>
-        </article>
-      </div>
-      <div class="pipeline-grid" aria-label="Training-free merging workflow">
-        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5M12 3V1M21 12h2"/><circle cx="12" cy="12" r="2"/></svg></span><span class="pipe-step">01</span></div><h3 data-zh="开源专家雷达">Open-Source Expert Radar</h3><p data-zh="按基座、模型规模、模态和任务领域筛选公开专家。">Curate public specialists by shared Base, scale, modality, and task domain.</p><span class="pipe-foot" data-zh="专家发现">Expert discovery</span></article>
-        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m0 12h18M6 14l3-5 4 3 5-6"/><circle cx="18" cy="6" r="1.5"/></svg></span><span class="pipe-step">02</span></div><h3 data-zh="无答案校准">Answer-Free Calibration</h3><p data-zh="利用系统指令、首轮用户输入及图像采集激活 Gram 统计。">Collect activation Gram statistics from system instructions, first-user inputs, and images.</p><span class="pipe-foot" data-zh="确定性采样">Deterministic sampling</span></article>
-        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 4l4 5-4 5-4-5 4-5z"/></svg></span><span class="pipe-step">03</span></div><h3 data-zh="双范围谱融合">Dual-Scope Spectral Merging</h3><p data-zh="通过 CADS-Flow 或 CalibFlow，在 with-vision 或 without-vision 参数范围内融合。">Merge with CADS-Flow or CalibFlow using <code>with-vision</code> or <code>without-vision</code> scope.</p><span class="pipe-foot" data-zh="免训练融合">Training-free merging</span></article>
-        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3zM8 12l3 3 5-6"/></svg></span><span class="pipe-step">04</span></div><h3 data-zh="严格权重与多模态审计">Strict Checkpoint &amp; Multi-Modal Audit</h3><p data-zh="审计 Safetensors、分词器契约和输出校验和，并评测多模态与语言能力。">Audit Safetensors, tokenizer contracts, and output checksums, and evaluate language and multimodal capabilities.</p><span class="pipe-foot" data-zh="可核验结果">Verified artifacts</span></article>
-        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5zm0 9l9-4M12 12L3 8m9 4v9"/></svg></span><span class="pipe-step">05</span></div><h3 data-zh="开放权重发布">Open-Weight Release</h3><p data-zh="发布统一 BF16 模型权重、模型卡及可复核的评测结果。">Publish unified BF16 weights, model cards, and reproducible evaluation results.</p><span class="pipe-foot" data-zh="可复用检查点">Reusable checkpoint</span></article>
-      </div>
-      <div class="flywheel-loop">
-        <div class="loop-rail" aria-hidden="true"></div>
-        <span data-zh="持续自演进飞轮：">Self-Updating Flywheel:</span>
-        <span data-zh="01 专家发现 → 02 无答案校准 →">01 Discover → 02 Calibrate →</span>
-        <span data-zh="03 谱融合 → 04 严格审计 → 05 开放发布 ↻">03 Merge → 04 Audit → 05 Release ↻</span>
-      </div>
-    </div>
-  </section>
-  <section id="radar" class="grid-bg">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><div class="radar-title">
-        <h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2>
-        <svg class="radar-scanner" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-          <defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2dd4bf" stop-opacity="0"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".65"/></linearGradient></defs>
-          <g fill="none" stroke="#216360">
-            <circle cx="18" cy="18" r="16" fill="#08242c"/><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="6"/>
-            <path d="M2 18H34M18 2V34" stroke-opacity=".7"/>
-          </g>
-          <g class="radar-sweep"><path d="M18 18L4.14 10A16 16 0 0 1 18 2Z" fill="url(#sweep)"/><path d="M18 18V2" stroke="#5eead4"/></g>
-          <g class="radar-blips"><circle cx="18" cy="6" r="1.65"/><circle cx="24" cy="24" r="1.65"/><circle cx="8" cy="18" r="1.65"/></g>
-        </svg>
-      </div><p id="radar-subtitle"></p></div></div>
-      <div class="panel radar-panel">
-        <div class="radar-row"><span class="radar-label" data-zh="模态">Modality</span><div class="segment" id="radar-modality" aria-label="Modality"></div></div>
-        <div class="radar-row"><span class="radar-label" data-zh="类别">Category</span><div class="segment" id="radar-tier" aria-label="Category"></div></div>
-        <div class="radar-row base-row"><span class="radar-label" data-zh="基座系列">Base Backbone</span><div class="segment base-filters" id="radar-base" aria-label="Base Backbone"></div></div>
-        <div class="radar-row"><span class="radar-label" data-zh="任务领域">Domain</span><div class="chip-list" id="radar-domains" aria-label="Domain"></div></div>
-      </div>
-      <div class="radar-controls">
-        <label class="search"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="radar-search" aria-label="Search specialists" placeholder="Search model, domain, benchmark" data-zh-placeholder="搜索模型、领域或评测基准"></label>
-        <label class="radar-label" for="radar-sort" data-zh="排序">Sort</label><select id="radar-sort"><option value="dl30" data-zh="30 天下载量">30d Downloads</option><option value="likes" data-zh="点赞数">Likes</option></select>
-        <div class="segment" id="radar-view" aria-label="View"></div>
-      </div>
-      <p class="radar-count" id="radar-count" aria-live="polite"></p>
-      <div class="specialist-grid" id="radar-results"></div>
-      <div class="radar-pagination" id="radar-pages"></div>
-      <p class="note" data-zh="下载量、点赞数、许可证和评测备注来自公开 HuggingFace 元数据快照。点击模型仓库查看当前元数据与许可条款。">Downloads, likes, licenses, and benchmark notes are from a public HuggingFace metadata snapshot. Open each repository for current metadata and license terms.</p>
-    </div>
-  </section>
   <section id="toolkit">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow" data-zh="开源模型融合工具包">Open-source model merging toolkit</p><h2 data-zh="统一工具包，17 种融合基线">One toolkit, 17 merging baselines</h2><p data-zh="开源免训练模型融合工具包，汇聚主流融合基线与持续更新的自研融合算法。支持声明式视觉范围、无答案校准、严格权重审计与多 GPU 并行。">Open-source training-free model merging toolkit uniting mainstream baselines with our continuously updated in-house merging algorithms. Declarative vision scopes, answer-free calibration, strict checkpoint audits, and multi-GPU execution.</p></div><a class="button primary" href="https://github.com/inclusionAI/Uni-merge" data-zh="GitHub 仓库 ↗">GitHub Repository ↗</a></div>
+      <div class="dual-goal-strip" aria-label="Merging objectives">
+        <article class="panel goal-card goal-strong">
+          <div class="goal-top"><span class="scope-pill" data-zh="目标 01 · 领域最强">Goal 01 · Intra-Domain SOTA</span><span class="scope-mode" data-zh="共享基座 + 同领域专家">Shared Base + Same-Domain Specialists</span></div>
+          <p data-zh="筛选同基座领先专家，在代码、数学、OCR 或 GUI 等单一领域内组合互补能力，突破单专家评测上限。">Combine leading same-base specialists within a single domain (Code, Math, OCR, GUI) to push domain benchmarks past any individual expert.</p>
+        </article>
+        <article class="panel goal-card goal-all">
+          <div class="goal-top"><span class="scope-pill" data-zh="目标 02 · 跨领域全能">Goal 02 · Cross-Domain All-Round</span><span class="scope-mode" data-zh="共享基座 + 通用 + 垂类专家">Shared Base + General + Vertical Specialists</span></div>
+          <p data-zh="融合通用与垂类 LLM 与 MLLM 专家为单一可部署模型，当前三个已发布规模的 Common-8 通用保持率均超过 100%。">Unify general and vertical LLM + MLLM specialists into one deployable model while preserving &gt;100% Common-8 general retention across all released scales.</p>
+        </article>
+      </div>
       <div class="release-layer-head"><h3 data-zh="自研融合算法发布">In-House Method Releases</h3><p data-zh="持续在此公开发布新研发的融合算法与机制。">New in-house merging algorithms and their mechanisms are continuously released here.</p></div>
       <div class="method-grid inhouse-grid" id="inhouse-methods"></div>
       <article class="panel method-viz" id="method-visualizer" aria-labelledby="viz-title">
@@ -1130,6 +1042,39 @@ table td.num { font-family:var(--mono); font-size:12px; }
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
         <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code class="inhouse-tag">modulefit</code><code class="inhouse-tag">cads-flow</code><code class="inhouse-tag">cads-flow-irls</code><code class="inhouse-tag">calibflow</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="models">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow" data-zh="开源模型与实测基准">Released models &amp; benchmarks</p><h2 data-zh="开放权重模型与交互式评测">Open-weight models &amp; interactive evaluation</h2><p data-zh="选择已发布的模型系列与规模，一站查看公开权重以及可复核的 Common-8 通用保持率、专家吸收率与 16K 思考推理评测。">Explore published model series and scales with open weights alongside verified Common-8 retention, specialist absorption, and 16K thinking-mode reasoning.</p></div><a class="button" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="查看模型合集 ↗">View collection ↗</a></div>
+      <div class="series-select"><label for="release-series" data-zh="已发布系列">Released series</label><select id="release-series" aria-label="Released series"></select><span class="series-count" id="series-count"></span></div>
+      <div class="series-setting-grid" id="series-settings"></div>
+      <p class="series-note" data-zh="Domain-Mix 16-in-1 为通用与垂类旗舰系列，General-10in1 为通用主推系列。后续将持续发布更多基座架构与参数规模。">Domain-Mix 16-in-1 is our General + Vertical flagship. General-10in1 is our recommended general series. More base architectures and scales will follow.</p>
+      <div class="series-notice" id="series-notice" hidden></div>
+      <div class="cards" id="model-cards"></div>
+      <div id="evaluation" class="models-eval-block">
+        <div class="eval-subhead"><div><p class="eyebrow" data-zh="交互式评测">Evaluation explorer</p><h3 data-zh="交互式评测明细">Interactive benchmark breakdown</h3><p><span id="eval-series-name"></span> · <span data-zh="切换模型规模，查看通用保持率、专家吸收率和思考模式推理能力。所有分数及覆盖情况均来自对应模型卡。">Switch scales to inspect general retention, specialist absorption, and thinking-mode reasoning. Scores and coverage follow the corresponding model cards.</span></p></div><div class="segment scale-control" aria-label="Evaluation model scale"></div></div>
+        <div class="chart-grid">
+          <article class="panel chart-card"><h3 class="chart-title" data-zh="Common-8 评测分数">Common-8 scores</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="group" aria-label="Base and merged benchmark scores"></svg></div></article>
+          <article class="panel chart-card"><h3 class="chart-title" data-zh="专家吸收率与 16K 推理">Specialist absorption &amp; 16K reasoning</h3><p class="chart-sub" data-zh="相对吸收率与绝对推理分数">Relative absorption and absolute reasoning scores</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="group" aria-label="Absorption and 16K thinking reasoning scores"></svg></div></article>
+        </div>
+        <div class="panel explorer">
+          <div class="tabs" role="tablist" aria-label="Evaluation breakdowns">
+            <button type="button" role="tab" id="tab-common" aria-controls="eval-panel" aria-selected="true" data-tab="common" data-zh="通用评测 (Common-8)">General Benchmarks</button>
+            <button type="button" role="tab" id="tab-llm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="llm" data-zh="LLM 专家吸收率">LLM Absorption</button>
+            <button type="button" role="tab" id="tab-mllm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="mllm" data-zh="MLLM 专家吸收率">MLLM Absorption</button>
+            <button type="button" role="tab" id="tab-reasoning" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="reasoning" data-zh="16K 思考推理">16K Thinking Reasoning</button>
+            <button type="button" role="tab" id="tab-roster" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="roster" data-zh="参与融合的专家">Participating Specialists</button>
+          </div>
+          <div class="tab-panel" id="eval-panel" role="tabpanel" aria-labelledby="tab-common" tabindex="0"></div>
+        </div>
+        <div class="definitions">
+          <div><h3 data-zh="Common-8 通用保持率 (M/B)">Common-8 Retention (M/B)</h3><p data-zh="四项 MLLM 与四项 LLM 评测中 100 × 融合模型 / 基座的等权平均值。">Mean of 100 × Merged / Base across four MLLM and four LLM benchmarks, with equal weight per benchmark.</p></div>
+          <div><h3 data-zh="专家吸收率 (M/E)">Specialist Absorption (M/E)</h3><p data-zh="仅统计至少一名参与专家超过基座的评测，计算 100 × 融合模型 / 最强正向专家的平均值。† 表示不纳入均值的评测。">Mean of 100 × Merged / MaxPositiveExpert over benchmarks where at least one participating specialist exceeds Base. † indicates an excluded benchmark.</p></div>
+          <div><h3 data-zh="16K 思考推理">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下计算 GPQA-Diamond、MATH-500 和 LiveCodeBench 的平均分。增益单位为百分点 (pp)。">Mean of GPQA-Diamond, MATH-500, and LiveCodeBench using <code>enable_thinking=True</code> and <code>max_tokens=16,384</code>. Gains are percentage points (pp).</p></div>
+        </div>
+        <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
       </div>
     </div>
   </section>
@@ -1315,39 +1260,35 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/wudi/model</code>
     </template>
   </section>
-  <section id="models">
+  <section id="radar">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="已发布模型档案">Released model archive</p><h2 data-zh="开放权重模型系列">Open-weight model series</h2><p data-zh="选择已发布的模型系列与规模，查看可复核的评测结果及公开权重。">Explore published model series and scales with verified benchmark results and open weights.</p></div><a class="button" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="查看模型合集 ↗">View collection ↗</a></div>
-      <div class="series-select"><label for="release-series" data-zh="已发布系列">Released series</label><select id="release-series" aria-label="Released series"></select><span class="series-count" id="series-count"></span></div>
-      <div class="series-setting-grid" id="series-settings"></div>
-      <p class="series-note" data-zh="Domain-Mix 16-in-1 为通用与垂类旗舰系列，General-10in1 为通用主推系列。后续将持续发布更多基座架构与参数规模。">Domain-Mix 16-in-1 is our General + Vertical flagship. General-10in1 is our recommended general series. More base architectures and scales will follow.</p>
-      <div class="series-notice" id="series-notice" hidden></div>
-      <div class="cards" id="model-cards"></div>
-    </div>
-  </section>
-  <section id="evaluation">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="交互式评测">Evaluation explorer</p><h2 data-zh="探索模型评测结果">Explore the benchmark results</h2><p><span id="eval-series-name"></span> · <span data-zh="切换模型规模，查看通用保持率、专家吸收率和思考模式推理能力。所有分数及覆盖情况均来自对应模型卡。">Switch scales to inspect general retention, specialist absorption, and thinking-mode reasoning. Scores and coverage follow the corresponding model cards.</span></p></div><div class="segment scale-control" aria-label="Evaluation model scale"></div></div>
-      <div class="chart-grid">
-        <article class="panel chart-card"><h3 class="chart-title" data-zh="Common-8 评测分数">Common-8 scores</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="group" aria-label="Base and merged benchmark scores"></svg></div></article>
-        <article class="panel chart-card"><h3 class="chart-title" data-zh="专家吸收率与 16K 推理">Specialist absorption &amp; 16K reasoning</h3><p class="chart-sub" data-zh="相对吸收率与绝对推理分数">Relative absorption and absolute reasoning scores</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="group" aria-label="Absorption and 16K thinking reasoning scores"></svg></div></article>
+      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><div class="radar-title">
+        <h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2>
+        <svg class="radar-scanner" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2dd4bf" stop-opacity="0"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".65"/></linearGradient></defs>
+          <g fill="none" stroke="#216360">
+            <circle cx="18" cy="18" r="16" fill="#08242c"/><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="6"/>
+            <path d="M2 18H34M18 2V34" stroke-opacity=".7"/>
+          </g>
+          <g class="radar-sweep"><path d="M18 18L4.14 10A16 16 0 0 1 18 2Z" fill="url(#sweep)"/><path d="M18 18V2" stroke="#5eead4"/></g>
+          <g class="radar-blips"><circle cx="18" cy="6" r="1.65"/><circle cx="24" cy="24" r="1.65"/><circle cx="8" cy="18" r="1.65"/></g>
+        </svg>
+      </div><p id="radar-subtitle"></p></div></div>
+      <div class="panel radar-panel">
+        <div class="radar-row"><span class="radar-label" data-zh="模态">Modality</span><div class="segment" id="radar-modality" aria-label="Modality"></div></div>
+        <div class="radar-row"><span class="radar-label" data-zh="类别">Category</span><div class="segment" id="radar-tier" aria-label="Category"></div></div>
+        <div class="radar-row base-row"><span class="radar-label" data-zh="基座系列">Base Backbone</span><div class="segment base-filters" id="radar-base" aria-label="Base Backbone"></div></div>
+        <div class="radar-row"><span class="radar-label" data-zh="任务领域">Domain</span><div class="chip-list" id="radar-domains" aria-label="Domain"></div></div>
       </div>
-      <div class="panel explorer">
-        <div class="tabs" role="tablist" aria-label="Evaluation breakdowns">
-          <button type="button" role="tab" id="tab-common" aria-controls="eval-panel" aria-selected="true" data-tab="common" data-zh="通用评测 (Common-8)">General Benchmarks</button>
-          <button type="button" role="tab" id="tab-llm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="llm" data-zh="LLM 专家吸收率">LLM Absorption</button>
-          <button type="button" role="tab" id="tab-mllm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="mllm" data-zh="MLLM 专家吸收率">MLLM Absorption</button>
-          <button type="button" role="tab" id="tab-reasoning" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="reasoning" data-zh="16K 思考推理">16K Thinking Reasoning</button>
-          <button type="button" role="tab" id="tab-roster" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="roster" data-zh="参与融合的专家">Participating Specialists</button>
-        </div>
-        <div class="tab-panel" id="eval-panel" role="tabpanel" aria-labelledby="tab-common" tabindex="0"></div>
+      <div class="radar-controls">
+        <label class="search"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="radar-search" aria-label="Search specialists" placeholder="Search model, domain, benchmark" data-zh-placeholder="搜索模型、领域或评测基准"></label>
+        <label class="radar-label" for="radar-sort" data-zh="排序">Sort</label><select id="radar-sort"><option value="dl30" data-zh="30 天下载量">30d Downloads</option><option value="likes" data-zh="点赞数">Likes</option></select>
+        <div class="segment" id="radar-view" aria-label="View"></div>
       </div>
-      <div class="definitions">
-        <div><h3 data-zh="Common-8 通用保持率 (M/B)">Common-8 Retention (M/B)</h3><p data-zh="四项 MLLM 与四项 LLM 评测中 100 × 融合模型 / 基座的等权平均值。">Mean of 100 × Merged / Base across four MLLM and four LLM benchmarks, with equal weight per benchmark.</p></div>
-        <div><h3 data-zh="专家吸收率 (M/E)">Specialist Absorption (M/E)</h3><p data-zh="仅统计至少一名参与专家超过基座的评测，计算 100 × 融合模型 / 最强正向专家的平均值。† 表示不纳入均值的评测。">Mean of 100 × Merged / MaxPositiveExpert over benchmarks where at least one participating specialist exceeds Base. † indicates an excluded benchmark.</p></div>
-        <div><h3 data-zh="16K 思考推理">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下计算 GPQA-Diamond、MATH-500 和 LiveCodeBench 的平均分。增益单位为百分点 (pp)。">Mean of GPQA-Diamond, MATH-500, and LiveCodeBench using <code>enable_thinking=True</code> and <code>max_tokens=16,384</code>. Gains are percentage points (pp).</p></div>
-      </div>
-      <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
+      <p class="radar-count" id="radar-count" aria-live="polite"></p>
+      <div class="specialist-grid" id="radar-results"></div>
+      <div class="radar-pagination" id="radar-pages"></div>
+      <p class="note" data-zh="下载量、点赞数、许可证和评测备注来自公开 HuggingFace 元数据快照。点击模型仓库查看当前元数据与许可条款。">Downloads, likes, licenses, and benchmark notes are from a public HuggingFace metadata snapshot. Open each repository for current metadata and license terms.</p>
     </div>
   </section>
 </main>
@@ -9494,7 +9435,7 @@ const staticTranslations = [...document.querySelectorAll("[data-zh],[data-zh-htm
 const ariaTranslations = {
   "Main navigation":"主导航","Uni-merge home":"Uni-merge 主页","Language":"语言","Chinese":"中文",
   "Interactive fusion diagram":"交互融合示意图","Scrollable fusion diagram":"可横向滑动的融合拓扑",
-  "Training-free merging workflow":"免训练融合流程","Modality":"模态","Category":"类别",
+  "Merging objectives":"融合目标","Modality":"模态","Category":"类别",
   "Scale":"模型规模","Base Backbone":"基座系列","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
   "Agent workflow":"Agent 工作流","Merge examples":"融合示例","Bash command":"Bash 命令","Released series":"已发布模型系列",
   "Evaluation model scale":"评测模型规模","Evaluation breakdowns":"评测明细",
@@ -9565,28 +9506,6 @@ function watchMotion(element,update=()=>{},pauseClass="motion-paused"){
   document.addEventListener("visibilitychange",sync);
   reducedMotion.addEventListener("change",sync);
   sync();
-}
-
-function initFlywheel(){
-  const cards=[...document.querySelectorAll(".pipeline-grid .pipe-card")];
-  const loop=document.querySelector(".flywheel-loop");
-  let index=0,hovered=null,focused=null,playing=false,timer;
-  function sync(){
-    clearTimeout(timer);
-    index=hovered??focused??index;
-    cards.forEach((card,i)=>card.classList.toggle("flywheel-active",!reducedMotion.matches&&i===index));
-    loop.style.setProperty("--position",100*(index+.5)/cards.length+"%");
-    if(playing&&hovered===null&&focused===null){
-      timer=setTimeout(()=>{index=(index+1)%cards.length;sync();},1600);
-    }
-  }
-  cards.forEach((card,i)=>{
-    card.addEventListener("pointerenter",()=>{hovered=i;sync();});
-    card.addEventListener("pointerleave",()=>{hovered=null;sync();});
-    card.addEventListener("focus",()=>{focused=i;hovered=null;sync();});
-    card.addEventListener("blur",()=>{focused=null;sync();});
-  });
-  watchMotion($("engine"),active=>{playing=active;sync();});
 }
 
 const agentSteps=[
@@ -10927,7 +10846,7 @@ function initScrollReveal(){
       if(entry.isIntersecting)reveal(entry.target);
     }
   },{threshold:.05,rootMargin:"0px 0px -30px 0px"});
-  document.querySelectorAll("section:not(.hero) .section-head,.dual-goal-grid,.pipeline-grid,.method-viz,.chart-grid,.explorer").forEach(el=>{
+  document.querySelectorAll("section:not(.hero) .section-head,.dual-goal-strip,.method-viz,.chart-grid,.explorer").forEach(el=>{
     el.classList.add("reveal-up");
     if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in");
     else {
@@ -10989,7 +10908,7 @@ function initScrollNav(){
 function initSpotlight(){
   const fine=matchMedia("(hover: hover) and (pointer: fine)");
   function move(event){
-    const card=event.target.closest(".goal-card,.pipe-card,.release-card,.method-card,.model-card");
+    const card=event.target.closest(".goal-card,.release-card,.method-card,.model-card");
     if(!card)return;
     const rect=card.getBoundingClientRect();
     card.style.setProperty("--mx",event.clientX-rect.left+"px");
@@ -11016,7 +10935,6 @@ renderAll();
 initSegmentSliders();
 initRecipePlayback();
 initParallax();
-initFlywheel();
 watchMotion($("releases"));
 whenVisible($("release-feed"),()=>$("release-feed").classList.add("entered"));
 watchMotion($("radar"),undefined,"radar-paused");
