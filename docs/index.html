@@ -217,171 +217,192 @@ details > .details-content { padding: 12px; }
 .method-tags code { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; font-size: 11px; font-family: var(--mono); }
 .code-card { min-width: 0; border: 1px solid rgba(94,234,212,.24); border-radius: 14px; background: #070d1c; color: #dbeafe; overflow: hidden; }
 .code-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 15px; background: rgba(20,30,52,.9); }
-.code-head h3 { font-size: 13px; font-weight: 680; margin: 0; }
-:is(.copy, #qs-agent-copy) { color: var(--teal-deep); padding: 4px 10px; border: 1px solid rgba(94,234,212,.32); background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
-:is(.copy, #qs-agent-copy):hover { background: rgba(45,212,191,.12); }
+.code-head h4 { font-size: 13px; font-weight: 680; margin: 0; }
+.copy { color: var(--teal-deep); padding: 4px 10px; border: 1px solid rgba(94,234,212,.32); background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
+.copy:hover { background: rgba(45,212,191,.12); }
 pre { margin: 0; padding: 17px; overflow: auto; max-height: 410px; font-size: 12px; font-family: var(--mono); line-height: 1.65; tab-size: 2; }
 code { font-family: var(--mono); }
 .lead code, .definitions code { color:#bae6fd; background:rgba(56,189,248,.09); border:1px solid rgba(56,189,248,.16); border-radius:5px; padding:1px 4px; font-size:.88em; }
 /* Quick Start */
 #quickstart .section-head p { max-width:94ch; }
 #quickstart h2 { text-wrap:balance; }
+#quickstart .section-head { margin-bottom:22px; }
+.qs-step { scroll-margin-top:8px; }
+.qs-step + .qs-step { margin-top:28px; }
+.qs-step-head { display:flex; align-items:center; gap:8px 12px; margin-bottom:12px; }
+.qs-step-head h3 { font-size:18px; line-height:1.35; margin:0; letter-spacing:-.02em; }
+.qs-step-badge {
+  flex:none; padding:4px 8px; border:1px solid rgba(45,212,191,.3); border-radius:6px;
+  background:var(--teal-soft); color:var(--teal-deep); font:700 11px/1.4 var(--mono); letter-spacing:.05em;
+}
+.qs-step-links { margin-left:auto; display:flex; gap:18px; font-size:13px; font-weight:600; }
+.qs-agent-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:14px; align-items:stretch; }
+#agent-code-card { display:grid; grid-template-rows:auto minmax(0,1fr); min-height:320px; }
+#agent-code-card .code-head { padding:7px 13px; }
+#agent-tabs { flex:1; }
+#agent-tabs button { flex:auto; padding:6px 4px; font-family:var(--sans); }
+#agent-code-card pre {
+  align-self:stretch; align-content:safe center; padding:14px 18px; overflow-wrap:anywhere; white-space:pre-wrap;
+  font-size:13px; line-height:2.15; contain:size;
+}
+#agent-code-card pre:has(#agent-prompt) { font-size:12px; line-height:1.55; }
+#agent-code-card pre::first-line { color:var(--cyan); }
+#quickstart pre { scrollbar-color:var(--line-strong) transparent; }
+#quickstart pre:focus-visible { outline:2px solid var(--cyan); outline-offset:-2px; }
+#quickstart .copy { min-width:66px; }
 #qs-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch; margin-bottom:12px; }
-#qs-tabs button { padding:10px 2px; font-size:14px; line-height:1.45; }
+#qs-tabs button { padding:7px 6px; font-size:14px; line-height:1.45; }
 #qs-tabs button:hover { color:var(--ink); }
-#qs-tabs small { display:block; color:var(--muted); font:500 12px/1.5 var(--sans); }
+#qs-tabs small { color:var(--muted); font:500 12px/1.5 var(--sans); margin-left:10px; }
 #qs-tabs [aria-pressed=true] small { color:var(--ink-2); }
 .qs-stage {
-  position:relative; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:16px;
+  position:relative; overflow:hidden; display:grid; grid-template-columns:.96fr 1.04fr; gap:14px; padding:14px;
   background:radial-gradient(ellipse at 25% 45%,rgba(34,211,238,.09),transparent 54%),var(--surface);
 }
 #qs-progress {
   position:absolute; inset:0 0 auto; height:2px; transform-origin:left; transform:scaleX(0);
   background:linear-gradient(90deg,var(--teal),var(--cyan),var(--violet)); box-shadow:0 0 10px var(--cyan);
 }
-#quickstart.motion-paused #qs-progress { visibility:hidden; }
+#qs-recipes.motion-paused #qs-progress { visibility:hidden; }
 .qs-flow {
-  display:flex; flex-direction:column; justify-content:space-between; padding:16px 18px; gap:14px;
+  display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px; gap:8px;
   min-width:0; border:1px solid var(--line); border-radius:14px;
   background:radial-gradient(circle,rgba(148,163,184,.15) 1px,transparent 1px) center/16px 16px,rgba(4,7,15,.3);
 }
 .qs-flow-head, #qs-flow-badges { display:flex; align-items:center; gap:7px; }
-.qs-flow-head { justify-content:space-between; min-height:54px; }
-#qs-flow-live { display:flex; align-items:center; gap:9px; color:var(--teal-deep); font:700 11px/1.5 var(--mono); letter-spacing:.07em; }
+.qs-flow-head { justify-content:space-between; min-height:26px; }
+.qs-flow-head h4 { margin:0; font-size:17px; line-height:1.3; white-space:nowrap; }
+#qs-flow-live { display:inline-flex; align-items:center; gap:8px; color:var(--teal-deep); font:700 12px/1.5 var(--mono); vertical-align:middle; }
 #qs-flow-live::before { content:""; width:7px; height:7px; background:var(--emerald); border-radius:50%; box-shadow:0 0 9px var(--emerald); animation:qsPulse 2.4s ease-in-out infinite; }
-#quickstart.motion-paused #qs-flow-live::before { animation-play-state:paused; }
-#qs-flow-name { margin:3px 0 0; font-size:23px; line-height:1.25; letter-spacing:-.02em; }
+#qs-recipes.motion-paused #qs-flow-live::before { animation-play-state:paused; }
 #qs-flow-badges span {
-  padding:4px 9px; border-radius:20px; border:1px solid var(--line-strong); background:rgba(17,29,51,.85);
+  padding:3px 9px; border-radius:20px; border:1px solid var(--line-strong); background:rgba(17,29,51,.85);
   color:var(--ink-2); font-size:11.5px; font-weight:650; white-space:nowrap;
 }
 #qs-flow-badges span:first-child { color:var(--teal-deep); background:var(--teal-soft); border-color:rgba(45,212,191,.3); }
 #qs-flow-badges span:nth-child(2) { color:#c4b5fd; border-color:rgba(167,139,250,.35); }
-.qs-flow-canvas { flex:1; display:grid; place-items:center; }
-#qs-flow-svg { display:block; width:100%; max-width:700px; font-size:15px; font-weight:650; fill:var(--ink); }
-#qs-flow-svg .qs-secondary { fill:var(--ink-2); font-size:13px; font-weight:500; }
+.qs-flow-canvas { display:grid; place-items:center; }
+#qs-flow-svg { display:block; width:100%; max-width:700px; font-size:13.5px; font-weight:650; fill:var(--ink); }
+#qs-flow-svg .qs-secondary { fill:var(--ink-2); font-size:11.5px; font-weight:500; }
 #qs-flow-svg .qs-label { font:700 12px var(--mono); letter-spacing:1px; text-transform:uppercase; }
-#qs-flow-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+#qs-flow-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .qs-stat {
   --accent:var(--blue);
-  display:grid; align-content:center; gap:4px; padding:10px 13px; min-height:94px;
-  border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,rgba(21,36,60,.9),rgba(8,15,31,.92));
-  font-size:12px; line-height:1.4; color:var(--muted); overflow-wrap:anywhere;
+  display:grid; align-content:center; gap:2px; padding:7px 9px; min-height:48px;
+  border:1px solid var(--line); border-radius:9px; background:linear-gradient(145deg,rgba(21,36,60,.9),rgba(8,15,31,.92));
+  font-size:12px; line-height:1.35;
 }
 .qs-stat:nth-child(2) { --accent:var(--teal-deep); }
 .qs-stat:nth-child(3) { --accent:#c4b5fd; }
 .qs-stat.qs-free { --accent:var(--emerald); }
 .qs-stat span { color:var(--accent); font-weight:650; }
-.qs-stat strong { color:var(--ink); font-size:16px; letter-spacing:-.015em; }
+.qs-stat strong { color:var(--ink); font-size:14px; letter-spacing:-.015em; }
 .qs-stat.qs-free strong { color:var(--emerald); }
-.qs-stat small { font:500 11.5px/1.4 var(--mono); }
 .qs-dot { filter:drop-shadow(0 0 4px currentColor); animation:qsSignal 1.7s ease-in-out infinite; }
 .qs-pulse { animation:qsPulse 2s ease-in-out infinite; }
 @keyframes qsSignal {
   from { transform:translateY(0); opacity:0; }
   20%,80% { opacity:1; }
-  to { transform:translateY(44px); opacity:0; }
+  to { transform:translateY(16px); opacity:0; }
 }
 @keyframes qsPulse { 0%,60%,100% { opacity:.35; } 24% { opacity:1; } }
-#quickstart.motion-paused :is(.qs-dot,.qs-pulse,#qs-cli-code span) { animation-play-state:paused; }
+#qs-recipes.motion-paused :is(.qs-dot,.qs-pulse,#qs-cli-code span) { animation-play-state:paused; }
 #qs-code-card { container-type:inline-size; display:flex; flex-direction:column; }
 #qs-specs {
-  margin:0; padding:10px 16px; display:grid; grid-template-columns:auto 1fr; gap:5px 14px; align-content:space-evenly;
-  min-height:186px; color:var(--ink-2); background:var(--surface); font-size:12.5px; line-height:1.5;
+  margin:0; padding:9px 13px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; flex:1; align-content:space-evenly;
+  color:var(--ink-2); background:var(--surface); font-size:12px; line-height:1.4;
 }
 #qs-specs dt { font-weight:700; color:var(--teal-deep); }
 #qs-specs dd { margin:0; overflow-wrap:anywhere; }
 #qs-specs .qs-anchor { color:#c4b5fd; }
 #qs-specs .qs-free { color:var(--emerald); font-weight:700; }
-#qs-code-card .code-head { padding:7px 15px; border-top:1px solid var(--line); }
+#qs-code-card .code-head { padding:7px 13px; border-top:1px solid var(--line); }
 #qs-badge { font-family:var(--mono); color:var(--teal-deep); }
-#qs-code-card pre { height:248px; padding:10px 16px; line-height:1.4; scrollbar-color:var(--line-strong) transparent; }
-#qs-code-card pre:has(+ .is-free) { padding-block:22px; font-size:13px; line-height:1.9; }
-#qs-code-card pre:focus-visible { outline:2px solid var(--cyan); outline-offset:-2px; }
+#qs-code-card pre { height:248px; padding:10px 13px; font-size:11.5px; line-height:1.4; align-content:safe center; }
+/* Fit the 16-line loop and distribute shorter commands within the same viewport. */
+#qs-cli-code { display:block; }
+#qs-cli-code[data-method="modulefit"] { line-height:1.7; }
+#qs-cli-code[data-method="wudi"] { line-height:2.2; }
+@container (min-width:550px) {
+  #qs-cli-code[data-method="cads-flow"] { line-height:1.22; }
+  #qs-cli-code[data-method="cads-flow"] span:nth-child(2) { letter-spacing:-.65px; }
+}
 #qs-cli-code span { display:inline-block; vertical-align:top; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; animation:qsLine .22s ease-out backwards; }
 #qs-cli-code b { color:#7dd3fc; font-weight:500; }
 #qs-cli-code .qs-comment { color:var(--muted); }
 @keyframes qsLine { from { opacity:0; transform:translateY(4px); } }
-#qs-agent-box {
-  --accent:var(--teal-deep);
-  margin:0 12px 12px; padding:10px 12px; border:1px solid rgba(34,211,238,.32); border-radius:10px;
-  background:linear-gradient(115deg,rgba(8,145,178,.14),rgba(139,92,246,.1)),rgba(9,17,34,.88);
-  font-size:12px; line-height:1.5; overflow-wrap:anywhere; align-content:center;
-  min-height:172px;
-}
-#qs-agent-box.is-free {
-  --accent:var(--emerald); border-color:rgba(52,211,153,.4);
-  background:linear-gradient(115deg,rgba(16,185,129,.14),rgba(56,189,248,.07));
-}
-.qs-agent-head, .qs-agent-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; }
-#qs-agent-title { color:var(--accent); font-size:13px; line-height:1.35; margin:0; flex:1 1 220px; text-wrap:balance; }
-.qs-agent-actions { font-size:11.5px; font-weight:650; }
-.qs-agent-actions a { white-space:nowrap; }
-.qs-agent-actions a:first-of-type { color:#c4b5fd; }
-#qs-agent-copy { padding:4px 7px; min-width:130px; font-size:11.5px; }
-#qs-agent-box dl {
-  display:grid; grid-template-columns:auto 1fr; gap:6px 10px; margin:8px 0 0; padding-top:8px;
-  border-top:1px solid var(--line);
-}
-#qs-agent-box dt { color:var(--accent); font-weight:650; }
-#qs-agent-box dd { margin:0; color:var(--ink); }
-#qs-agent-cli { color:#bae6fd; font-size:11.5px; user-select:all; }
 #qs-tip {
-  margin:0; padding:10px 15px; border-top:1px solid var(--line); background:var(--surface);
-  color:var(--ink-2); font-size:12.5px; min-height:62px; align-content:center; overflow-wrap:anywhere;
+  margin:0; padding:8px 13px; border-top:1px solid var(--line); background:var(--surface);
+  color:var(--ink-2); font-size:12px; line-height:1.5; min-height:36px; align-content:center; overflow-wrap:anywhere;
 }
 #qs-tip::before { content:"✦"; color:var(--warm); margin-right:8px; }
 #qs-tip code, #qs-specs code { color:#bae6fd; font-size:.95em; }
-/* Reserve room for the longest four-row summary, prompt and tip across tabs. */
-@container (max-width:605px) {
-  #qs-specs { min-height:224px; }
-  #qs-agent-box { min-height:224px; }
-  #qs-tip { min-height:82px; }
+/* Allow for wrapped specs and tips without moving the command between recipes. */
+@container (max-width:560px) {
+  #qs-specs { min-height:116px; }
+}
+@container (max-width:540px) {
+  #qs-specs { min-height:134px; }
+  #qs-tip { min-height:54px; }
+}
+@container (max-width:465px) {
+  #qs-specs { min-height:150px; }
+}
+@container (max-width:410px) {
+  #qs-specs { min-height:174px; }
+  #qs-tip { min-height:56px; }
+}
+@container (max-width:340px) {
+  #qs-specs { min-height:204px; }
+  #qs-tip { min-height:74px; }
+}
+@media (max-width:1200px) {
+  #qs-tabs small { display:block; margin-left:0; }
+  #agent-tabs button { font-size:11px; }
+  #agent-code-card pre { font-size:12px; line-height:1.8; }
 }
 @media (max-width:1000px) {
-  .qs-stage { grid-template-columns:minmax(0,1fr); }
+  .qs-agent-grid,.qs-stage { grid-template-columns:minmax(0,1fr); }
+  #agent-code-card { min-height:0; height:300px; }
 }
-@media (min-width:1001px) and (max-width:1200px), (max-width:630px) {
-  .qs-flow { padding:12px 8px; gap:10px; }
-  .qs-flow-head { flex-direction:column; }
-  .qs-flow-head > div:first-child { display:flex; align-items:center; justify-content:space-between; width:100%; }
-  #qs-flow-name { font-size:18px; margin:0; }
-  #qs-flow-badges { width:100%; gap:5px; }
-  #qs-flow-badges span { flex:1; padding:3px 4px; text-align:center; font-size:11px; }
-  #qs-flow-stats { gap:5px; }
-  .qs-stat { padding:7px 3px; min-height:80px; font-size:11px; text-align:center; }
-  .qs-stat strong { font-size:clamp(12px,3.1vw,14px); }
-  .qs-stat small { font:500 10.5px/1.4 var(--sans); }
-}
-@media (max-width:389px) {
-  #qs-flow-live { font-size:10px; letter-spacing:.03em; gap:6px; }
-  #qs-flow-name { font-size:16px; }
-  #qs-flow-stats { grid-template-columns:1fr; }
-  .qs-stat { grid-template-columns:1fr 1.2fr minmax(96px,1.25fr); min-height:44px; padding:4px; align-items:center; }
+@media (max-width:760px) {
+  .qs-step-head { flex-wrap:wrap; gap:7px; }
+  .qs-step-head h3 { flex:1; font-size:15px; }
+  .qs-step-links { width:100%; font-size:12px; margin:0; }
+  #qs-tabs button { font-size:12px; }
+  #qs-tabs small { font-size:10px; }
 }
 @media (max-width:570px) {
-  #qs-tabs button { font-size:clamp(10px,2.9vw,13px); padding:6px 0; }
-  #qs-tabs button span { display:block; }
-  #qs-tabs small { white-space:normal; font-size:10px; line-height:1.3; margin-top:3px; min-height:2.6em; }
-  .qs-stage { padding:10px 0 0; gap:10px; }
-  .qs-flow { border:0; padding-block:11px; gap:11px; }
-  #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:280px; }
-  #qs-code-card pre { padding:12px; font-size:11px; height:250px; }
-  #qs-code-card pre:has(+ .is-free) { font-size:11px; line-height:1.8; }
-  #qs-agent-box { margin:0 8px 8px; padding:10px; min-height:260px; }
-  .qs-agent-actions { width:100%; }
-  #qs-agent-box dl { display:block; }
-  #qs-agent-box dd + dt { margin-top:6px; }
+  #quickstart .section-head h2 { font-size:25px; }
+  #quickstart .section-head p:not(.eyebrow) { font-size:14px; }
+  .qs-step-head h3 { font-size:14px; text-wrap:balance; }
+  .qs-step-badge { padding:3px 5px; font-size:10px; }
+  #agent-code-card .code-head { gap:5px; padding:6px; }
+  #agent-tabs { gap:1px; padding:2px; align-items:stretch; }
+  #agent-tabs button { white-space:normal; font-size:10.5px; padding:6px 2px; line-height:1.35; }
+  #quickstart .copy { min-width:50px; padding:4px; font-size:11px; }
+  #agent-code-card pre { font-size:11px; padding:11px; line-height:2.15; }
+  #agent-code-card pre:has(#agent-prompt) { font-size:11px; line-height:1.4; }
+  #qs-tabs button { font-size:clamp(10px,2.9vw,13px); padding:7px 0; }
+  #qs-tabs button span,#qs-tabs small { display:none; }
+  .qs-stage { padding:6px 0 0; gap:8px; }
+  .qs-flow { border:0; padding:6px; }
+  .qs-flow-head,#qs-flow-badges { gap:4px; }
+  .qs-flow-head h4 { font-size:13px; }
+  #qs-flow-live { font-size:10px; gap:5px; }
+  #qs-flow-svg { font-size:14.5px; }
+  #qs-flow-svg .qs-secondary { font-size:12.5px; }
+  #qs-flow-badges span { font-size:10px; padding:2px 5px; }
+  #qs-flow-stats { gap:4px; }
+  .qs-stat { padding:5px 2px; font-size:10.5px; text-align:center; }
+  .qs-stat strong { font-size:clamp(10px,2.85vw,12px); }
+  #qs-code-card pre { font-size:11px; padding:8px 11px; }
+  #qs-cli-code[data-method="modulefit"] { line-height:1.5; }
 }
-@media (max-width:374px) {
-  #qs-agent-box { min-height:318px; }
-  #qs-tip { min-height:102px; }
-}
-@media (max-width:359px) {
-  #qs-specs { min-height:332px; }
-}
-@media (max-width:350px) {
-  #qs-agent-box { min-height:336px; }
+@media (max-width:360px) {
+  #qs-flow-badges span:first-child { display:none; }
+  #qs-tabs button { font-size:9.5px; min-width:0; }
+  .qs-stat { min-height:56px; }
 }
 @media (prefers-reduced-motion:reduce) {
   #qs-progress,.qs-dot { display:none; }
@@ -757,33 +778,12 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .bench-domains .tag { padding-inline: 4px; }
   .research-card .research-heading { flex-direction: column; align-items: flex-start; }
 }
-.agent-pillars, .agent-workflow { display:grid; gap:15px; }
-.agent-pillars { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:20px; }
-.agent-pillars article { padding:19px; border-top:2px solid var(--accent); }
-.agent-pillars h3 { margin:0 0 8px; font-size:16px; color:var(--accent); }
-.agent-pillars p { margin:0; color:var(--ink-2); font-size:14px; }
-.agent-workflow { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.agent-workflow .code-card { display:flex; flex-direction:column; }
-.agent-workflow .code-head { min-height:62px; }
-.agent-workflow pre { white-space:pre-wrap; overflow-wrap:anywhere; flex:1; }
-.agent-workflow .release-links { padding:0 17px 16px; }
-#agent .section-head p { max-width:100ch; }
 @media (min-width:1001px) and (max-width:1340px) {
   .navlinks { gap:12px; }
   .navlinks a { font-size:12px; }
   .nav-actions .collection-nav { display:none; }
 }
 @media (min-width: 1001px) and (max-width: 1060px) { .nav { gap: 12px; } .navlinks { gap: 8px; } }
-@media (max-width:1000px) {
-  .agent-pillars, .agent-workflow { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .agent-workflow article:last-child { grid-column:1 / -1; }
-}
-@media (max-width:640px) {
-  .agent-pillars, .agent-workflow { grid-template-columns:1fr; gap:12px; }
-  .agent-pillars article { padding:15px; }
-  .agent-workflow .code-head { min-height:54px; }
-}
-
 /* Page motion */
 .scroll-progress { position:absolute; inset:auto 0 0; height:2.5px; background:linear-gradient(90deg,#2dd4bf,#38bdf8,#a78bfa); transform:scaleX(0); transform-origin:left; pointer-events:none; }
 .navlinks a.active { color:var(--teal-deep); box-shadow:0 2px var(--teal); }
@@ -799,13 +799,13 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .reveal-up.in, .reveal-up:focus-within, .reveal-up:target { opacity:1; transform:none; }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel) { position:relative; isolation:isolate; }
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel)::before {
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card) { position:relative; isolation:isolate; }
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card)::before {
     content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
     background:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(45,212,191,.09),transparent);
     opacity:0; transition:opacity .2s;
   }
-  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel):hover::before { opacity:1; }
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card):hover::before { opacity:1; }
 }
 
 /* Method comparison */
@@ -857,17 +857,13 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .pipe-card.flywheel-active::after { color:#abfff5; text-shadow:0 0 9px var(--cyan); animation:forward .8s ease-in-out infinite alternate; }
 @keyframes iconGlow { 50% { box-shadow:0 0 16px #2dd4bf52; } }
 @keyframes forward { to { transform:translateX(3px); } }
-.flywheel-loop,.agent-loop-track { text-align:center; font:600 12px/1.9 var(--mono); color:var(--ink-2); text-wrap:balance; }
+.flywheel-loop { text-align:center; font:600 12px/1.9 var(--mono); color:var(--ink-2); text-wrap:balance; }
 .flywheel-loop { margin-top:24px; }
-.agent-loop-track { margin:0 0 18px; }
 .loop-rail { position:relative; height:1px; margin:0 0 12px; background:linear-gradient(90deg,transparent,#2dd4bf75 10%,#38bdf888,#a78bfa88 90%,transparent); }
 .flywheel-loop .loop-rail::before {
   content:""; position:absolute; left:var(--position,10%); top:-3px; width:7px; height:7px; margin-left:-3.5px;
   background:#bcfff5; border-radius:50%; box-shadow:0 0 8px 2px var(--teal); transition:left .56s cubic-bezier(.26,.75,.25,1);
 }
-.agent-loop-track .loop-rail { overflow:hidden; height:3px; background-size:100% 1px; background-repeat:no-repeat; background-position:center; }
-.agent-loop-track .loop-rail::before { content:""; display:block; width:20%; height:100%; background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent); animation:signalGlide 4.8s linear infinite; }
-@keyframes signalGlide { from { transform:translateX(-100%); } to { transform:translateX(500%); } }
 
 /* Expert radar */
 .radar-title { display:flex; align-items:center; gap:12px; }
@@ -887,30 +883,36 @@ table td.num { font-family:var(--mono); font-size:12px; }
 @keyframes tagBreathe { 50% { box-shadow:0 0 11px #2dd4bf30,inset 0 0 6px #a78bfa20; } }
 
 /* Agent preview */
-.agent-terminal { margin-bottom:20px; overflow:hidden; background:linear-gradient(110deg,#081523,#070d1c); }
+.agent-terminal { min-width:0; display:flex; flex-direction:column; overflow:hidden; background:linear-gradient(110deg,#081523,#070d1c); }
 .term-head,.term-dots { display:flex; align-items:center; gap:12px; }
-.term-head { flex-wrap:wrap; padding:11px 20px; background:#94a3b80b; border-bottom:1px solid var(--line); font:600 13px/1.5 var(--mono); }
+.term-head { flex-wrap:wrap; padding:11px 16px; background:#94a3b80b; border-bottom:1px solid var(--line); font:600 13px/1.5 var(--mono); }
 .term-dots { gap:5px; }
 .term-dots i { width:7px; height:7px; background:var(--teal); border-radius:50%; opacity:.75; }
 .term-dots i:nth-child(2) { background:var(--blue); }
 .term-dots i:last-child { background:var(--violet); }
 .term-state { margin-left:auto; color:var(--cyan); background:#22d3ee10; border:1px solid #22d3ee45; font-size:11px; letter-spacing:.05em; border-radius:20px; padding:3px 10px; }
 .term-state.verified { color:var(--emerald); background:#34d39910; border-color:#34d39955; }
-.term-body { padding:18px 22px; display:grid; gap:12px; font:500 13px/1.7 var(--mono); overflow-wrap:anywhere; }
+.term-body { padding:14px 16px; display:grid; flex:1; align-content:space-between; gap:8px; font:500 12px/1.6 var(--mono); overflow-wrap:anywhere; }
 .term-body .pending { visibility:hidden; }
 .term-ready.running { position:relative; }
 .term-ready.running::after { position:absolute; left:0; top:0; visibility:visible; }
 .term-body .running::after { content:"▍"; color:var(--teal-deep); animation:blink .85s steps(2,end) infinite; }
+.term-result,.term-ready { text-wrap:balance; }
+.term-command.running::after { position:absolute; }
+@media (min-width:1360px) {
+  .term-command { font-size:11.5px; letter-spacing:-.1px; }
+}
 .term-command::first-letter { color:var(--cyan); }
 .term-result { color:var(--emerald); }
 .term-ready { color:#a5f3fc; font-weight:700; }
 @keyframes blink { 50% { opacity:.15; } }
 @media (max-width:760px) {
-  .flywheel-loop,.agent-loop-track { font-size:11px; }
-  .agent-loop-track span,.flywheel-loop span { display:inline-block; }
-  .term-head { gap:9px; padding:12px 14px; font-size:11.5px; }
-  .term-state { margin-left:auto; }
-  .term-body { padding:15px; font-size:11.5px; }
+  .flywheel-loop { font-size:11px; }
+  .flywheel-loop span { display:inline-block; }
+  .term-head { gap:6px; padding:10px; font-size:11px; }
+  .term-dots { display:none; }
+  .term-state { padding:2px 5px; font-size:10px; }
+  .term-body { padding:12px; font-size:11px; }
 }
 
 /* Interactive data */
@@ -940,10 +942,10 @@ table td.num { font-family:var(--mono); font-size:12px; }
 #releases.motion-paused :is(.ticker-live,.release-badge)::before,
 #releases.motion-paused .release-card.is-featured::after,
 .motion-paused :is(.hero-ambient i,.core-aura,.core-ring-1,.core-ring-2,.beam-anim,#core-ripple,.pipe-icon,.inhouse-tag),
-.motion-paused .topology::after,.motion-paused .pipe-card::after,.agent-loop-track.motion-paused .loop-rail::before,
+.motion-paused .topology::after,.motion-paused .pipe-card::after,
 .radar-paused .radar-scanner * { animation-play-state:paused; }
 @media (prefers-reduced-motion:reduce) {
-  .flywheel-loop .loop-rail::before,.agent-loop-track .loop-rail::before { display:none; }
+  .flywheel-loop .loop-rail::before { display:none; }
 }
 </style>
 </head>
@@ -976,7 +978,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <polygon points="20,12.2 25.4,20 20,27.8 14.6,20" fill="url(#navCoreFill)"/>
           <polygon points="20,12.2 25.4,20 20,20" fill="rgba(255,255,255,0.45)"/>
         </svg>Uni-merge</a>
-    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#research" data-zh="论文与基准">Research</a><a href="#agent" data-zh="Agent 一键融合">Auto-Merge Agent</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
+    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#research" data-zh="论文与基准">Research</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
     <div class="nav-actions"><div class="segment lang-switch" id="langSwitch" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button type="button" data-lang="zh" aria-pressed="false" aria-label="Chinese">ZH</button></div><a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a class="button primary collection-nav" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a></div>
   </nav>
 </header>
@@ -1159,68 +1161,58 @@ table td.num { font-family:var(--mono); font-size:12px; }
       </div>
     </div>
   </section>
-  <section id="agent" class="grid-bg">
+  <section id="quickstart" class="grid-bg">
     <div class="wrap">
-      <div class="section-head"><div>
-        <p class="eyebrow" data-zh="Agent 一键融合 · v1.1 生态闭环">ONE-CLICK AGENT MERGE · V1.1 ECOSYSTEM</p>
-        <h2 data-zh="从开源专家到统一权重，一键闭环融合">From Open Specialists to Unified Weights in One Workflow</h2>
-        <p data-zh="从开源权重出发，使用融合工具箱和九大领域校准数据包，让 Agent 完成专家筛选、协议审计、融合与导出验证。">Connect open weights, the merging toolkit and a 9-domain calibration pack. The Auto-Merge Agent takes you from specialist selection to a verified export.</p>
-      </div></div>
-      <div class="agent-pillars">
-        <article class="panel" style="--accent:var(--teal)">
-          <h3 data-zh="01 · 开源权重">01 · Open Weights</h3>
-          <p data-zh="直接使用已验证的 Domain-Mix 16-in-1 与 General-10in1 系列模型，覆盖 2B、4B 和 9B 三种规模。">Start with verified Domain-Mix 16-in-1 and General-10in1 checkpoints at 2B, 4B and 9B.</p>
-        </article>
-        <article class="panel" style="--accent:var(--blue)">
-          <h3 data-zh="02 · 融合工具箱">02 · Merging Toolkit</h3>
-          <p data-zh="从 CADS-Flow、CalibFlow 等 17 种基线中选择融合方法，严格核查权重和分词器。">Choose from 17 baselines including CADS-Flow and CalibFlow, with strict tensor and tokenizer audits.</p>
-        </article>
-        <article class="panel" style="--accent:var(--violet)">
-          <h3 data-zh="03 · 9 大领域校准数据包">03 · 9-Domain Calibration Pack</h3>
-          <p data-zh="用 prepare_calib.py 仅从训练集提取无答案提示并验证本地图像，避免引入测试集样本。">Use prepare_calib.py to extract answer-free prompts from training splits only and verify local images.</p>
-        </article>
-        <article class="panel" style="--accent:var(--warm)">
-          <h3 data-zh="04 · 一键融合 Agent">04 · Auto-Merge Agent</h3>
-          <p data-zh="用 auto_merge.py 发现同源专家、审计上游协议并生成命令，或通过 SKILL.md 交给编程助手执行。">Discover experts, audit upstream licenses and plan commands with auto_merge.py or delegate via SKILL.md.</p>
-        </article>
-      </div>
-      <div class="agent-loop-track">
-        <div class="loop-rail" aria-hidden="true"></div>
-        <span data-zh="01 开源权重 → 02 融合工具箱 →">01 Open Weights → 02 Toolkit →</span>
-        <span data-zh="03 九大领域校准 → 04 一键融合 Agent ↻">03 9-Domain Calib → 04 Auto-Merge Agent ↻</span>
-      </div>
-      <article class="panel agent-terminal" id="agent-terminal" aria-labelledby="term-title">
-        <div class="term-head">
-          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span id="term-title" data-zh="auto_merge.py · 一键融合实时执行流">auto_merge.py · Live Agent Workflow</span>
-          <span class="term-state" role="status" id="term-state"></span>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-zh="快速开始 · AGENT 与 4 大示例">QUICK START · AGENT &amp; 4 RECIPES</p>
+          <h2 data-zh="Agent 一键融合与 4 种融合示例">Auto-Merge Agent &amp; 4 Animated Recipes</h2>
+          <p data-zh="暂无校准数据？先用第一步 Auto-Merge Agent 自动审协议并准备无答案数据；已有数据可直接按第二步运行。">No calibration data yet? Start with Step 1 (Auto-Merge Agent) to audit licenses and build answer-free data. Already have data? Jump straight to Step 2.</p>
         </div>
-        <div class="term-body" id="term-body"></div>
-      </article>
-      <div class="agent-workflow">
-        <article class="code-card">
-          <div class="code-head"><h3 data-zh="1. 一键准备 9 大领域校准集">1. Prepare Calibration Data</h3><button class="copy" type="button" data-copy="agent-prepare" data-zh="复制">Copy</button></div>
-          <pre><code id="agent-prepare">python scripts/prepare_calib.py \
+        <a class="button" href="https://github.com/inclusionAI/Uni-merge#quick-start" data-zh="查看 GitHub 示例 ↗">GitHub Quick Start ↗</a>
+      </div>
+      <div id="agent" class="qs-step qs-agent-step">
+        <div class="qs-step-head">
+          <span class="qs-step-badge" data-zh="步骤 01">STEP 01</span>
+          <h3 data-zh="Auto-Merge Agent · 一键准备数据与融合规划">Auto-Merge Agent · Data Prep &amp; Planning</h3>
+          <div class="qs-step-links">
+            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md">SKILL.md ↗</a>
+            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/docs/CALIBRATION_DATA.md" data-zh="校准指南 ↗">Calibration Guide ↗</a>
+          </div>
+        </div>
+        <div class="qs-agent-grid">
+          <article class="panel agent-terminal" id="agent-terminal" aria-labelledby="term-title">
+            <div class="term-head">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="term-title" data-zh="auto_merge.py · 一键融合实时执行流">auto_merge.py · Live Agent Workflow</span>
+              <span class="term-state" role="status" id="term-state"></span>
+            </div>
+            <div class="term-body" id="term-body"></div>
+          </article>
+          <article id="agent-code-card" class="code-card">
+            <div class="code-head">
+              <div id="agent-tabs" class="segment" role="group" aria-label="Agent workflow">
+                <button type="button" aria-pressed="true" aria-controls="agent-prepare" data-zh="1. 准备校准集">1. Prepare Data</button>
+                <button type="button" aria-pressed="false" aria-controls="agent-plan" data-zh="2. 自动规划">2. Auto-Plan</button>
+                <button type="button" aria-pressed="false" aria-controls="agent-prompt" data-zh="3. Agent 提示词">3. Agent Prompt</button>
+              </div>
+              <button class="copy" type="button" data-copy="agent-prepare" data-zh="复制">Copy</button>
+            </div>
+            <pre tabindex="0"><code id="agent-prepare">python scripts/prepare_calib.py \
   --domains reasoning,code,ocr,gui,general_anchor \
   --samples 256 --out /abs/path/to/calib
 
 python scripts/prepare_calib.py \
   --validate /abs/path/to/calib/*.jsonl \
   --min-samples 256 --strict-answer-free</code></pre>
-        </article>
-        <article class="code-card">
-          <div class="code-head"><h3 data-zh="2. 自动规划与协议审计">2. Auto-Plan &amp; License Audit</h3><button class="copy" type="button" data-copy="agent-plan" data-zh="复制">Copy</button></div>
-          <pre><code id="agent-plan">python scripts/auto_merge.py plan \
+            <pre tabindex="0" hidden><code id="agent-plan">python scripts/auto_merge.py plan \
   --base Qwen/Qwen3.5-9B \
   --expert ocr=OpenTensorLab/Qwen3.5-9B-Signature \
   --expert code=Tesslate/OmniCoder-9B \
   --calib-dir /abs/path/to/calib \
   --gpus 0,1,2,3 \
   --output /abs/path/to/outputs/merged/model</code></pre>
-        </article>
-        <article class="code-card">
-          <div class="code-head"><h3 data-zh="3. 接入 Coding Agent 一键执行">3. Run via Coding Agent (SKILL.md)</h3><button class="copy" type="button" data-copy="agent-prompt" data-zh="复制">Copy</button></div>
-          <pre><code id="agent-prompt" data-zh="遵循 skills/unimerge-auto-merge/SKILL.md 与 docs/CALIBRATION_DATA.md：
+            <pre tabindex="0" hidden><code id="agent-prompt" data-zh="遵循 skills/unimerge-auto-merge/SKILL.md 与 docs/CALIBRATION_DATA.md：
 - 基座：[Qwen/Qwen3.5-9B 或本地路径]
 - 专家与重点：ocr=[路径]（文档/表格 OCR）、gui=[路径]（桌面/网页定位）、code=[路径]（编程）
 - 数据：[Agent 自动找公开 train 集 / 混合自备 JSONL]
@@ -1233,71 +1225,42 @@ python scripts/prepare_calib.py \
 - Method: calibflow (--lambda-gen 1.0), 256 samples/expert, GPUs 0,1,2,3
 
 Audit licenses, source answer-free train-only calibration sets + general_anchor via the 6-angle protocol, show an Expert Data & Anti-Leakage Table, run --validate & --dry-run, and pause for review.</code></pre>
-          <div class="release-links">
-            <span data-zh="适用于 Antigravity、Claude Code、Codex 和 OpenClaw">For Antigravity, Claude Code, Codex and OpenClaw</span>
-            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/docs/CALIBRATION_DATA.md" data-zh="校准指南 ↗">Calibration guide ↗</a>
-            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md" data-zh="查看 SKILL.md ↗">View SKILL.md ↗</a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section id="quickstart">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow" data-zh="快速开始 · 四大融合示例">Quick Start · 4 Examples</p>
-          <h2 data-zh="动画演示 4 种典型融合用法">Run Uni-merge in 4 Animated Recipes</h2>
-          <p data-zh="跟随 GitHub 快速开始示例，对比 CADS-Flow、CalibFlow、ModuleFit 和 WUDI 的融合流程。">Explore CADS-Flow, CalibFlow, ModuleFit and WUDI from the GitHub Quick Start.</p>
+          </article>
         </div>
-        <a class="button" href="https://github.com/inclusionAI/Uni-merge#quick-start" data-zh="查看 GitHub 示例 ↗">GitHub Examples ↗</a>
       </div>
-      <div id="qs-tabs" class="segment" role="group" aria-label="Merge examples">
-        <button type="button" aria-pressed="true"><span>01 · </span>CADS-Flow<small data-zh="自研轻量单轮">Specialist-Only</small></button>
-        <button type="button" aria-pressed="false"><span>02 · </span>CalibFlow<small data-zh="自研完整旗舰">Flagship · Anchor</small></button>
-        <button type="button" aria-pressed="false"><span>03 · </span>ModuleFit<small data-zh="自研分层拟合">Hierarchical FP64</small></button>
-        <button type="button" aria-pressed="false"><span>04 · </span>WUDI<small data-zh="免数据全参">Data-Free · Full Param</small></button>
-      </div>
-      <div class="panel qs-stage">
-        <div id="qs-progress" aria-hidden="true"></div>
-        <div class="qs-flow">
-          <div class="qs-flow-head">
-            <div>
-              <div id="qs-flow-live"></div>
-              <h3 id="qs-flow-name"></h3>
-            </div>
-            <div id="qs-flow-badges"></div>
-          </div>
-          <div class="qs-flow-canvas">
-            <svg id="qs-flow-svg" viewBox="0 0 560 482" role="img" aria-labelledby="qs-title qs-description"></svg>
-          </div>
-          <div id="qs-flow-stats"></div>
+      <div id="qs-recipes" class="qs-step">
+        <div class="qs-step-head">
+          <span class="qs-step-badge" data-zh="步骤 02">STEP 02</span>
+          <h3 data-zh="4 种典型融合用法动画演示">4 Animated Merging Recipes</h3>
         </div>
-        <article id="qs-code-card" class="code-card">
-          <dl id="qs-specs"></dl>
-          <div class="code-head">
-            <h3 id="qs-badge"></h3>
-            <button class="copy" type="button" data-copy="qs-cli-code" data-zh="复制">Copy</button>
-          </div>
-          <pre tabindex="0" aria-label="Bash command"><code id="qs-cli-code"></code></pre>
-          <aside id="qs-agent-box" aria-labelledby="qs-agent-title">
-            <div class="qs-agent-head">
-              <h3 id="qs-agent-title"></h3>
-              <div class="qs-agent-actions">
-                <button id="qs-agent-copy" type="button" data-copy="qs-agent-prompt" data-zh="复制 Agent 提示词">Copy Agent Prompt</button>
-                <a href="https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md ↗</a>
-                <a href="#agent" data-zh="Agent 演示 ↑">Agent Demo ↑</a>
-              </div>
+        <div id="qs-tabs" class="segment" role="group" aria-label="Merge examples">
+          <button type="button" aria-pressed="true"><span>01 · </span>CADS-Flow<small data-zh="自研轻量单轮">Specialist-Only</small></button>
+          <button type="button" aria-pressed="false"><span>02 · </span>CalibFlow<small data-zh="自研完整旗舰">Flagship · Anchor</small></button>
+          <button type="button" aria-pressed="false"><span>03 · </span>ModuleFit<small data-zh="自研分层拟合">Hierarchical FP64</small></button>
+          <button type="button" aria-pressed="false"><span>04 · </span>WUDI<small data-zh="免数据全参">Data-Free · Full Param</small></button>
+        </div>
+        <div class="panel qs-stage">
+          <div id="qs-progress" aria-hidden="true"></div>
+          <div class="qs-flow">
+            <div class="qs-flow-head">
+              <h4><span id="qs-flow-live"></span> · <span id="qs-flow-name"></span></h4>
+              <div id="qs-flow-badges"></div>
             </div>
-            <dl>
-              <dt data-zh="Agent 对话调用">Agent Prompt</dt>
-              <dd id="qs-agent-prompt"></dd>
-              <dt data-zh="命令行直拉">1-Line CLI</dt>
-              <dd><code id="qs-agent-cli"></code></dd>
-            </dl>
-          </aside>
-          <p id="qs-tip"></p>
-        </article>
+            <div class="qs-flow-canvas">
+              <svg id="qs-flow-svg" viewBox="0 0 560 310" role="img" aria-labelledby="qs-title qs-description"></svg>
+            </div>
+            <div id="qs-flow-stats"></div>
+          </div>
+          <article id="qs-code-card" class="code-card">
+            <dl id="qs-specs"></dl>
+            <div class="code-head">
+              <h4 id="qs-badge"></h4>
+              <button class="copy" type="button" data-copy="qs-cli-code" data-zh="复制">Copy</button>
+            </div>
+            <pre tabindex="0" aria-label="Bash command"><code id="qs-cli-code"></code></pre>
+            <p id="qs-tip"></p>
+          </article>
+        </div>
       </div>
     </div>
     <template id="qs-commands">
@@ -9533,7 +9496,7 @@ const ariaTranslations = {
   "Interactive fusion diagram":"交互融合示意图","Scrollable fusion diagram":"可横向滑动的融合拓扑",
   "Training-free merging workflow":"免训练融合流程","Modality":"模态","Category":"类别",
   "Scale":"模型规模","Base Backbone":"基座系列","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
-  "Merge examples":"融合示例","Bash command":"Bash 命令","Released series":"已发布模型系列",
+  "Agent workflow":"Agent 工作流","Merge examples":"融合示例","Bash command":"Bash 命令","Released series":"已发布模型系列",
   "Evaluation model scale":"评测模型规模","Evaluation breakdowns":"评测明细",
   "Release category":"发布类别","Release highlights":"发布亮点","Merging method":"融合方法","Merging stage":"融合阶段",
   "Scrollable method diagram":"可横向滑动的融合原理图"
@@ -9557,9 +9520,9 @@ function applyStaticLanguage() {
 function setLanguage(lang) {
   // Translated sections above the visible content can change height by several screens.
   const header=document.querySelector(".topbar").offsetHeight;
-  const anchor=[$("agent-terminal"),$("mergebench-panel"),$("research")].find(el=>{
+  const anchor=[$("agent-terminal"),$("qs-recipes"),$("mergebench-panel"),$("research")].find(el=>{
     const rect=el.getBoundingClientRect();
-    return rect.bottom>header && rect.top<=(el.id==="agent-terminal"?innerHeight:header+80);
+    return rect.bottom>header && rect.top<=(el.closest("#quickstart")?innerHeight:header+80);
   });
   const before=anchor?.getBoundingClientRect().top;
   language=lang==="zh"?"zh":"en";
@@ -9649,6 +9612,20 @@ function renderTerminal(){
       '<div class="'+(command?'term-result':running?'term-ready running':'term-ready')+(pending?' pending':'')+'">'+esc(tr(en,zh))+'</div></div>';
   }).join("");
 }
+function initAgentTabs(){
+  const buttons=$("agent-tabs").querySelectorAll("button");
+  const copy=$("agent-code-card").querySelector(".copy");
+  buttons.forEach(button=>button.addEventListener("click",()=>{
+    buttons.forEach(tab=>{
+      const active=tab===button;
+      tab.setAttribute("aria-pressed",String(active));
+      $(tab.getAttribute("aria-controls")).parentElement.hidden=!active;
+    });
+    copy.dataset.copy=button.getAttribute("aria-controls");
+    resetCopyLabel(copy);
+    syncSegments();
+  }));
+}
 function initAgentTerminal(){
   let timer,playing=false;
   function advance(){
@@ -9660,7 +9637,6 @@ function initAgentTerminal(){
       timer=setTimeout(()=>{completedSteps=done?0:completedSteps+1;advance();},done?2400:1100);
     }
   }
-  watchMotion(document.querySelector(".agent-loop-track"));
   watchMotion($("agent-terminal"),active=>{playing=active;advance();});
 }
 
@@ -10661,21 +10637,20 @@ function renderEvaluation() {
   animate(panel);
 }
 function renderRecipeFlow(recipe,total) {
-  const {name,solver,method,badges,calibration}=recipe;
+  const {name,solver,method,badge,calibration}=recipe;
   const anchor=method==="calibflow",fit=method==="modulefit",free=method==="wudi";
   const teal="var(--teal-deep)",blue="var(--blue)",purple="#c4b5fd",green="var(--emerald)";
   const number=n=>String(n).padStart(2,"0");
-  $("qs-flow-live").textContent=tr("LIVE PIPELINE","实时流程")+" · "+number(recipeIndex+1)+" / "+number(total);
+  $("qs-flow-live").textContent=number(recipeIndex+1)+" / "+number(total);
   $("qs-flow-name").textContent=name;
-  $("qs-flow-badges").innerHTML=[tr("Full-Param","全参融合"),...badges].map(label=>`<span>${label}</span>`).join("");
+  $("qs-flow-badges").innerHTML=[tr("Full-Param","全参融合"),badge].map(label=>`<span>${label}</span>`).join("");
   const stats=[
-    [tr("Vision Tower","视觉层"),free?tr("All Experts","全员全参融合"):tr("MLLM Only","仅多模态专家"),
-      free?tr("with-vision full","with-vision"):"exclude_text_only"],
-    [tr("Language","语言主干"),tr("All K Experts","全部 K 个专家"),"LLM + MLLM"],
-    [tr("Calibration","校准开销"),...calibration,free?"qs-free":""]
+    [tr("Vision Tower","视觉层"),free?tr("All Experts","全员全参融合"):tr("MLLM Only","仅多模态专家")],
+    [tr("Language","语言主干"),tr("All K Experts","全部 K 个专家")],
+    [tr("Calibration","校准开销"),calibration,free?"qs-free":""]
   ];
-  $("qs-flow-stats").innerHTML=stats.map(([label,value,detail,accent=""])=>
-    `<div class="qs-stat ${accent}"><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`).join("");
+  $("qs-flow-stats").innerHTML=stats.map(([label,value,accent=""])=>
+    `<div class="qs-stat ${accent}"><span>${label}</span><strong>${value}</strong></div>`).join("");
   const inputs=anchor ? [
     [blue,tr("Shared Base","共享基座"),tr("K ≥ 2 Experts","K ≥ 2 个专家"),"LLM + MLLM"],
     [teal,tr("① Specialist","① 专家数据"),tr("16–256 / expert","16–256 条 / 专家"),tr("Default 256","默认 256")],
@@ -10695,141 +10670,120 @@ function renderRecipeFlow(recipe,total) {
     [teal,tr("Language Backbone","语言主干"),free?all:all+" (LLM + MLLM)",
       "M3-4V-7H17V-4M10-7V7M6 7H14"]
   ];
-  const policy="with-vision"+(anchor?tr(" · Frozen Base Carrier"," · 冻结基座载体"):
-    free?tr(" · Optional without-vision for text-only pools"," · 纯语言专家可选 without-vision"):"");
   const output=tr("Unified BF16 Checkpoint","统一 BF16 权重");
-  const detail=fit?tr("Powers 2B Flagship","用于 2B 旗舰"):free?tr("Full Vision + Language","视觉 + 语言全参权重"):"";
+  const detail=fit?tr("Domain-Mix 2B","用于 Domain-Mix 2B"):
+    anchor?tr("Frozen Base Carrier","冻结基座载体"):
+    free?tr("Full Vision + Language","视觉 + 语言全参权重"):tr("Single-pass merge","单轮闭式融合");
   const box=(x,y,w,h,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#0a1426" stroke="${color}" stroke-opacity=".5"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${color}" fill-opacity=".055"/>`;
   const signal=(x,y,color,delay)=>`<g transform="translate(${x} ${y})" color="${color}">
-    <path d="M0 0V44m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
+    <path d="M0 0V15m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
     <circle class="qs-dot" r="3" fill="currentColor" style="animation-delay:${delay}s"/></g>`;
   const stages=anchor?[tr("Pass 1","第 1 轮"),tr("Pass 2","第 2 轮")]:["Linear","Attn","FFN","Block"];
   function solverGraphic(){
     if(anchor||fit){
       const step=anchor?114:64;
-      return stages.map((label,i)=>`<g transform="translate(${412+(i-(stages.length-1)/2)*step} 237)">
+      return stages.map((label,i)=>`<g transform="translate(${412+(i-(stages.length-1)/2)*step} ${anchor?211:205})">
         <rect class="qs-pulse" x="-${step/2-6}" y="-15" width="${step-12}" height="30" rx="7" fill="#504085" style="animation-delay:${i*.4}s"/>
         <text y="5" font-size="13">${label}</text>
         ${i? `<text x="-${step/2}" y="5" fill="${purple}">→</text>`:""}</g>`).join("")+
-        (anchor?`<path class="qs-pulse" d="M355 219 C355 197 469 197 469 219 l-5-5 m5 5 5-5" fill="none" stroke="${purple}" stroke-width="2"/>`:"");
+        (anchor?`<path class="qs-pulse" d="M355 194 C355 175 469 175 469 194 l-5-5 m5 5 5-5" fill="none" stroke="${purple}" stroke-width="2"/>`:"");
     }
     // Two spectral bands converge in one pass. WUDI reduces task interference.
-    return [teal,purple].map((color,i)=>`<g transform="translate(0 ${i?464:0}) scale(1 ${i?-1:1})" stroke="${color}" fill="none">
-      <path d="M345 215 C382 195 402 ${free?266:215} 435 222 S477 232 521 ${free?210:232}" stroke-width="2"/>
-      ${Array.from({length:12},(_,j)=>`<path class="qs-pulse" d="M${350+j*15} 232v-${free?22-Math.sin(j)*11:26-j*2}" stroke-width="4" style="animation-delay:${j*.13}s"/>`).join("")}
+    return [teal,purple].map((color,i)=>`<g transform="translate(0 205) scale(1 ${i?-1:1})" stroke="${color}" fill="none">
+      <path d="M345 -17 C382 -30 402 ${free?28:-17} 435 -10 S477 0 521 ${free?-22:0}" stroke-width="2"/>
+      ${Array.from({length:12},(_,j)=>`<path class="qs-pulse" d="M${350+j*15} 0v-${free?18-Math.sin(j)*8:26-j*2}" stroke-width="4" style="animation-delay:${j*.13}s"/>`).join("")}
     </g>`).join("");
   }
   $("qs-flow-svg").innerHTML=`
     <title id="qs-title">${name} · ${tr("Merge pipeline","融合流程")}</title>
-    <desc id="qs-description">${inputs.map(row=>row.slice(1).join(", ")).join(". ")}. ${scope}. ${lanes.map(([,label,pool])=>label+" ← "+pool).join(". ")}. ${policy}. ${solver}. ${output} ${detail}</desc>
+    <desc id="qs-description">${inputs.map(row=>row.slice(1).join(", ")).join(". ")}. ${scope}. ${lanes.map(([,label,pool])=>label+" ← "+pool).join(". ")}. ${solver}. ${output} ${detail}</desc>
     <g text-anchor="middle">
       ${inputs.map(([color,label,line,extra],i)=>{
         const [x,width]=[[81,154],[251,162],[450,212]][i];
-        return `${box(x-width/2,4,width,72,color)}
-          ${free&&i===2?`<rect x="${x-62}" y="19" width="124" height="26" rx="13" fill="${green}" fill-opacity=".14"/>`:""}
-          <text x="${x}" y="${extra?30:38}" fill="${color}">${label}</text>
-          <text class="qs-secondary" x="${x}" y="${extra?49:59}">${line}</text>
-          ${extra?`<text class="qs-secondary" x="${x}" y="66">${extra}</text>`:""}
-          ${free&&i===2?"":signal(x,76,color,i*.12)}`;
+        return `${box(x-width/2,4,width,54,color)}
+          <text x="${x}" y="${extra?20:28}" fill="${color}">${label}</text>
+          <text class="qs-secondary" x="${x}" y="${extra?36:45}">${line}</text>
+          ${extra?`<text class="qs-secondary" x="${x}" y="50">${extra}</text>`:""}
+          ${free&&i===2?"":signal(x,58,color,i*.12)}`;
       }).join("")}
     </g>
     <g text-anchor="middle">
-      ${box(4,120,552,130,free?green:blue)}
-      <text x="280" y="145" font-size="17">${scope}</text>
+      ${box(4,74,552,82,free?green:blue)}
+      <text x="280" y="92" font-size="15">${scope}</text>
       ${lanes.map(([color,label,pool,icon],i)=>`
-        <g transform="translate(16 ${171+i*36})" text-anchor="start" fill="${color}">
-          <rect width="528" y="-15" height="30" rx="7" fill-opacity=".09"/>
+        <g transform="translate(16 ${110+i*27})" text-anchor="start" fill="${color}">
+          <rect width="528" y="-11" height="23" rx="6" fill-opacity=".09"/>
           <path d="${icon}" transform="translate(12 0)" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>
-          <text x="42" y="5" font-size="14">${label} <tspan x="222" font-size="18">←</tspan> <tspan x="260" fill="var(--ink)" font-weight="500">${pool}</tspan></text>
+          <text x="42" y="5">${label} <tspan x="207" font-size="17">←</tspan> <tspan x="244" fill="var(--ink)" font-weight="500">${pool}</tspan></text>
         </g>`).join("")}
-      <text x="280" y="241" class="qs-secondary">${policy}</text>
-      ${signal(280,250,purple,.55)}
+      ${signal(280,156,purple,.55)}
     </g>
-    <g text-anchor="middle" transform="translate(0 103)">
-      ${box(4,191,552,82,purple)}
-      <g text-anchor="start" transform="translate(30 0)">
-        <text y="219" fill="${purple}" class="qs-label">${name}</text>
-        <text y="242" font-size="${free?14:15}">${solver}</text>
-        ${free?`<text y="260" class="qs-secondary">${tr("Also supports","也可切换为")} optmerge</text>`:""}
+    <g text-anchor="middle">
+      ${box(4,172,552,66,purple)}
+      <g text-anchor="start" transform="translate(22 0)">
+        <text y="200" fill="${purple}" class="qs-label">${name}</text>
+        <text y="220">${solver}</text>
       </g>
       ${solverGraphic()}
-      ${signal(280,273,teal,1.1)}
+      ${signal(280,238,teal,1.1)}
     </g>
-    <g text-anchor="middle" transform="translate(0 124)">
-      ${box(113,296,334,58,teal)}
-      <path d="M133 319l13-6 13 6-13 6zM133 325l13 6 13-6M133 331l13 6 13-6" fill="none" stroke="${teal}" stroke-width="2"/>
-      <text x="290" y="${detail?320:330}" fill="${teal}" font-size="17">${output}</text>
-      ${detail?`<text x="290" y="340" class="qs-secondary">${detail}</text>`:""}
+    <g text-anchor="middle">
+      ${box(113,254,334,50,teal)}
+      <path transform="translate(134 279)" d="M0-6l13-6 13 6-13 6zM0 0l13 6 13-6M0 6l13 6 13-6" fill="none" stroke="${teal}" stroke-width="2"/>
+      <text x="290" y="276" fill="${teal}" font-size="15">${output}</text>
+      <text x="290" y="293" class="qs-secondary">${detail}</text>
     </g>`;
 }
 
 let recipeIndex=0;
 function renderRecipe(){
-  const models=tr('1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).',
-    '1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。');
-  const source=tr('Bring your own JSONLs, or use <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> to fetch &amp; validate.',
-    '自备 JSONL，或调用 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 自动获取并校验。');
-  const scope=tr('Full-parameter merging (vision + language, <code>with-vision</code>; vision layers use multimodal experts only via <code>exclude_text_only</code>).',
-    '全参融合（视觉 + 语言，<code>with-vision</code>；混融时视觉层仅用多模态专家 <code>exclude_text_only</code>）。');
+  const models=tr("1 Base + K ≥ 2 same-base experts (LLM / MLLM)","1 共享基座 + K ≥ 2 同基座专家（LLM / MLLM）");
+  const source=tr('Local JSONL or <a href="#agent">Step 1 · Auto-Merge Agent</a>',
+    '自备 JSONL，或用上方 <a href="#agent">步骤 01 · Auto-Merge Agent</a> 自动获取');
+  const scope=tr('Full-parameter (vision + language, <code>with-vision</code>; vision: <code>exclude_text_only</code>)',
+    '全参融合（视觉+语言，<code>with-vision</code>；视觉层 <code>exclude_text_only</code>）');
   const recipes=[
     {
       name:"CADS-Flow",method:"cads-flow",
-      badges:[tr("1-Pass","单轮闭式"),tr("Closed-Form","轻量高速")],
-      calibration:[tr("16–256 / expert","16–256 条/专家"),tr("1-Pass · Fast","单轮高速")],
-      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: profile my experts, auto-source 256 answer-free train samples/expert, validate with --strict-answer-free, and run cads-flow --dry-run.",
-        "遵循 skills/unimerge-auto-merge/SKILL.md：画像并审计专家协议，为各专家自动搜集 256 条无答案 train 校准集，执行 --strict-answer-free 校验后运行 cads-flow --dry-run。"),
-      cli:"python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib",
+      badge:tr("1-Pass","单轮闭式"),
+      calibration:tr("16–256 / expert","16–256 条/专家"),
       solver:tr("1-Pass Dual-Subspace Spectral Flow","单轮双子空间谱流"),
-      models:tr('1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM; 10-expert loop shown below).',
-        '1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM，下方以 10 专家循环为例）。'),
-      data:tr('Answer-free specialist JSONLs, 16–256 samples/expert (default 256; 192 for <code>General-10in1</code>).',
-        '各专家无答案校准 JSONL，每位专家 16–256 条（默认 256；复现 <code>General-10in1</code> 用 192 条）。'),
-      tip:tr("To reproduce General-10in1, add","复现 General-10in1 时添加")+" <code>--samples-per-expert 192</code>"
+      models:models+tr("; 10-expert loop","，下以 10 专家为例"),
+      data:tr("Answer-free specialist JSONLs (16–256/expert, default 256)","各专家无答案 JSONL（16–256 条/专家，默认 256）"),
+      tip:tr("General-10in1 uses","复现 General-10in1 时加")+" <code>--samples-per-expert 192</code>"
     },
     {
       name:"CalibFlow",method:"calibflow",
-      badges:[tr("2-Pass IRLS","两轮 IRLS"),tr("General Anchor","通用锚点")],
-      calibration:[tr("16–256 + Anchor","16–256 + 锚点"),"λ_gen = 1.0"],
-      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert + 256 general_anchor.jsonl, validate with --strict-answer-free, and run calibflow (--lambda-gen 1.0) --dry-run.",
-        "遵循 skills/unimerge-auto-merge/SKILL.md：自动搜集各专家 256 条无答案 train 集并构建 256 条 general_anchor.jsonl，校验 --strict-answer-free 后运行 calibflow (--lambda-gen 1.0) --dry-run。"),
-      cli:"python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib",
+      badge:tr("2-Pass IRLS","两轮 IRLS"),
+      calibration:tr("16–256 + Anchor","16–256 + 锚点"),
       solver:tr("2-Pass Smooth-tanh IRLS + Anchor","两轮平滑 tanh IRLS + 通用锚点"),
-      data:tr('① Specialist answer-free JSONLs (16–256/expert, default 256) + <span class="qs-anchor">② General anchor <code>--general-data</code> (16–256, default 256, mixed text + multimodal).</span>',
-        '① 专家无答案 JSONL（16–256 条/专家，默认 256）+ <span class="qs-anchor">② 通用锚点 <code>--general-data</code>（16–256 条，默认 256，文本 + 多模态混合）。</span>'),
-      source:tr('Bring your own JSONLs, or let <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> auto-source &amp; validate both.',
-        '两类数据均支持自备 JSONL，或由 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 一键获取并校验。'),
-      tip:tr("Reuse Gram matrices across λ sweeps with","扫描多个 λ 时，使用以下参数复用 Gram 矩阵")+" <code>--cads-gram-cache /tmp/gram_cache</code>"
+      data:tr('① Specialist JSONLs + <span class="qs-anchor">② General anchor --general-data (16–256 each)</span>',
+        '① 专家无答案 JSONL + <span class="qs-anchor">② 通用锚点 --general-data（各 16–256 条）</span>'),
+      tip:tr("Multi-λ sweep: add <code>--cads-gram-cache /tmp/gram_cache</code>",
+        "扫多个 λ 时可加 <code>--cads-gram-cache /tmp/gram_cache</code> 复用 Gram")
     },
     {
       name:"ModuleFit",method:"modulefit",
-      badges:[tr("4-Stage FP64","四级 FP64"),tr("2B Flagship","2B 旗舰")],
-      calibration:[tr("256 / expert","256 条/专家"),tr("4-Stage FP64","四级拟合")],
-      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert for my specialists, validate with --strict-answer-free, and run modulefit --dry-run.",
-        "遵循 skills/unimerge-auto-merge/SKILL.md：为各专家自动搜集 256 条无答案 train 校准集，校验 --strict-answer-free 后运行 modulefit --dry-run。"),
-      cli:"python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib",
+      badge:tr("4-Stage FP64","四级 FP64"),
+      calibration:tr("256 / expert","256 条/专家"),
       solver:tr("Hierarchical FP64 Fit","分层 FP64 拟合"),
-      data:tr('Answer-free specialist JSONLs, 256 samples/expert.',
-        '各专家无答案校准 JSONL，每位专家 256 条。'),
-      tip:tr("ModuleFit powers Domain-Mix 16-in-1 2B. For faster merges, try CADS-Flow or CalibFlow first.",
-        "用于 Domain-Mix 16-in-1 2B 权重。快速融合建议优先使用 CADS-Flow 或 CalibFlow。")
+      data:tr("Answer-free specialist JSONLs (256/expert)","各专家无答案 JSONL（256 条/专家）"),
+      tip:tr("Powers Domain-Mix 2B; try CADS-Flow / CalibFlow first for faster runs.",
+        "用于 Domain-Mix 2B；快速融合建议优先试 CADS-Flow / CalibFlow。")
     },
     {
       name:"WUDI",method:"wudi",
-      badges:[tr("Data-Free","免数据"),tr("0 Calib Files","0 校准文件")],
-      calibration:[tr("0 Samples","0 条样本"),tr("Data-Free","完全免数据")],
-      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: discover same-base specialists, audit upstream licenses, skip calibration data, and run full-param wudi (--parameter-scope with-vision) --dry-run.",
-        "遵循 skills/unimerge-auto-merge/SKILL.md：发现同基座专家并审计上游协议，跳过校准数据采集，直接运行全参 wudi (--parameter-scope with-vision) --dry-run。"),
-      cli:"python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit",
+      badge:tr("Data-Free","免数据"),
+      calibration:tr("0 Samples","0 条样本"),
       solver:tr("Data-Free Task-Interference Optimization","免数据任务干扰优化"),
-      data:tr('None · Data-Free (0 calibration files required).',
-        '无需校准数据（Data-Free，0 个校准文件）。'),
-      source:tr('No data required (optionally call <a href="#agent">Auto-Merge Agent</a> to discover same-base experts &amp; audit licenses).',
-        '无需准备数据（可选调用 <a href="#agent">Auto-Merge Agent</a> 发现同基座专家与审计协议）。'),
-      scope:tr('Full-parameter merging (vision + language, <code>with-vision</code>; switch to <code>without-vision</code> to lock Base vision for text-only pools).',
-        '全参融合（视觉 + 语言，<code>with-vision</code>；纯语言专家可切 <code>without-vision</code> 锁死视觉层）。'),
-      tip:tr("For language-only experts (Base vision untouched), use <code>--parameter-scope without-vision</code>; swap <code>--baseline optmerge</code> for OptMerge.",
-        "纯语言专家需锁死视觉层时改用 <code>--parameter-scope without-vision</code>；换 <code>--baseline optmerge</code> 可运行 OptMerge。")
+      data:tr("None · Data-Free (0 calibration files)","无需校准数据（Data-Free，0 文件）"),
+      source:tr('None required (optional <a href="#agent">Step 1 · Agent</a> for discovery)',
+        '无需准备（可用上方 <a href="#agent">步骤 01 · Agent</a> 发现专家与审协议）'),
+      scope:tr('Full-parameter (vision + language, <code>with-vision</code>; text-only: <code>without-vision</code>)',
+        '全参融合（视觉+语言，<code>with-vision</code>；纯语言可切 <code>without-vision</code>）'),
+      tip:tr("Swap <code>--baseline optmerge</code> for OptMerge; <code>without-vision</code> locks Base vision.",
+        "换 <code>--baseline optmerge</code> 跑 OptMerge；纯语言锁视觉切 <code>without-vision</code>。")
     }
   ];
   const recipe=recipes[recipeIndex];
@@ -10846,14 +10800,9 @@ function renderRecipe(){
   $("qs-specs").innerHTML=specs.map(([key,value,accent=""])=>
     `<dt class="${accent}">${key}</dt><dd class="${accent}">${value}</dd>`).join("");
   $("qs-badge").textContent=tr("Example ","示例 ")+(recipeIndex+1)+" · "+recipe.name;
-  $("qs-agent-box").classList.toggle("is-free",free);
-  $("qs-agent-title").textContent=free?
-    tr("Data-Free · Optional Agent Discovery & License Audit","免数据 · 仍可用 Agent 发现专家与审计协议"):
-    tr("No calibration data yet? Call Auto-Merge Agent","暂无校准数据？调用 Auto-Merge Agent 自动获取");
-  $("qs-agent-prompt").textContent=recipe.prompt;
-  $("qs-agent-cli").textContent=recipe.cli;
   $("qs-tip").innerHTML=recipe.tip;
   const code=$("qs-cli-code"),command=$("qs-commands").content.querySelector('[data-method="'+recipe.method+'"]').textContent;
+  code.dataset.method=recipe.method;
   // Keep newlines outside the animated spans so textContent is the original Bash.
   code.innerHTML=command.split("\n").map((line,i)=>{
     const html=esc(line).replace(/(^\s*|\()(--[\w-]+)/g,"$1<b>$2</b>");
@@ -10885,7 +10834,7 @@ function initRecipePlayback(){
   card.addEventListener("pointerleave",()=>{hovered=false;sync();});
   card.addEventListener("focusin",()=>{focused=true;sync();});
   card.addEventListener("focusout",event=>{focused=card.contains(event.relatedTarget);sync();});
-  watchMotion($("quickstart"),playing=>{active=playing;sync();});
+  watchMotion($("qs-recipes"),playing=>{active=playing;sync();});
 }
 
 function renderRelease() {
@@ -10940,7 +10889,8 @@ document.querySelector(".tabs").addEventListener("keydown",event=>{
   buttons[next].focus();buttons[next].click();
 });
 function resetCopyLabel(button) {
-  button.textContent=tr(button.id==="qs-agent-copy"?"Copy Agent Prompt":"Copy",button.dataset.zh);
+  clearTimeout(button.copyTimer);
+  button.textContent=tr("Copy",button.dataset.zh);
 }
 async function copyCode(button) {
   const value=$(button.dataset.copy).textContent;
@@ -10956,13 +10906,13 @@ async function copyCode(button) {
       try{copied=document.execCommand("copy");}finally{input.remove();}
     }
     if(!copied)throw new Error("Copy unavailable");
-    button.textContent=tr(button.id==="qs-agent-copy"?"Copied":"Copied!","已复制");
+    button.textContent=tr("Copied","已复制");
   }catch{
     const selection=window.getSelection(),range=document.createRange();
     range.selectNodeContents($(button.dataset.copy));selection.removeAllRanges();selection.addRange(range);
     button.textContent=tr("Selected","已选中");
   }
-  setTimeout(()=>resetCopyLabel(button),1800);
+  button.copyTimer=setTimeout(()=>resetCopyLabel(button),1800);
 }
 function initScrollReveal(){
   if(!canObserve||reducedMotion.matches)return ()=>{};
@@ -10977,7 +10927,7 @@ function initScrollReveal(){
       if(entry.isIntersecting)reveal(entry.target);
     }
   },{threshold:.05,rootMargin:"0px 0px -30px 0px"});
-  document.querySelectorAll("section:not(.hero) .section-head,.dual-goal-grid,.pipeline-grid,.method-viz,.agent-pillars,.chart-grid,.explorer").forEach(el=>{
+  document.querySelectorAll("section:not(.hero) .section-head,.dual-goal-grid,.pipeline-grid,.method-viz,.chart-grid,.explorer").forEach(el=>{
     el.classList.add("reveal-up");
     if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in");
     else {
@@ -11039,7 +10989,7 @@ function initScrollNav(){
 function initSpotlight(){
   const fine=matchMedia("(hover: hover) and (pointer: fine)");
   function move(event){
-    const card=event.target.closest(".goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel");
+    const card=event.target.closest(".goal-card,.pipe-card,.release-card,.method-card,.model-card");
     if(!card)return;
     const rect=card.getBoundingClientRect();
     card.style.setProperty("--mx",event.clientX-rect.left+"px");
@@ -11071,6 +11021,7 @@ watchMotion($("releases"));
 whenVisible($("release-feed"),()=>$("release-feed").classList.add("entered"));
 watchMotion($("radar"),undefined,"radar-paused");
 watchMotion(document.querySelector(".method-list"));
+initAgentTabs();
 initAgentTerminal();
 initChartTooltip();
 initScrollNav();
