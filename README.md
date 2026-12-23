@@ -15,9 +15,9 @@ Uni-merge provides:
 
 ## Released checkpoints
 
-### UniMerge Domain-Mix 16-in-1 series (Recommended · General + Vertical)
+### UniMerge Domain-Mix 16-in-1 series (Flagship · General + Vertical)
 
-**Domain-Mix 16-in-1** merges 16 specialists (5 General LLM + 5 General MLLM + 3 Vertical LLM + 3 Vertical MLLM), reporting specialist absorption across all four quadrants (Chinese-EcomQA is evaluated under MLLM Vertical).
+**Domain-Mix 16-in-1** is our training-free General + Vertical flagship, fusing 10 general and 6 vertical specialists spanning medical, e-commerce, embodied spatial, and multilingual tasks, with 99.33% overall absorption at 9B (98.76%–100.19% across all four quadrants) and >101% Common-8 retention at every scale.
 
 | Model | Base | Method | Common-8 Retention | LLM Gen | LLM Vert | MLLM Gen | MLLM Vert | Overall Absorption | 16K Reasoning 3-Bench Avg |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -25,11 +25,13 @@ Uni-merge provides:
 | [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
 | [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
 
+Chinese-EcomQA is evaluated under MLLM Vertical.
+
 Released under Apache-2.0. The `9B` and `4B` models include `McGill-NLP/AfriqueQwen3.5-{9B,4B}-50Langs-Instruct-v1` under CC-BY-4.0 (see model cards for upstream attribution).
 
-### UniMerge General-10in1-v2 series (Recommended)
+### UniMerge General-10in1-v2 series (Recommended · General Apache-2.0)
 
-**General-10in1-v2** is our recommended general-domain release (CADS-Flow, Apache-2.0).
+**General-10in1-v2** fuses a vetted all-Apache-2.0 pool of 10 general specialists via CADS-Flow, achieving 102.71% overall absorption and 69.73% 16K reasoning at 9B, with 113.73% Common-8 retention at 4B.
 
 | Model | Base | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -38,16 +40,6 @@ Released under Apache-2.0. The `9B` and `4B` models include `McGill-NLP/AfriqueQ
 | [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v2) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
 
 The retention and absorption columns report relative performance; values above 100% indicate improvement over the corresponding reference. The reasoning column reports the mean score across three benchmarks with a 16K reasoning budget.
-
-### UniMerge General-10in1-v1 series (1st-Generation Historical Baseline)
-
-| Model | Base | Method | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge-Qwen3.5-9B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0) | 99.35% | 98.67% | 101.86% | 100.04% | 58.06% |
-| [UniMerge-Qwen3.5-4B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1-v1) | Qwen3.5-4B | CADS-Flow | 104.90% | 96.38% | 95.49% | 95.87% | 61.02% |
-| [UniMerge-Qwen3.5-2B-General-10in1-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1-v1) | Qwen3.5-2B | ModuleFit | 104.91% | 93.50% | 109.59% | 96.72% | 35.87% |
-
-`v1` is preserved as our 1st-generation historical baseline for reproducibility. [9B-v1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1-v1) carries `license: other` due to upstream specialist terms (see its model card). Prefer `General-10in1-v2` for general Apache-2.0 usage.
 
 ## Supported merging methods (18 baselines)
 
