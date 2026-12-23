@@ -428,7 +428,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .release-layer-head { margin: 0 0 12px; }
 .release-layer-head h3 { font-size: 19px; margin: 0 0 4px; }
 .release-layer-head p { font-size: 13px; color: var(--muted); margin: 0; }
-.inhouse-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 26px; }
+.inhouse-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 26px; }
 .inhouse-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .inhouse-pills .tag { background: var(--teal-soft); border: 1px solid rgba(45,212,191,.18); font-family: var(--mono); }
 .inhouse-pills .tag + .tag { background: var(--blue-soft); color: #7dd3fc; border-color: rgba(56,189,248,.18); }
@@ -455,7 +455,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .series-setting-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .series-setting-grid > div:nth-child(3) { border-left: none; }
   .series-setting-grid > div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .inhouse-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .inhouse-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 570px) {
   #releases { padding-block: 32px 36px; }
@@ -825,7 +825,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
       <div class="release-layer-head"><h3 data-zh="17 种统一基线矩阵">Unified 17-Baseline Catalog</h3></div>
       <div class="panel method-list">
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
-        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code class="inhouse-tag">cads-flow</code><code class="inhouse-tag">cads-flow-irls</code><code class="inhouse-tag">calibflow</code></div></div>
+        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code class="inhouse-tag">modulefit</code><code class="inhouse-tag">cads-flow</code><code class="inhouse-tag">cads-flow-irls</code><code class="inhouse-tag">calibflow</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
       </div>
     </div>
@@ -8928,6 +8928,15 @@ const RELEASE_FEED = [
     links: [{href:"#toolkit",label:["View Method ↓","查看算法 ↓"]}]
   },
   {
+    category: "methods",
+    title: ["ModuleFit (Hierarchical Activation Fitting)","ModuleFit（分层激活拟合方案）"],
+    description: [
+      "Training-free hierarchical linear, attention, FFN, and blockwise activation fitting solved in FP64 with specialist calibration data. Powers our Domain-Mix 16-in-1 2B checkpoint.",
+      "面向线性层、注意力、FFN 与整块的免训练分层激活拟合方案（FP64 求解，仅需专家校准数据），用于生成开源 Domain-Mix 16-in-1 2B 模型。"
+    ],
+    links: [{href:"#toolkit",label:["View Method ↓","查看算法 ↓"]}]
+  },
+  {
     category: "toolkit",
     title: ["Uni-merge Toolkit Open-Source Release","Uni-merge 工具包开源发布"],
     description: [
@@ -8947,6 +8956,11 @@ const INHOUSE_METHODS = [
     name: "CalibFlow",
     description: ["Full flagship edition combining specialist + general-anchor (λ_gen) calibration, two-pass smooth-tanh IRLS, and a frozen Base carrier with tuned defaults. Powers Domain-Mix-16in1 9B.","完整旗舰版，融合专家与通用锚点（λ_gen）校准数据、两轮平滑 tanh IRLS 与冻结基座载体（核心超参均已内置最优默认），用于生成 Domain-Mix-16in1 9B 模型。"],
     pills: [["Training-Free","免训练"],["General Anchor λ_gen","通用锚点 λ_gen"],["2-Pass Smooth IRLS","两轮平滑 IRLS"]]
+  },
+  {
+    name: "ModuleFit",
+    description: ["Hierarchical linear, attention, FFN, and blockwise activation fitting with an FP64 linear solve using specialist calibration data. Powers Domain-Mix-16in1 2B.","对线性层、注意力、FFN 与整块执行 FP64 分层激活拟合（仅需专家校准数据），用于生成 Domain-Mix-16in1 2B 模型。"],
+    pills: [["Training-Free","免训练"],["Hierarchical FP64 Fit","分层 FP64 拟合"],["Domain-Mix 2B","赋能 2B 旗舰"]]
   }
 ];
 

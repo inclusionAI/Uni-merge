@@ -46,13 +46,13 @@
 
 ### `2026-12`
 - **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B 吸收率 **99.33%**，全系保持率 **101%–111%**）与 **[General-10in1](#general-10in1)**（`2B/4B/9B`，9B 吸收率 **102.71%**、16K 推理 **69.73%**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）与轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）。
+- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 
 <a id="capabilities"></a>
 ## ✨ 核心能力
 
-- **自研谱流 + 17 种融合基线** — 以免训练自研 **CalibFlow** 与 **CADS-Flow** 为核心，同一入口统一覆盖 17 种融合算法（`PMB` / `SMB` / `EMPP`）。
+- **自研算法 + 17 种融合基线** — 以免训练自研 **CalibFlow**、**CADS-Flow** 与 **ModuleFit** 为核心，同一入口统一覆盖 17 种融合算法（`PMB` / `SMB` / `EMPP`）。
 - **LLM + MLLM 同框融合** — 支持纯文本与多模态专家联合融合，自动隔离视觉模块避免跨模态干扰。
 - **极少无答案数据 + Auto-Merge Agent** — 仅需 `16–256` 条无答案样本即可融合（零标签泄露），内置 Agent 端到端自动找专家、查协议、配数据并生成融合计划。
 
@@ -101,7 +101,7 @@
 | SMB | `regmean` | — | 256 | 基于激活 Gram 矩阵的闭式线性回归融合。 |
 | SMB | `esm` | — | 32 | 基于激活位移的本质子空间融合（ESM）。 |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | 使用已融合前缀的逐块顺序回归（RegMean++）。 |
-| SMB | `modulefit` | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 |
+| SMB | **`modulefit`** | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 |
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256（默认 256） | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256（默认 256） | 带功能残差重加权的两轮谱流变体。 |
 | SMB | **`calibflow`** | `cads-flow-v2` | 16–256（默认 256） | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
@@ -315,7 +315,7 @@ python scripts/merge.py \
 > 默认启用冻结基座载体与两轮 `smooth_tanh` IRLS；若同一专家池需扫描多个 `--lambda-gen`，可传 `--cads-gram-cache /tmp/gram_cache` 复用 Gram 矩阵。
 
 <a id="example-3-modulefit-baseline"></a>
-### 示例 3：ModuleFit *（分层拟合对比基线）*
+### 示例 3：ModuleFit *（自研方案 · 分层激活拟合）*
 
 - **所需数据**：各专家的**无答案校准数据**（`256` 条/专家）。
 - **获取方式**：人工自备领域 JSONL，或由 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动搜索并校验。
@@ -334,7 +334,7 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/modulefit/model
 ```
 
-> 分层拟合强对比基线（显存与耗时显著高于闭式谱流，日常多专家融合建议优先使用示例 1 **CADS-Flow** 或示例 2 **CalibFlow**）。
+> 自研分层激活拟合方案（已用于开源 Domain-Mix 16-in-1 2B 权重；显存与耗时高于闭式谱流，日常快速多专家融合建议优先使用示例 1 **CADS-Flow** 或示例 2 **CalibFlow**）。
 
 <a id="example-4-wudi-data-free"></a>
 ### 示例 4：WUDI *（免数据基线与纯语言范围）*

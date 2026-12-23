@@ -46,13 +46,13 @@
 
 ### `2026-12`
 - **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, **99.33%** absorption at 9B & **101%–111%** retention) & **[General-10in1](#general-10in1)** (`2B/4B/9B`, **102.71%** absorption & **69.73%** 16K reasoning at 9B). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS) & **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow).
+- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B).
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 
 <a id="capabilities"></a>
 ## ✨ Key Capabilities
 
-- **In-House Spectral Merging + 17 Baselines** — Led by training-free **CalibFlow** and **CADS-Flow**, unifying 17 merging algorithms (`PMB` / `SMB` / `EMPP`) in one CLI.
+- **In-House Methods + 17 Baselines** — Led by training-free **CalibFlow**, **CADS-Flow**, and **ModuleFit**, unifying 17 merging algorithms (`PMB` / `SMB` / `EMPP`) in one CLI.
 - **Unified LLM + MLLM Merging** — Fuses text-only and multimodal specialists together while isolating vision modules from text-only interference.
 - **Minimal Answer-Free Data + Auto-Merge Agent** — Works with `16–256` answer-free samples per expert (zero label leakage), with a built-in Agent that automates expert discovery, license auditing, calibration sourcing, and merge planning.
 
@@ -101,7 +101,7 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 | SMB | `regmean` | — | 256 | Activation-Gram regression with a closed-form solve. |
 | SMB | `esm` | — | 32 | Essential Subspace Merging using activation displacement. |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | Sequential blockwise regression using the merged prefix. |
-| SMB | `modulefit` | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
+| SMB | **`modulefit`** | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256 (default 256) | Conflict-aware dual-subspace spectral flow with one solve. |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256 (default 256) | Two-pass spectral flow with functional-residual reweighting. |
 | SMB | **`calibflow`** | `cads-flow-v2` | 16–256 (default 256) | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
@@ -313,7 +313,7 @@ python scripts/merge.py \
 > Uses frozen Base activation carrier + 2-pass `smooth_tanh` IRLS by default. For multi-`λ` sweeps on the same pool, pass `--cads-gram-cache /tmp/gram_cache` to reuse verified Gram matrices.
 
 <a id="example-3-modulefit-baseline"></a>
-### Example 3. ModuleFit *(Hierarchical Fitting Baseline)*
+### Example 3. ModuleFit *(In-House · Hierarchical Activation Fitting)*
 
 - **Data**: Answer-free **specialist calibration data** (`256` samples/expert).
 - **Source**: Supply your own domain JSONLs, or let our **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` source and validate them automatically.
@@ -332,7 +332,7 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/modulefit/model
 ```
 
-> Strong hierarchical fitting baseline (higher VRAM & runtime than closed-form spectral flow; prefer **CADS-Flow** or **CalibFlow** first for general multi-expert merges).
+> In-house hierarchical activation-fitting method (powers our Domain-Mix 16-in-1 2B checkpoint; higher VRAM & runtime than closed-form spectral flow — prefer **CADS-Flow** or **CalibFlow** first for fast multi-expert merges).
 
 <a id="example-4-wudi-data-free"></a>
 ### Example 4. WUDI *(Data-Free Baseline & Language-Only Scope)*
