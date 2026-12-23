@@ -67,18 +67,18 @@
 
 | 模型 | 基座 | 融合算法 | Common-8 通用保持率 | LLM 通用 | LLM 垂类 | MLLM 通用 | MLLM 垂类 | 整体吸收率 | 16K 推理三榜均分 |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B DomainMix-16in1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0, 2-Pass) | 101.15% | 99.73% | 100.19% | 98.76% | 98.92% | 99.33% | 59.63% |
-| [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
-| [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
+| [UniMerge 9B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0, 2-Pass) | 101.15% | 99.73% | 100.19% | 98.76% | 98.92% | 99.33% | 59.63% |
+| [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
+| [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
 
 <a id="general-10in1"></a>
 ### ✨ UniMerge General-10in1 系列（推荐 · 纯净通用）
 
 | 模型 | 基座 | Common-8 通用保持率 | LLM 专家吸收率 | MLLM 专家吸收率 | 整体吸收率 | 16K 推理三榜均分 |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
 
 > 完整评测明细、参与专家名单、指标定义与上游许可条款（`9B`/`2B` 为 `Apache-2.0`；`4B` 含上游 Modified OpenRAIL-M 条款）均详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与 [项目主页](https://www.inclusion-ai.org/Uni-merge/#evaluation)。
 

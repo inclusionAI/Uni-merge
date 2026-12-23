@@ -414,17 +414,101 @@ table td.num { font-family:var(--mono); font-size:12px; }
 /* Continuous releases */
 #releases { padding-block: 40px 48px; }
 #releases .section-head { margin-bottom: 18px; }
-.release-filters { flex-wrap: wrap; max-width: 100%; }
+.release-filters { flex: none; flex-wrap: wrap; max-width: 100%; }
+@media (max-width:900px) {
+  #releases .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+#releases [data-category="models"] { --release-accent: var(--blue); }
+#releases [data-category="methods"] { --release-accent: var(--teal-deep); }
+#releases [data-category="toolkit"] { --release-accent: var(--violet); }
+#release-ticker {
+  display: flex; align-items: center; gap: 4px; padding: 7px 10px; margin-bottom: 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(105deg,rgba(45,212,191,.07),transparent 32%),var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04); white-space: nowrap;
+}
+.ticker-live, .release-badge, .ticker-group a { display: inline-flex; align-items: center; gap: 8px; }
+.ticker-live {
+  flex: none; padding: 5px 10px; color: var(--teal-deep); font: 700 11px/1.4 var(--mono);
+  border: 1px solid rgba(52,211,153,.26); border-radius: 99px; background: rgba(52,211,153,.08);
+}
+.ticker-viewport {
+  min-width: 0; overflow: clip; flex: 1;
+  mask-image: linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);
+}
+.ticker-track { display: flex; width: max-content; animation: releaseScroll 36s linear infinite; }
+.ticker-group { display: flex; flex: none; }
+.ticker-group a { padding: 6px 18px; color: var(--ink-2); font: 600 12px/1.5 var(--mono); }
+.ticker-group a:hover, .ticker-group a:focus-visible { color: var(--release-accent); text-decoration: none; }
+.ticker-group a:focus-visible { outline-offset: -3px; border-radius: 6px; }
+.ticker-group a::before, .ticker-live::before, .release-badge::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  color: var(--release-accent); box-shadow: 0 0 9px currentColor;
+}
+.ticker-live::before { color: var(--emerald); }
+.ticker-live::before, .release-badge::before {
+  box-shadow: 0 0 9px currentColor, 0 0 0 3px color-mix(in srgb,currentColor 13%,transparent);
+  animation: releaseDotPulse 2.8s ease-in-out infinite;
+}
+@keyframes releaseDotPulse { 50% { transform: scale(1.21); opacity: .68; } }
+@keyframes releaseScroll { to { transform: translateX(-50%); } }
+#release-ticker:is(:hover,:focus-within) .ticker-track { animation-play-state: paused; }
+/* Restore the original sequence for keyboard traversal, even midway through a loop. */
+.ticker-viewport:has(a:focus-visible) { overflow-x: auto; mask-image: none; }
+.ticker-track:has(a:focus-visible) { transform: none !important; }
+.ticker-track:has(a:focus-visible) .ticker-group[aria-hidden] { display: none; }
+@media (prefers-reduced-motion:reduce) {
+  .ticker-viewport { overflow-x: auto; mask-image: none; }
+  .ticker-group[aria-hidden], .release-card.is-featured::after { display: none; }
+}
 .release-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; border-left: 2px solid var(--release-accent); }
-.release-card[data-category="models"] { --release-accent: var(--blue); }
-.release-card[data-category="methods"] { --release-accent: var(--teal-deep); }
-.release-card[data-category="toolkit"] { --release-accent: #a78bfa; }
-.release-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--release-accent); font: 650 11px/1.4 var(--mono); margin-bottom: 9px; }
-.release-badge::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.release-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px;
+  border-left: 2px solid var(--release-accent); transition: transform .22s, border-color .22s, box-shadow .22s;
+}
+.release-grid.entered .release-card { animation: cardPop .36s ease-out var(--stagger) backwards; }
+.release-card.is-featured {
+  grid-column: 1 / -1; overflow: clip;
+  background: linear-gradient(112deg,rgba(167,139,250,.12),transparent 54%,rgba(56,189,248,.06)),var(--surface-elevated);
+}
+.release-card.is-featured::after {
+  content: ""; position: absolute; top: 0; left: 0; height: 2px; width: 36%; pointer-events: none;
+  background: linear-gradient(90deg,transparent,var(--release-accent),#e0e7ff,var(--cyan),transparent);
+  animation: releaseSweep 6s ease-in-out infinite;
+}
+@keyframes releaseSweep { from { transform: translateX(-100%); } 75%,to { transform: translateX(280%); } }
+.release-badges { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+.release-badge { color: var(--release-accent); font: 650 11px/1.4 var(--mono); }
+.release-latest {
+  padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(167,139,250,.4);
+  background: rgba(167,139,250,.14); color: #ddd6fe; font: 750 10px/1.4 var(--mono); letter-spacing: .08em;
+  animation: releaseBreath 3.6s ease-in-out infinite;
+}
+@keyframes releaseBreath { 50% { opacity: .75; } }
 .release-card h3 { font-size: 16px; line-height: 1.4; margin-bottom: 7px; overflow-wrap: anywhere; }
 .release-card p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
 .release-links { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-top: auto; font-size: 12px; font-weight: 700; }
+.release-card .release-links a { transition: transform .18s, color .18s; }
+@media (hover:hover) and (pointer:fine) {
+  .release-card:hover {
+    border-color: color-mix(in srgb,var(--release-accent) 45%,transparent); border-left-color: var(--release-accent);
+    box-shadow: var(--shadow), 0 0 24px color-mix(in srgb,var(--release-accent) 10%,transparent);
+  }
+  .release-card .release-links a:hover { color: var(--ink); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .release-card:hover { transform: translateY(-2px); }
+  .release-card .release-links a:hover { transform: translateX(3px); }
+}
+@media (min-width:901px) {
+  .release-grid.cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .release-card.is-featured { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 36px; }
+  .release-card.is-featured h3 { font-size: 19px; }
+  .release-card.is-featured p { margin: 0; color: var(--ink-2); }
+  .release-card.is-featured .release-links {
+    grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; flex-direction: column; align-items: flex-start;
+    padding: 6px 20px 6px 28px; border-left: 1px solid var(--line-strong);
+  }
+}
 .release-layer-head { margin: 0 0 12px; }
 .release-layer-head h3 { font-size: 19px; margin: 0 0 4px; }
 .release-layer-head p { font-size: 13px; color: var(--muted); margin: 0; }
@@ -462,6 +546,9 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .release-grid, .inhouse-grid { grid-template-columns: 1fr; }
   .release-card { padding: 16px; }
   .release-filters button { padding: 6px 9px; font-size: 11px; }
+  #release-ticker { padding: 6px; }
+  .ticker-live { font-size: 10px; padding: 5px 8px; }
+  .ticker-group a { font-size: 11px; padding-inline: 12px; }
   .series-setting-grid > div { padding: 8px 10px; }
 }
 .agent-pillars, .agent-workflow { display:grid; gap:15px; }
@@ -644,6 +731,9 @@ table td.num { font-family:var(--mono); font-size:12px; }
 }
 .viz-modes:has([data-viz-mode="calib"][aria-pressed="true"]) .seg-thumb { background:#a78bfa24; box-shadow:inset 0 0 0 1px #a78bfa80; }
 .motion-paused .term-body .running::after,
+#releases.motion-paused :is(.ticker-track,.release-card,.release-latest),
+#releases.motion-paused :is(.ticker-live,.release-badge)::before,
+#releases.motion-paused .release-card.is-featured::after,
 .motion-paused :is(.hero-ambient i,.core-aura,.core-ring-1,.core-ring-2,.beam-anim,#core-ripple,.pipe-icon,.inhouse-tag),
 .motion-paused .topology::after,.motion-paused .pipe-card::after,.agent-loop-track.motion-paused .loop-rail::before,
 .radar-paused .radar-scanner * { animation-play-state:paused; }
@@ -725,6 +815,10 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <button type="button" data-release-filter="toolkit" aria-pressed="false" data-zh="工具箱">Toolkit</button>
         </div>
       </div>
+      <nav id="release-ticker" aria-label="Release highlights">
+        <span class="ticker-live" data-zh="实时动态 · 2026-12">LIVE · 2026-12</span>
+        <div class="ticker-viewport"><div class="ticker-track" id="release-track"></div></div>
+      </nav>
       <div class="release-grid" id="release-feed" aria-live="polite"></div>
     </div>
   </section>
@@ -967,7 +1061,7 @@ python scripts/run_tests.py</code></pre></article>
         <div><h3 data-zh="专家吸收率 (M/E)">Specialist Absorption (M/E)</h3><p data-zh="仅统计至少一名参与专家超过基座的评测，计算 100 × 融合模型 / 最强正向专家的平均值。† 表示不纳入均值的评测。">Mean of 100 × Merged / MaxPositiveExpert over benchmarks where at least one participating specialist exceeds Base. † indicates an excluded benchmark.</p></div>
         <div><h3 data-zh="16K 思考推理">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下计算 GPQA-Diamond、MATH-500 和 LiveCodeBench 的平均分。增益单位为百分点 (pp)。">Mean of GPQA-Diamond, MATH-500, and LiveCodeBench using <code>enable_thinking=True</code> and <code>max_tokens=16,384</code>. Gains are percentage points (pp).</p></div>
       </div>
-      <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
+      <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
     </div>
   </section>
 </main>
@@ -979,7 +1073,7 @@ python scripts/run_tests.py</code></pre></article>
 <script type="application/json" id="model-data">
 {
   "9B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-9B-General-10in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1",
     "base": {
       "name": "Qwen/Qwen3.5-9B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
@@ -1107,7 +1201,7 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "family": [
       [
-        "UniMerge-Qwen3.5-9B-General-10in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-9B-General-10in1 *(this repo)*",
         "Qwen3.5-9B",
         "CADS-Flow",
         "101.62%",
@@ -1118,8 +1212,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-4B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1"
         },
         "Qwen3.5-4B",
         "CADS-Flow",
@@ -1131,8 +1225,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-2B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1"
         },
         "Qwen3.5-2B",
         "CADS-Flow",
@@ -1392,7 +1486,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-9B-General-10in1 (Merged)",
+        "Uni-Merge-Qwen3.5-9B-General-10in1 (Merged)",
         "70.80",
         "59.56",
         "90.70",
@@ -2061,11 +2155,11 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-9B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-9B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1 --dtype bfloat16 --max-model-len 20480"
   },
   "4B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-4B-General-10in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1",
     "base": {
       "name": "Qwen/Qwen3.5-4B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
@@ -2194,8 +2288,8 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-9B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1"
         },
         "Qwen3.5-9B",
         "CADS-Flow",
@@ -2206,7 +2300,7 @@ python scripts/run_tests.py</code></pre></article>
         "69.73%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-General-10in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-4B-General-10in1 *(this repo)*",
         "Qwen3.5-4B",
         "CADS-Flow",
         "113.73%",
@@ -2217,8 +2311,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-2B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1"
         },
         "Qwen3.5-2B",
         "CADS-Flow",
@@ -2478,7 +2572,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-General-10in1 (Merged)",
+        "Uni-Merge-Qwen3.5-4B-General-10in1 (Merged)",
         "68.07",
         "60.67",
         "90.20",
@@ -3069,11 +3163,11 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "Coverage note: 9/10 participating experts are evaluated locally on Common-8 (NeoHorse-1-4B lacks MMStar, giving 8/10 coverage on MMStar; OCRia-1 is not yet evaluated on Common-8). Unmeasured cells appear as —.",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-4B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-4B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1 --dtype bfloat16 --max-model-len 20480"
   },
   "2B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-2B-General-10in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1",
     "base": {
       "name": "Qwen/Qwen3.5-2B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
@@ -3202,8 +3296,8 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-9B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1"
         },
         "Qwen3.5-9B",
         "CADS-Flow",
@@ -3215,8 +3309,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-General-10in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1"
+          "name": "Uni-Merge-Qwen3.5-4B-General-10in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1"
         },
         "Qwen3.5-4B",
         "CADS-Flow",
@@ -3227,7 +3321,7 @@ python scripts/run_tests.py</code></pre></article>
         "57.06%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-General-10in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-2B-General-10in1 *(this repo)*",
         "Qwen3.5-2B",
         "CADS-Flow",
         "104.91%",
@@ -3486,7 +3580,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-General-10in1 (Merged)",
+        "Uni-Merge-Qwen3.5-2B-General-10in1 (Merged)",
         "59.67",
         "48.56",
         "85.80",
@@ -4032,15 +4126,15 @@ python scripts/run_tests.py</code></pre></article>
       ]
     ],
     "coverage": "All 10 participating experts are evaluated on all 8 Common-8 benchmarks (10/10 coverage).",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-2B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-2B-General-10in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1 --dtype bfloat16 --max-model-len 20480"
   }
 }
 </script>
 <script type="application/json" id="model-data-mix&#49;6">
 {
   "9B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1",
     "base": {
       "name": "Qwen/Qwen3.5-9B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
@@ -4184,7 +4278,7 @@ python scripts/run_tests.py</code></pre></article>
     },
     "family": [
       [
-        "UniMerge-Qwen3.5-9B-DomainMix-16in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-9B-DomainMix-16in1 *(this repo)*",
         "Qwen3.5-9B",
         "CalibFlow (λ_gen=1.0, 2-Pass)",
         "101.15%",
@@ -4197,8 +4291,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-4B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1"
         },
         "Qwen3.5-4B",
         "CADS-Flow",
@@ -4212,8 +4306,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-2B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1"
         },
         "Qwen3.5-2B",
         "ModuleFit",
@@ -4542,7 +4636,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-9B-DomainMix-16in1 (Merged)",
+        "Uni-Merge-Qwen3.5-9B-DomainMix-16in1 (Merged)",
         "Merged",
         "70.53",
         "60.33",
@@ -5613,11 +5707,11 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "coverage": "Coverage note: 14/16 participating experts are evaluated locally on Common-8 (MedChain-R1-9B lacks MMStar, IFEval; AfriqueQwen3.5-9B-50Langs-Instruct-v1, WeMM-Ecom-9B are not yet evaluated on Common-8). Unmeasured cells appear as —.",
     "coverageZh": "覆盖说明：14/16 个参与专家完成本地 Common-8 评测（MedChain-R1-9B 缺失 MMStar, IFEval；AfriqueQwen3.5-9B-50Langs-Instruct-v1、WeMM-Ecom-9B 尚未完成 Common-8 评测）。未测数值以 — 表示。",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
   },
   "4B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1",
     "base": {
       "name": "Qwen/Qwen3.5-4B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
@@ -5762,8 +5856,8 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-9B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"
         },
         "Qwen3.5-9B",
         "CalibFlow (λ_gen=1.0, 2-Pass)",
@@ -5776,7 +5870,7 @@ python scripts/run_tests.py</code></pre></article>
         "59.63%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-DomainMix-16in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-4B-DomainMix-16in1 *(this repo)*",
         "Qwen3.5-4B",
         "CADS-Flow",
         "110.62%",
@@ -5789,8 +5883,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-2B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-2B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1"
         },
         "Qwen3.5-2B",
         "ModuleFit",
@@ -6119,7 +6213,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-4B-DomainMix-16in1 (Merged)",
+        "Uni-Merge-Qwen3.5-4B-DomainMix-16in1 (Merged)",
         "Merged",
         "68.07",
         "56.33",
@@ -7105,11 +7199,11 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "coverage": "Coverage note: 12/16 participating experts are evaluated locally on Common-8 (NeoHorse-1-4B lacks MMStar; OCRia-1, AfriqueQwen3.5-4B-50Langs-Instruct-v1, S5-nano, WeMM-Ecom-4B are not yet evaluated on Common-8). Unmeasured cells appear as —.",
     "coverageZh": "覆盖说明：12/16 个参与专家完成本地 Common-8 评测（NeoHorse-1-4B 缺失 MMStar；OCRia-1、AfriqueQwen3.5-4B-50Langs-Instruct-v1、S5-nano、WeMM-Ecom-4B 尚未完成 Common-8 评测）。未测数值以 — 表示。",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
   },
   "2B": {
-    "model": "inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1",
+    "model": "inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1",
     "base": {
       "name": "Qwen/Qwen3.5-2B",
       "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
@@ -7254,8 +7348,8 @@ python scripts/run_tests.py</code></pre></article>
     "family": [
       [
         {
-          "name": "UniMerge-Qwen3.5-9B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-9B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"
         },
         "Qwen3.5-9B",
         "CalibFlow (λ_gen=1.0, 2-Pass)",
@@ -7269,8 +7363,8 @@ python scripts/run_tests.py</code></pre></article>
       ],
       [
         {
-          "name": "UniMerge-Qwen3.5-4B-DomainMix-16in1",
-          "url": "https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1"
+          "name": "Uni-Merge-Qwen3.5-4B-DomainMix-16in1",
+          "url": "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1"
         },
         "Qwen3.5-4B",
         "CADS-Flow",
@@ -7283,7 +7377,7 @@ python scripts/run_tests.py</code></pre></article>
         "54.30%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-DomainMix-16in1 *(this repo)*",
+        "Uni-Merge-Qwen3.5-2B-DomainMix-16in1 *(this repo)*",
         "Qwen3.5-2B",
         "ModuleFit",
         "105.48%",
@@ -7611,7 +7705,7 @@ python scripts/run_tests.py</code></pre></article>
         "100.00%"
       ],
       [
-        "UniMerge-Qwen3.5-2B-DomainMix-16in1 (Merged)",
+        "Uni-Merge-Qwen3.5-2B-DomainMix-16in1 (Merged)",
         "Merged",
         "62.27",
         "43.44",
@@ -8548,8 +8642,8 @@ python scripts/run_tests.py</code></pre></article>
     ],
     "coverage": "Coverage note: 13/16 participating experts are evaluated locally on Common-8 (Qwen3.5-2B-WSP-Clinical, TranslatePsy-AfriSLM-2B, WeMM-Ecom-2B are not yet evaluated on Common-8). Unmeasured cells appear as —.",
     "coverageZh": "覆盖说明：13/16 个参与专家完成本地 Common-8 评测（Qwen3.5-2B-WSP-Clinical、TranslatePsy-AfriSLM-2B、WeMM-Ecom-2B 尚未完成 Common-8 评测）。未测数值以 — 表示。",
-    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
-    "vllm": "vllm serve inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
+    "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n\nmessages = [\n    {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Solve x^2 - 5x + 6 = 0 and explain each step.\"}]}\n]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\"\n).to(model.device)\noutput_ids = model.generate(**inputs, max_new_tokens=2048)  # Increase up to 16384 for long thinking-mode reasoning\nprint(processor.batch_decode(output_ids[:, inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)[0])",
+    "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1 --dtype bfloat16 --max-model-len 20480"
   }
 }
 </script>
@@ -8874,6 +8968,7 @@ const RELEASE_CATEGORIES = {
 const RELEASE_FEED = [
   {
     category: "toolkit",
+    highlight: ["Auto-Merge Agent v1.1","一键融合 Agent v1.1"],
     title: ["Uni-merge v1.1 · One-Click Agent & 9-Domain Calibration Pack","Uni-merge v1.1 · Agent 一键融合与 9 大领域校准数据包"],
     description: [
       "Build and validate answer-free inputs with prepare_calib.py. Use auto_merge.py for expert discovery, automated license audits and merge planning, or give your coding agent the full workflow in SKILL.md.",
@@ -8887,7 +8982,8 @@ const RELEASE_FEED = [
   },
   {
     category: "models",
-    title: ["UniMerge-Qwen3.5 Domain-Mix 16-in-1 Series (2B / 4B / 9B)","UniMerge-Qwen3.5 Domain-Mix 16-in-1 系列 (2B / 4B / 9B)"],
+    highlight: ["Domain-Mix 16-in-1 · 99.33% @ 9B","Domain-Mix 十六合一 · 9B 吸收率 99.33%"],
+    title: ["Uni-Merge-Qwen3.5 Domain-Mix 16-in-1 Series (2B / 4B / 9B)","Uni-Merge-Qwen3.5 Domain-Mix 16-in-1 系列 (2B / 4B / 9B)"],
     description: [
       "Our General + Vertical flagship fuses 16 specialists (10 general + 6 vertical), spanning medical, e-commerce, embodied spatial, and multilingual tasks. At 9B, absorption across all four quadrants reaches 98.76%–100.19% (99.33% overall). Common-8 retention is 101.15%–110.62% across scales.",
       "通用与垂类旗舰系列融合 16 个专家（10 个通用 + 6 个垂类），覆盖医疗、电商、具身空间与多语言任务。9B 四象限吸收率达 98.76%–100.19%（整体 99.33%），各规模 Common-8 通用保持率达 101.15%–110.62%。"
@@ -8899,7 +8995,8 @@ const RELEASE_FEED = [
   },
   {
     category: "models",
-    title: ["UniMerge-Qwen3.5 General-10in1 Series (2B / 4B / 9B)","UniMerge-Qwen3.5 General-10in1 系列 (2B / 4B / 9B)"],
+    highlight: ["General-10in1 · 102.71% @ 9B","General 十合一 · 9B 吸收率 102.71%"],
+    title: ["Uni-Merge-Qwen3.5 General-10in1 Series (2B / 4B / 9B)","Uni-Merge-Qwen3.5 General-10in1 系列 (2B / 4B / 9B)"],
     description: [
       "Our recommended general-domain series fuses a vetted pool of 10 general specialists (5 LLM + 5 MLLM) via CADS-Flow. The 9B model achieves 102.71% overall absorption and 69.73% 16K reasoning (+23.68 pp), while 4B reaches 113.73% Common-8 retention.",
       "通用主推系列采用 CADS-Flow 融合经筛选的 10 个通用专家（5 个 LLM + 5 个 MLLM）。9B 整体吸收率达 102.71%，16K 推理得分达 69.73%（+23.68 个百分点），4B Common-8 通用保持率达 113.73%。"
@@ -8911,6 +9008,7 @@ const RELEASE_FEED = [
   },
   {
     category: "methods",
+    highlight: ["CalibFlow · General-Anchor IRLS","CalibFlow · 通用锚点 IRLS"],
     title: ["CalibFlow (Full General-Anchor Edition)","CalibFlow（通用锚点完整版）"],
     description: [
       "Full flagship training-free algorithm combining specialist and general-anchor calibration (λ_gen), two-pass smooth-tanh IRLS, and a frozen Base carrier to protect general retention.",
@@ -8920,6 +9018,7 @@ const RELEASE_FEED = [
   },
   {
     category: "methods",
+    highlight: ["CADS-Flow · Dual-Subspace Spectral Flow","CADS-Flow · 双子空间谱流"],
     title: ["CADS-Flow (Lightweight Specialist Edition)","CADS-Flow（专家校准轻量版）"],
     description: [
       "Training-free conflict-aware dual-subspace spectral flow using specialist calibration data only, with declarative visual-policy isolation and an optional 2-pass IRLS variant.",
@@ -8929,6 +9028,7 @@ const RELEASE_FEED = [
   },
   {
     category: "methods",
+    highlight: ["ModuleFit · Domain-Mix 2B","ModuleFit · 通用与垂类融合 2B"],
     title: ["ModuleFit (Hierarchical Activation Fitting)","ModuleFit（分层激活拟合方案）"],
     description: [
       "Training-free hierarchical linear, attention, FFN, and blockwise activation fitting solved in FP64 with specialist calibration data. Powers our Domain-Mix 16-in-1 2B checkpoint.",
@@ -8938,6 +9038,7 @@ const RELEASE_FEED = [
   },
   {
     category: "toolkit",
+    highlight: ["Uni-merge Toolkit · 17 Baselines","Uni-merge 工具箱 · 17 种基线"],
     title: ["Uni-merge Toolkit Open-Source Release","Uni-merge 工具包开源发布"],
     description: [
       "17 merging baselines across PMB, SMB, and EMPP, with declarative with-vision / without-vision scopes, answer-free calibration, and strict safetensors and tokenizer audits.",
@@ -9031,7 +9132,7 @@ const ariaTranslations = {
   "Scale":"模型规模","Base Backbone":"基座系列","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
   "Quick start model scale":"快速开始模型规模","Released series":"已发布模型系列",
   "Evaluation model scale":"评测模型规模","Evaluation breakdowns":"评测明细",
-  "Release category":"发布类别","Merging method":"融合方法","Merging stage":"融合阶段",
+  "Release category":"发布类别","Release highlights":"发布亮点","Merging method":"融合方法","Merging stage":"融合阶段",
   "Scrollable method diagram":"可横向滑动的融合原理图"
 };
 const ariaElements = [...document.querySelectorAll("[aria-label]")].map(el=>[el,el.getAttribute("aria-label")]);
@@ -9678,13 +9779,40 @@ function specText(value) {
     .replace("Other (includes llamaindex/OCRia-1 Modified OpenRAIL-M + CC-BY-4.0 attribution; see model card)","Other（含 llamaindex/OCRia-1 Modified OpenRAIL-M 及 CC-BY-4.0 署名，详见模型卡）")
     .replace("Other (includes llamaindex/OCRia-1 Modified OpenRAIL-M; see model card)","Other（含 llamaindex/OCRia-1 Modified OpenRAIL-M，详见模型卡）");
 }
+function renderReleaseTicker() {
+  const group=document.createElement("div");
+  group.className="ticker-group";
+  for(const entry of RELEASE_FEED){
+    const action=entry.links[0],link=document.createElement("a");
+    link.href=action.href.startsWith("#")?action.href:"#toolkit";
+    if(action.series)link.dataset.series=action.series;
+    link.dataset.category=entry.category;
+    link.textContent=tr(...entry.highlight);
+    group.append(link);
+  }
+  group.addEventListener("focusin",event=>{
+    if(event.target.matches("a:focus-visible")){
+      event.target.scrollIntoView({block:"nearest",inline:"start",behavior:"instant"});
+    }
+  });
+  const duplicate=group.cloneNode(true);
+  duplicate.setAttribute("aria-hidden","true");
+  duplicate.querySelectorAll("a").forEach(link=>link.tabIndex=-1);
+  $("release-track").replaceChildren(group,duplicate);
+}
 function renderFeed() {
   document.querySelectorAll("[data-release-filter]").forEach(button=>{
     button.setAttribute("aria-pressed",String(button.dataset.releaseFilter===releaseFilter));
   });
-  $("release-feed").innerHTML=RELEASE_FEED.filter(entry=>releaseFilter==="all"||entry.category===releaseFilter).map(entry=>{
+  const feed=$("release-feed"),entries=RELEASE_FEED.filter(entry=>releaseFilter==="all"||entry.category===releaseFilter);
+  feed.classList.toggle("cols-3",releaseFilter!=="all"&&entries.length===3);
+  feed.innerHTML=entries.map((entry,index)=>{
+    const featured=releaseFilter==="all"&&entries.length%2===1&&index===0;
+    const latest=featured?'<span class="release-latest">'+tr("LATEST","最新")+'</span>':"";
     const links=entry.links.map(action=>'<a href="'+esc(action.href)+'"'+(action.series?' data-series="'+esc(action.series)+'"':'')+(action.href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(tr(...action.label))+'</a>').join("");
-    return '<article class="panel release-card" data-category="'+esc(entry.category)+'"><span class="release-badge">'+esc(tr(...RELEASE_CATEGORIES[entry.category]))+'</span><h3>'+esc(tr(...entry.title))+'</h3><p>'+esc(tr(...entry.description))+'</p><div class="release-links">'+links+'</div></article>';
+    return '<article class="panel release-card'+(featured?' is-featured':'')+'" data-category="'+esc(entry.category)+'" style="--stagger: '+index*55+'ms">'+
+      '<div class="release-badges"><span class="release-badge">'+esc(tr(...RELEASE_CATEGORIES[entry.category]))+'</span>'+latest+'</div>'+
+      '<h3>'+esc(tr(...entry.title))+'</h3><p>'+esc(tr(...entry.description))+'</p><div class="release-links">'+links+'</div></article>';
   }).join("");
   syncSegments();
 }
@@ -10115,7 +10243,7 @@ function renderRelease() {
   syncSegments();
 }
 function renderAll() {
-  applyStaticLanguage();drawFusion();renderKpis();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();renderTerminal();
+  applyStaticLanguage();drawFusion();renderKpis();renderReleaseTicker();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();renderTerminal();
   syncSegments();
 }
 function selectScale(scale) {
@@ -10284,6 +10412,8 @@ renderAll();
 initSegmentSliders();
 initParallax();
 initFlywheel();
+watchMotion($("releases"));
+whenVisible($("release-feed"),()=>$("release-feed").classList.add("entered"));
 watchMotion($("radar"),undefined,"radar-paused");
 watchMotion(document.querySelector(".method-list"));
 initAgentTerminal();
