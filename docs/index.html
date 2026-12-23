@@ -236,33 +236,61 @@ code { font-family: var(--mono); }
 }
 #quickstart.motion-paused #qs-progress { visibility:hidden; }
 .qs-flow {
-  display:grid; place-items:center; min-width:0; border:1px solid var(--line); border-radius:14px;
+  display:flex; flex-direction:column; justify-content:space-between; padding:16px 18px; gap:14px;
+  min-width:0; border:1px solid var(--line); border-radius:14px;
   background:radial-gradient(circle,rgba(148,163,184,.15) 1px,transparent 1px) center/16px 16px,rgba(4,7,15,.3);
 }
+.qs-flow-head, #qs-flow-badges { display:flex; align-items:center; gap:7px; }
+.qs-flow-head { justify-content:space-between; min-height:54px; }
+#qs-flow-live { display:flex; align-items:center; gap:9px; color:var(--teal-deep); font:700 11px/1.5 var(--mono); letter-spacing:.07em; }
+#qs-flow-live::before { content:""; width:7px; height:7px; background:var(--emerald); border-radius:50%; box-shadow:0 0 9px var(--emerald); animation:qsPulse 2.4s ease-in-out infinite; }
+#quickstart.motion-paused #qs-flow-live::before { animation-play-state:paused; }
+#qs-flow-name { margin:3px 0 0; font-size:23px; line-height:1.25; letter-spacing:-.02em; }
+#qs-flow-badges span {
+  padding:4px 9px; border-radius:20px; border:1px solid var(--line-strong); background:rgba(17,29,51,.85);
+  color:var(--ink-2); font-size:11.5px; font-weight:650; white-space:nowrap;
+}
+#qs-flow-badges span:first-child { color:var(--teal-deep); background:var(--teal-soft); border-color:rgba(45,212,191,.3); }
+#qs-flow-badges span:nth-child(2) { color:#c4b5fd; border-color:rgba(167,139,250,.35); }
+.qs-flow-canvas { flex:1; display:grid; place-items:center; }
 #qs-flow-svg { display:block; width:100%; max-width:700px; font-size:15px; font-weight:650; fill:var(--ink); }
 #qs-flow-svg .qs-secondary { fill:var(--ink-2); font-size:13px; font-weight:500; }
 #qs-flow-svg .qs-label { font:700 12px var(--mono); letter-spacing:1px; text-transform:uppercase; }
+#qs-flow-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.qs-stat {
+  --accent:var(--blue);
+  display:grid; align-content:center; gap:4px; padding:10px 13px; min-height:94px;
+  border:1px solid var(--line); border-radius:11px; background:linear-gradient(145deg,rgba(21,36,60,.9),rgba(8,15,31,.92));
+  font-size:12px; line-height:1.4; color:var(--muted); overflow-wrap:anywhere;
+}
+.qs-stat:nth-child(2) { --accent:var(--teal-deep); }
+.qs-stat:nth-child(3) { --accent:#c4b5fd; }
+.qs-stat.qs-free { --accent:var(--emerald); }
+.qs-stat span { color:var(--accent); font-weight:650; }
+.qs-stat strong { color:var(--ink); font-size:16px; letter-spacing:-.015em; }
+.qs-stat.qs-free strong { color:var(--emerald); }
+.qs-stat small { font:500 11.5px/1.4 var(--mono); }
 .qs-dot { filter:drop-shadow(0 0 4px currentColor); animation:qsSignal 1.7s ease-in-out infinite; }
 .qs-pulse { animation:qsPulse 2s ease-in-out infinite; }
 @keyframes qsSignal {
   from { transform:translateY(0); opacity:0; }
   20%,80% { opacity:1; }
-  to { transform:translateY(60px); opacity:0; }
+  to { transform:translateY(44px); opacity:0; }
 }
 @keyframes qsPulse { 0%,60%,100% { opacity:.35; } 24% { opacity:1; } }
 #quickstart.motion-paused :is(.qs-dot,.qs-pulse,#qs-cli-code span) { animation-play-state:paused; }
 #qs-code-card { container-type:inline-size; display:flex; flex-direction:column; }
 #qs-specs {
-  margin:0; padding:13px 16px; display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-content:space-evenly;
-  min-height:196px; color:var(--ink-2); background:var(--surface); font-size:12.5px; line-height:1.5;
+  margin:0; padding:10px 16px; display:grid; grid-template-columns:auto 1fr; gap:5px 14px; align-content:space-evenly;
+  min-height:186px; color:var(--ink-2); background:var(--surface); font-size:12.5px; line-height:1.5;
 }
 #qs-specs dt { font-weight:700; color:var(--teal-deep); }
 #qs-specs dd { margin:0; overflow-wrap:anywhere; }
 #qs-specs .qs-anchor { color:#c4b5fd; }
 #qs-specs .qs-free { color:var(--emerald); font-weight:700; }
-#qs-code-card .code-head { padding:9px 15px; border-top:1px solid var(--line); }
+#qs-code-card .code-head { padding:7px 15px; border-top:1px solid var(--line); }
 #qs-badge { font-family:var(--mono); color:var(--teal-deep); }
-#qs-code-card pre { height:262px; padding:12px 16px; line-height:1.4; scrollbar-color:var(--line-strong) transparent; }
+#qs-code-card pre { height:248px; padding:10px 16px; line-height:1.4; scrollbar-color:var(--line-strong) transparent; }
 #qs-code-card pre:has(+ .is-free) { padding-block:22px; font-size:13px; line-height:1.9; }
 #qs-code-card pre:focus-visible { outline:2px solid var(--cyan); outline-offset:-2px; }
 #qs-cli-code span { display:inline-block; vertical-align:top; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; animation:qsLine .22s ease-out backwards; }
@@ -301,12 +329,30 @@ code { font-family: var(--mono); }
 #qs-tip code, #qs-specs code { color:#bae6fd; font-size:.95em; }
 /* Reserve room for the longest four-row summary, prompt and tip across tabs. */
 @container (max-width:605px) {
-  #qs-specs { min-height:214px; }
+  #qs-specs { min-height:224px; }
   #qs-agent-box { min-height:224px; }
   #qs-tip { min-height:82px; }
 }
 @media (max-width:1000px) {
   .qs-stage { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:1001px) and (max-width:1200px), (max-width:630px) {
+  .qs-flow { padding:12px 8px; gap:10px; }
+  .qs-flow-head { flex-direction:column; }
+  .qs-flow-head > div:first-child { display:flex; align-items:center; justify-content:space-between; width:100%; }
+  #qs-flow-name { font-size:18px; margin:0; }
+  #qs-flow-badges { width:100%; gap:5px; }
+  #qs-flow-badges span { flex:1; padding:3px 4px; text-align:center; font-size:11px; }
+  #qs-flow-stats { gap:5px; }
+  .qs-stat { padding:7px 3px; min-height:80px; font-size:11px; text-align:center; }
+  .qs-stat strong { font-size:clamp(12px,3.1vw,14px); }
+  .qs-stat small { font:500 10.5px/1.4 var(--sans); }
+}
+@media (max-width:389px) {
+  #qs-flow-live { font-size:10px; letter-spacing:.03em; gap:6px; }
+  #qs-flow-name { font-size:16px; }
+  #qs-flow-stats { grid-template-columns:1fr; }
+  .qs-stat { grid-template-columns:1fr 1.2fr minmax(96px,1.25fr); min-height:44px; padding:4px; align-items:center; }
 }
 @media (max-width:570px) {
   #qs-tabs button { font-size:clamp(10px,2.9vw,13px); padding:6px 0; }
@@ -314,7 +360,7 @@ code { font-family: var(--mono); }
   #qs-tabs small { white-space:normal; font-size:10px; line-height:1.3; margin-top:3px; min-height:2.6em; }
   .qs-stage { padding:10px 0 0; gap:10px; }
   .qs-flow { border:0; }
-  #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:260px; }
+  #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:280px; }
   #qs-code-card pre { padding:12px; font-size:11px; height:250px; }
   #qs-code-card pre:has(+ .is-free) { font-size:11px; line-height:1.8; }
   #qs-agent-box { margin:0 8px 8px; padding:10px; min-height:260px; }
@@ -1139,7 +1185,17 @@ Audit licenses, source answer-free train-only calibration sets + general_anchor 
       <div class="panel qs-stage">
         <div id="qs-progress" aria-hidden="true"></div>
         <div class="qs-flow">
-          <svg id="qs-flow-svg" viewBox="0 0 560 456" role="img" aria-labelledby="qs-title qs-description"></svg>
+          <div class="qs-flow-head">
+            <div>
+              <div id="qs-flow-live"></div>
+              <h3 id="qs-flow-name"></h3>
+            </div>
+            <div id="qs-flow-badges"></div>
+          </div>
+          <div class="qs-flow-canvas">
+            <svg id="qs-flow-svg" viewBox="0 0 560 482" role="img" aria-labelledby="qs-title qs-description"></svg>
+          </div>
+          <div id="qs-flow-stats"></div>
         </div>
         <article id="qs-code-card" class="code-card">
           <dl id="qs-specs"></dl>
@@ -10444,10 +10500,22 @@ function renderEvaluation() {
   $("source-card").textContent=selectedScale+tr(" model card ↗"," 模型卡 ↗");
   animate(panel);
 }
-function renderRecipeFlow(recipe) {
-  const {name,solver,method}=recipe;
+function renderRecipeFlow(recipe,total) {
+  const {name,solver,method,badges,calibration}=recipe;
   const anchor=method==="calibflow",fit=method==="modulefit",free=method==="wudi";
   const teal="var(--teal-deep)",blue="var(--blue)",purple="#c4b5fd",green="var(--emerald)";
+  const number=n=>String(n).padStart(2,"0");
+  $("qs-flow-live").textContent=tr("LIVE PIPELINE","实时流程")+" · "+number(recipeIndex+1)+" / "+number(total);
+  $("qs-flow-name").textContent=name;
+  $("qs-flow-badges").innerHTML=[tr("Full-Param","全参融合"),...badges].map(label=>`<span>${label}</span>`).join("");
+  const stats=[
+    [tr("Vision Tower","视觉层"),free?tr("All Experts","全员全参融合"):tr("MLLM Only","仅多模态专家"),
+      free?tr("with-vision full","with-vision"):"exclude_text_only"],
+    [tr("Language","语言主干"),tr("All K Experts","全部 K 个专家"),"LLM + MLLM"],
+    [tr("Calibration","校准开销"),...calibration,free?"qs-free":""]
+  ];
+  $("qs-flow-stats").innerHTML=stats.map(([label,value,detail,accent=""])=>
+    `<div class="qs-stat ${accent}"><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`).join("");
   const inputs=anchor ? [
     [blue,tr("Shared Base","共享基座"),tr("K ≥ 2 Experts","K ≥ 2 个专家"),"LLM + MLLM"],
     [teal,tr("① Specialist","① 专家数据"),tr("16–256 / expert","16–256 条 / 专家"),tr("Default 256","默认 256")],
@@ -10459,15 +10527,22 @@ function renderRecipeFlow(recipe) {
       [teal,tr("Specialist Data","专家数据"),fit?tr("256 / expert","256 条 / 专家"):tr("16–256 / expert (default 256)","16–256 条 / 专家，默认 256"),
         tr("Self / Auto-Merge Agent","自备 / Auto-Merge Agent")]
   ];
-  const scope=free?"with-vision":"with-vision · exclude_text_only";
-  const vision=free?tr("Full Vision + Language · Optional without-vision locks Vision","视觉 + 语言全参融合 · 可选 without-vision 锁死视觉层"):
-    tr("Vision Tower excludes text-only experts","视觉塔排除纯文本专家");
+  const scope=tr("Full-Parameter Merge (Vision + Language)","全参融合（视觉 + 语言）");
+  const all=tr("All K experts","全部 K 个专家");
+  const lanes=[
+    [blue,tr("Vision Tower + Merger","视觉塔 + 合并器"),free?all:tr("MLLM only (exclude_text_only)","仅多模态专家 (exclude_text_only)"),
+      "M0 0Q10-15 20 0Q10 15 0 0ZM13 0a3 3 0 1 1-6 0a3 3 0 1 1 6 0"],
+    [teal,tr("Language Backbone","语言主干"),free?all:all+" (LLM + MLLM)",
+      "M3-4V-7H17V-4M10-7V7M6 7H14"]
+  ];
+  const policy="with-vision"+(anchor?tr(" · Frozen Base Carrier"," · 冻结基座载体"):
+    free?tr(" · Optional without-vision for text-only pools"," · 纯语言专家可选 without-vision"):"");
   const output=tr("Unified BF16 Checkpoint","统一 BF16 权重");
   const detail=fit?tr("Powers 2B Flagship","用于 2B 旗舰"):free?tr("Full Vision + Language","视觉 + 语言全参权重"):"";
   const box=(x,y,w,h,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#0a1426" stroke="${color}" stroke-opacity=".5"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${color}" fill-opacity=".055"/>`;
   const signal=(x,y,color,delay)=>`<g transform="translate(${x} ${y})" color="${color}">
-    <path d="M0 0V60m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
+    <path d="M0 0V44m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
     <circle class="qs-dot" r="3" fill="currentColor" style="animation-delay:${delay}s"/></g>`;
   const stages=anchor?[tr("Pass 1","第 1 轮"),tr("Pass 2","第 2 轮")]:["Linear","Attn","FFN","Block"];
   function solverGraphic(){
@@ -10487,40 +10562,42 @@ function renderRecipeFlow(recipe) {
   }
   $("qs-flow-svg").innerHTML=`
     <title id="qs-title">${name} · ${tr("Merge pipeline","融合流程")}</title>
-    <desc id="qs-description">${inputs.map(row=>row.slice(1).join(", ")).join(". ")}. ${scope}. ${vision}. ${solver}. ${output} ${detail}</desc>
+    <desc id="qs-description">${inputs.map(row=>row.slice(1).join(", ")).join(". ")}. ${scope}. ${lanes.map(([,label,pool])=>label+" ← "+pool).join(". ")}. ${policy}. ${solver}. ${output} ${detail}</desc>
     <g text-anchor="middle">
       ${inputs.map(([color,label,line,extra],i)=>{
-        const [x,width]=[[88,150],[254,158],[446,202]][i];
-        return `${box(x-width/2,9,width,68,color)}
+        const [x,width]=[[81,154],[251,162],[450,212]][i];
+        return `${box(x-width/2,4,width,72,color)}
           ${free&&i===2?`<rect x="${x-62}" y="19" width="124" height="26" rx="13" fill="${green}" fill-opacity=".14"/>`:""}
           <text x="${x}" y="${extra?30:38}" fill="${color}">${label}</text>
           <text class="qs-secondary" x="${x}" y="${extra?49:59}">${line}</text>
           ${extra?`<text class="qs-secondary" x="${x}" y="66">${extra}</text>`:""}
-          ${free&&i===2?"":signal(x,77,color,i*.12)}`;
+          ${free&&i===2?"":signal(x,76,color,i*.12)}`;
       }).join("")}
     </g>
-    <g text-anchor="middle" transform="translate(0 32)">
-      ${box(13,105,534,62,free?green:blue)}
-      <text x="280" y="130">${scope}</text>
-      <text x="280" y="152" class="qs-secondary">${vision}${anchor?tr(" · Frozen Base Carrier"," · 冻结基座载体"):""}</text>
-      <g transform="translate(32 121)" stroke="${free?green:blue}" stroke-width="2" fill="none" stroke-linejoin="round">
-        ${free?'<path d="M0 7 13 1 26 7 13 13Z M0 14l13 6 13-6"/><path stroke="var(--blue)" d="M0 21l13 6 13-6"/>':
-          '<path d="M0 2H26L16 15V24L10 28V15Z"/>'}
-      </g>
-      ${signal(280,167,purple,.55)}
+    <g text-anchor="middle">
+      ${box(4,120,552,130,free?green:blue)}
+      <text x="280" y="145" font-size="17">${scope}</text>
+      ${lanes.map(([color,label,pool,icon],i)=>`
+        <g transform="translate(16 ${171+i*36})" text-anchor="start" fill="${color}">
+          <rect width="528" y="-15" height="30" rx="7" fill-opacity=".09"/>
+          <path d="${icon}" transform="translate(12 0)" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="42" y="5" font-size="14">${label} <tspan x="222" font-size="18">←</tspan> <tspan x="260" fill="var(--ink)" font-weight="500">${pool}</tspan></text>
+        </g>`).join("")}
+      <text x="280" y="241" class="qs-secondary">${policy}</text>
+      ${signal(280,250,purple,.55)}
     </g>
-    <g text-anchor="middle" transform="translate(0 64)">
-      ${box(13,195,534,74,purple)}
+    <g text-anchor="middle" transform="translate(0 103)">
+      ${box(4,191,552,82,purple)}
       <g text-anchor="start" transform="translate(30 0)">
         <text y="219" fill="${purple}" class="qs-label">${name}</text>
         <text y="242" font-size="${free?14:15}">${solver}</text>
         ${free?`<text y="260" class="qs-secondary">${tr("Also supports","也可切换为")} optmerge</text>`:""}
       </g>
       ${solverGraphic()}
-      ${signal(280,269,teal,1.1)}
+      ${signal(280,273,teal,1.1)}
     </g>
-    <g text-anchor="middle" transform="translate(0 96)">
-      ${box(113,297,334,55,teal)}
+    <g text-anchor="middle" transform="translate(0 124)">
+      ${box(113,296,334,58,teal)}
       <path d="M133 319l13-6 13 6-13 6zM133 325l13 6 13-6M133 331l13 6 13-6" fill="none" stroke="${teal}" stroke-width="2"/>
       <text x="290" y="${detail?320:330}" fill="${teal}" font-size="17">${output}</text>
       ${detail?`<text x="290" y="340" class="qs-secondary">${detail}</text>`:""}
@@ -10533,11 +10610,13 @@ function renderRecipe(){
     '1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。');
   const source=tr('Bring your own JSONLs, or use <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> to fetch &amp; validate.',
     '自备 JSONL，或调用 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 自动获取并校验。');
-  const scope=tr('<code>with-vision</code> · <code>exclude_text_only</code> (full vision + language; text-only experts excluded from vision).',
-    '<code>with-vision</code> · <code>exclude_text_only</code>（视觉 + 语言全参融合，视觉层排除纯文本专家）。');
+  const scope=tr('Full-parameter merging (vision + language, <code>with-vision</code>; vision layers use multimodal experts only via <code>exclude_text_only</code>).',
+    '全参融合（视觉 + 语言，<code>with-vision</code>；混融时视觉层仅用多模态专家 <code>exclude_text_only</code>）。');
   const recipes=[
     {
       name:"CADS-Flow",method:"cads-flow",
+      badges:[tr("1-Pass","单轮闭式"),tr("Closed-Form","轻量高速")],
+      calibration:[tr("16–256 / expert","16–256 条/专家"),tr("1-Pass · Fast","单轮高速")],
       prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: profile my experts, auto-source 256 answer-free train samples/expert, validate with --strict-answer-free, and run cads-flow --dry-run.",
         "遵循 skills/unimerge-auto-merge/SKILL.md：画像并审计专家协议，为各专家自动搜集 256 条无答案 train 校准集，执行 --strict-answer-free 校验后运行 cads-flow --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib",
@@ -10550,6 +10629,8 @@ function renderRecipe(){
     },
     {
       name:"CalibFlow",method:"calibflow",
+      badges:[tr("2-Pass IRLS","两轮 IRLS"),tr("General Anchor","通用锚点")],
+      calibration:[tr("16–256 + Anchor","16–256 + 锚点"),"λ_gen = 1.0"],
       prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert + 256 general_anchor.jsonl, validate with --strict-answer-free, and run calibflow (--lambda-gen 1.0) --dry-run.",
         "遵循 skills/unimerge-auto-merge/SKILL.md：自动搜集各专家 256 条无答案 train 集并构建 256 条 general_anchor.jsonl，校验 --strict-answer-free 后运行 calibflow (--lambda-gen 1.0) --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib",
@@ -10562,6 +10643,8 @@ function renderRecipe(){
     },
     {
       name:"ModuleFit",method:"modulefit",
+      badges:[tr("4-Stage FP64","四级 FP64"),tr("2B Flagship","2B 旗舰")],
+      calibration:[tr("256 / expert","256 条/专家"),tr("4-Stage FP64","四级拟合")],
       prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert for my specialists, validate with --strict-answer-free, and run modulefit --dry-run.",
         "遵循 skills/unimerge-auto-merge/SKILL.md：为各专家自动搜集 256 条无答案 train 校准集，校验 --strict-answer-free 后运行 modulefit --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib",
@@ -10573,6 +10656,8 @@ function renderRecipe(){
     },
     {
       name:"WUDI",method:"wudi",
+      badges:[tr("Data-Free","免数据"),tr("0 Calib Files","0 校准文件")],
+      calibration:[tr("0 Samples","0 条样本"),tr("Data-Free","完全免数据")],
       prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: discover same-base specialists, audit upstream licenses, skip calibration data, and run full-param wudi (--parameter-scope with-vision) --dry-run.",
         "遵循 skills/unimerge-auto-merge/SKILL.md：发现同基座专家并审计上游协议，跳过校准数据采集，直接运行全参 wudi (--parameter-scope with-vision) --dry-run。"),
       cli:"python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit",
@@ -10581,8 +10666,8 @@ function renderRecipe(){
         '无需校准数据（Data-Free，0 个校准文件）。'),
       source:tr('No data required (optionally call <a href="#agent">Auto-Merge Agent</a> to discover same-base experts &amp; audit licenses).',
         '无需准备数据（可选调用 <a href="#agent">Auto-Merge Agent</a> 发现同基座专家与审计协议）。'),
-      scope:tr('<code>with-vision</code> (full vision + language; switch to <code>without-vision</code> for language-only pools).',
-        '<code>with-vision</code>（视觉 + 语言全参融合；纯语言专家可切 <code>without-vision</code> 锁死视觉层）。'),
+      scope:tr('Full-parameter merging (vision + language, <code>with-vision</code>; switch to <code>without-vision</code> to lock Base vision for text-only pools).',
+        '全参融合（视觉 + 语言，<code>with-vision</code>；纯语言专家可切 <code>without-vision</code> 锁死视觉层）。'),
       tip:tr("For language-only experts (Base vision untouched), use <code>--parameter-scope without-vision</code>; swap <code>--baseline optmerge</code> for OptMerge.",
         "纯语言专家需锁死视觉层时改用 <code>--parameter-scope without-vision</code>；换 <code>--baseline optmerge</code> 可运行 OptMerge。")
     }
@@ -10590,7 +10675,7 @@ function renderRecipe(){
   const recipe=recipes[recipeIndex];
   $("qs-tabs").querySelectorAll("button").forEach((button,i)=>button.setAttribute("aria-pressed",String(i===recipeIndex)));
   syncSegments();
-  renderRecipeFlow(recipe);
+  renderRecipeFlow(recipe,recipes.length);
   const free=recipe.method==="wudi";
   const specs=[
     [tr("Models","所需模型"),recipe.models ?? models],
