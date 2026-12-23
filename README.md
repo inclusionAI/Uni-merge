@@ -13,6 +13,10 @@
 </p>
 
 <p>
+  <strong>🌐 English</strong> &nbsp;|&nbsp; <a href="README_ZH.md">简体中文</a>
+</p>
+
+<p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
   <a href="#methods"><img src="https://img.shields.io/badge/Baselines-18%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="18 Merging Baselines"></a>
@@ -230,6 +234,7 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 
 With `exclude_text_only`, only experts with sampled image inputs contribute to the visual modules. If none have image inputs, visual weights are copied from the Base. ModuleFit and RegMean++ copy the visual donor directly when only one image-calibrated expert participates. All expert roles remain eligible for the language model. `include_all` includes all experts in the visual weight pool, and `freeze_base` preserves the Base vision tower.
 
+<a id="example-1-cads-flow-10-in-1-general-merge"></a>
 ### Example 1. CADS-Flow (10-in-1 General merge)
 
 This ten-expert command illustrates the General-10in1 merge workflow. To reproduce a released checkpoint, supply its original shared Base, ten specialist checkpoints, calibration sets, and corresponding role names. The role names determine the default sampling seed.
@@ -253,6 +258,7 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/general-10in1/model
 ```
 
+<a id="example-2-calibflow-with-a-general-anchor"></a>
 ### Example 2. CalibFlow with a general anchor
 
 ```bash
