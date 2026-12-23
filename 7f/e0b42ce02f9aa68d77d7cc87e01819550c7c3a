@@ -1,0 +1,22 @@
+README.md
+  h_f65be6391f01e7 186,188,206,208-219
+README_ZH.md
+  h_f65be6391f01e7 188,190,208,210-221
+docs/CALIBRATION_DATA.md
+  h_f65be6391f01e7 3-38
+docs/index.html
+  h_f65be6391f01e7 675-687
+skills/unimerge-auto-merge/SKILL.md
+  h_f65be6391f01e7 4-7,10,12-14,23-29,31,33,35-47,50-51,54-62,66-68,70,72,74,76,78-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "7fe0b42ce02f9aa68d77d7cc87e01819550c7c3a",
+  "prompts": {},
+  "humans": {
+    "h_f65be6391f01e7": {
+      "author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
