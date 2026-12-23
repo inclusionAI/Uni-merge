@@ -1,0 +1,45 @@
+README.md
+  s_d19cc176ee7f4a::t_72a5c8a2a94c6f 22,29,54,61,105,144-145,180,322,345
+README_ZH.md
+  s_d19cc176ee7f4a::t_ca96947e2dcda9 22,29,54,61,105,144-145,182,324,347
+backends/smb/smb/modulefit.py
+  s_d19cc176ee7f4a::t_fa81fe956d104f 37,318,324
+backends/smb/smb/modulefit_dist.py
+  s_d19cc176ee7f4a::t_f0eb094e1ed567 38,382
+backends/smb/smb/training_attention.py
+  s_d19cc176ee7f4a::t_3a764b8637db41 1,10,40,44
+core/baseline.py
+  s_d19cc176ee7f4a::t_98b4f3b77c6356 31,38,219,235,321
+core/parameter_scope.py
+  s_d19cc176ee7f4a::t_716e919f193e65 47
+docs/index.html
+  s_d19cc176ee7f4a::t_0588f029531354 540,616,619,622,641,8713-8714
+scripts/check_dependencies.py
+  s_d19cc176ee7f4a::t_c6a522ee9e8f0e 2
+scripts/merge.py
+  s_d19cc176ee7f4a::t_a5f37802febdb3 58
+scripts/run_tests.py
+  s_d19cc176ee7f4a::t_674db101cb346f 20
+tests/test_interface.py
+  s_d19cc176ee7f4a::t_1416ca83cf0163 21
+tests/test_modulefit.py
+  s_d19cc176ee7f4a::t_ef2657122ae9e8 148-191
+tests/test_scope_presets.py
+  s_d19cc176ee7f4a::t_d1552e2ae8502d 20,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "7e4f6ddfc0bbfbcf220450fbb7c99f0e7004f198",
+  "prompts": {},
+  "sessions": {
+    "s_d19cc176ee7f4a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a143-7e13-7002-bfaf-ef21c949a372",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
