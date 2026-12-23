@@ -1,0 +1,27 @@
+scripts/prepare_calib.py
+  s_6501e9ea6c5255::t_5efc78d23fadd1 1-377
+scripts/run_tests.py
+  s_6501e9ea6c5255::t_509bfd09e37e9b 3,10,30-35
+skills/unimerge-auto-merge/SKILL.md
+  s_6501e9ea6c5255::t_78dcf3b2ef6e33 1-50
+tests/test_modulefit.py
+  s_6501e9ea6c5255::t_e7a12aba7abb31 367-369,380-382,386,397,399
+tests/test_native_integration.py
+  s_6501e9ea6c5255::t_e716c15b96d6fd 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "ba4f7bbf9383f1b2a082c2224d037e31a6e48667",
+  "prompts": {},
+  "sessions": {
+    "s_6501e9ea6c5255": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0e3-251d-70f2-acc8-ff474531c3a2",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
