@@ -183,9 +183,9 @@ The dependency checker validates all 36 baseline/scope plans and Python syntax, 
 <a id="agent-auto-merge"></a>
 ## 🤖 One-Click Agent & Calibration Pipeline (v1.1)
 
-**Open Weights + Merging Toolkit + 9-Domain Calibration Pack + One-Click Agent**. Start with [released checkpoints](#models) or build a new merge from specialists that share a base.
+**Open Weights + Merging Toolkit + Calibration Data (Agent-Sourced or Self-Provided) + One-Click Agent**. Start with [released checkpoints](#models) or build a new merge from same-base specialists. Calibration packs work across all activation-calibrated baselines (`CalibFlow`, `CADS-Flow`, `ModuleFit`, `RegMean++`, etc.), while data-free baselines (`WUDI`, `OptMerge`) skip data prep.
 
-**1. Prepare answer-free inputs.** Build all nine specialist pools and the mixed general anchor, or replace `all` with a list such as `ocr,code`. See the [calibration guide](docs/CALIBRATION_DATA.md) for train splits, source terms and private inputs.
+**1. Supply or auto-build answer-free calibration data.** Either build from the 9 built-in domains + mixed `general_anchor` below, bind your own private JSONLs via `--dataset ROLE=/abs/path.jsonl`, or let an Agent discover tailored `train`-only datasets via our [6-angle data sourcing protocol](docs/CALIBRATION_DATA.md#6-angle-expert-data-sourcing-protocol).
 
 ```bash
 python scripts/prepare_calib.py --domains all --samples 256 --out ./calib_data
@@ -203,9 +203,20 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 
 Replan with local checkpoint paths after downloading. Use `--prepare-calib` for missing pools and `--run-dry-run` for preflight. Only `--execute` starts the real merge. Verify redistribution rights before publishing.
 
-**3. Delegate the workflow.** Give [the portable skill](skills/unimerge-auto-merge/SKILL.md) to Antigravity, Claude Code, Codex or OpenClaw.
+**3. Copy-and-run Agent prompt (Antigravity / Claude Code / Codex / OpenClaw).** Hand [the portable skill](skills/unimerge-auto-merge/SKILL.md) to any coding agent — fill in your Base, specialist focus (e.g., document OCR, desktop GUI grounding, coding), and data mode so the agent automatically audits licenses, selects or builds `train`-only answer-free calibration data along 6 angles, validates it, and runs `--dry-run`:
 
-> Follow skills/unimerge-auto-merge/SKILL.md to merge my local OCR and code experts. Check their shared base and licenses, prepare the inputs, and stop after the dry run.
+```markdown
+Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in Uni-merge.
+- Shared Base: `[Qwen/Qwen3.5-9B or /abs/path/to/base]`
+- Specialists & Focus:
+  1. `ocr` = `[HF repo or /abs/path]` (Focus: `[high-res document & table OCR]`)
+  2. `gui` = `[HF repo or /abs/path]` (Focus: `[desktop & web UI element grounding]`)
+  3. `code` = `[HF repo or /abs/path]` (Focus: `[Python/C++ coding]`)
+- Data Mode: `[Auto-source public train splits / Use my local ROLE=/abs/path.jsonl + auto-source rest]`
+- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256 or 192]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
+
+Profile each specialist & audit upstream licenses, source strictly answer-free `train`-only calibration JSONLs matching each expert's focus (plus `general_anchor.jsonl` for CalibFlow), show an Expert Data Selection & Anti-Leakage Table, validate with `--strict-answer-free`, and stop after `scripts/merge.py --dry-run` for review.
+```
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start

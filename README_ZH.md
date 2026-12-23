@@ -185,9 +185,9 @@ python scripts/run_tests.py
 <a id="agent-auto-merge"></a>
 ## 🤖 一键 Agent 与 9 大领域校准流程（v1.1）
 
-**开源权重 + 融合工具箱 + 9 大领域校准数据包 + 一键融合 Agent**。你可以直接使用[已发布权重](#models)，也可以一键串联同源开源专家打造自己的全能模型。
+**开源权重 + 融合工具箱 + 专家校准数据（Agent 自动找数 / 自备数据）+ 一键融合 Agent**。你可以直接使用[已发布权重](#models)，也可以快速串联同源专家打造定制全能模型。校准流程通用于所有激活校准类算法（`CalibFlow`、`CADS-Flow`、`ModuleFit`、`RegMean++` 等）；免数据算法（`WUDI`、`OptMerge`）可直接跳过数据准备。
 
-**1. 一键构建并校验无答案校准集。** 一键拉取全部 9 大专家领域及混合通用锚点，或将 `all` 替换为按需列表（如 `ocr,code`）。完整训练集来源、条款与私域数据规范请查阅[校准数据指南](docs/CALIBRATION_DATA.md)。
+**1. 准备或自动获取无答案校准集。** 可直接一键拉取内置 9 大领域 + 混合通用锚点，也可通过 `--dataset ROLE=/abs/path.jsonl` 传入自备私域数据，或让 Agent 按[6 维专家选数协议](docs/CALIBRATION_DATA.md)为细分专家自动检索构建 `train`-only 公开数据集：
 
 ```bash
 python scripts/prepare_calib.py --domains all --samples 256 --out ./calib_data
@@ -205,9 +205,20 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 
 权重下载到本地后，使用本地绝对路径再次执行 `plan`；附加 `--prepare-calib` 可自动补全缺失校准集，附加 `--run-dry-run` 可执行零显存预检，仅在显式传入 `--execute` 时才会启动实际融合。公开发布衍生权重前请务必核实上游再分发条款。
 
-**3. 交给任意 Coding Agent 一键编排。** 将[通用 Agent 技能](skills/unimerge-auto-merge/SKILL.md)直接交给 Antigravity、Claude Code、Codex 或 OpenClaw：
+**3. 填空即跑的 Agent Prompt（支持 Antigravity / Claude Code / Codex / OpenClaw）。** 只需填入 `【】` 内的基座、专家定位重点（如文档 OCR、桌面 GUI 定位、代码）与数据方式，直接发给 Agent 即可自动按「模型卡溯源 → 细分重点对齐 → 模板/分辨率保真 → `train`-only 防泄漏 → 样本配比与通用锚点 → 协议与严格校验」6 个角度找齐数据并跑通预检：
 
-> 请按照 skills/unimerge-auto-merge/SKILL.md 帮我融合本地的 OCR 与代码专家。先核查共同基座与上游协议，自动准备并校验无答案校准集，在完成 `--dry-run` 预检后暂停向我汇报。
+```markdown
+请严格遵循 Uni-merge 仓库中的 `skills/unimerge-auto-merge/SKILL.md` 与 `docs/CALIBRATION_DATA.md`：
+- 共同基座 (Base)：`【Qwen/Qwen3.5-9B 或 /abs/path/to/base】`
+- 目标专家与能力重点：
+  1. `ocr` = `【HF 仓名或本地路径】`（重点：`【中英文高分文档/表格 OCR 解析】`）
+  2. `gui` = `【HF 仓名或本地路径】`（重点：`【桌面与网页 GUI 元素点击定位】`）
+  3. `code` = `【HF 仓名或本地路径】`（重点：`【Python/C++ 算法与代码编程】`）
+- 数据方式：`【Agent 自动找公开 train 集 / 使用我提供的本地 ROLE=/abs/path.jsonl 其余自动补齐】`
+- 算法与硬件：`【calibflow（推荐，λ_gen=1.0）/ cads-flow】`，单专家 `【256 或 192】` 条，GPU `【0,1,2,3】`，输出 `【/abs/path/to/output/model】`
+
+请完成专家画像与上游协议审计，按各专家重点构建严格无答案、防评测泄漏的 `train`-only 校准集（CalibFlow 同步准备 `general_anchor.jsonl`），输出《专家数据选型与防泄漏说明表》，运行 `prepare_calib.py --validate --strict-answer-free` 与 `merge.py --dry-run` 预检后暂停待我确认。
+```
 
 <a id="quick-start"></a>
 ## ⚡ 快速开始

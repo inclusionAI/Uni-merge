@@ -672,7 +672,19 @@ python scripts/prepare_calib.py \
         </article>
         <article class="code-card">
           <div class="code-head"><h3 data-zh="3. 接入 Coding Agent 一键执行">3. Run via Coding Agent (SKILL.md)</h3><button class="copy" type="button" data-copy="agent-prompt" data-zh="复制">Copy</button></div>
-          <pre><code id="agent-prompt" data-zh="按照 skills/unimerge-auto-merge/SKILL.md 为 Qwen3.5-9B 筛选同源的 OCR 和代码专家，审计上游协议，准备并验证无答案校准集。用本地权重完成预检后暂停，向我展示融合命令。">Follow skills/unimerge-auto-merge/SKILL.md to find Qwen3.5-9B OCR and code experts with the same base. Audit licenses, prepare and validate answer-free inputs, then dry-run with local weights. Stop and show me the merge command.</code></pre>
+          <pre><code id="agent-prompt" data-zh="遵循 skills/unimerge-auto-merge/SKILL.md 与 docs/CALIBRATION_DATA.md：
+- 基座：[Qwen/Qwen3.5-9B 或本地路径]
+- 专家与重点：ocr=[路径]（文档/表格 OCR）、gui=[路径]（桌面/网页定位）、code=[路径]（编程）
+- 数据：[Agent 自动找公开 train 集 / 混合自备 JSONL]
+- 方案：calibflow（λ_gen=1.0），256 条/专家，GPU 0,1,2,3
+
+请完成协议审计，按 6 维选数协议准备严格无答案 train-only 校准集与 general_anchor，输出《选型与防泄漏表》，经 --validate 与 --dry-run 通过后暂停确认。">Follow skills/unimerge-auto-merge/SKILL.md and docs/CALIBRATION_DATA.md:
+- Base: [Qwen/Qwen3.5-9B or local path]
+- Specialists & Focus: ocr=[path] (doc/table OCR), gui=[path] (desktop/web grounding), code=[path] (coding)
+- Data: [Auto-source public train splits / Mix with local JSONL]
+- Method: calibflow (--lambda-gen 1.0), 256 samples/expert, GPUs 0,1,2,3
+
+Audit licenses, source answer-free train-only calibration sets + general_anchor via the 6-angle protocol, show an Expert Data & Anti-Leakage Table, run --validate & --dry-run, and pause for review.</code></pre>
           <div class="release-links">
             <span data-zh="适用于 Antigravity、Claude Code、Codex 和 OpenClaw">For Antigravity, Claude Code, Codex and OpenClaw</span>
             <a href="https://github.com/inclusionAI/Uni-merge/blob/main/docs/CALIBRATION_DATA.md" data-zh="校准指南 ↗">Calibration guide ↗</a>
