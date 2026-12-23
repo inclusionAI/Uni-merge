@@ -264,7 +264,7 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 ### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
 
 - **Data**: Answer-free **specialist calibration data** (`16–256` samples/expert, default `256`; pass `--samples-per-expert 192` to reproduce `General-10in1`).
-- **Source**: Supply your own domain JSONLs, or let our **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` source and validate them automatically.
+- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`.
 - **Experts**: Any `K ≥ 2` compatible specialists (10-expert loop shown below).
 
 ```bash
@@ -291,7 +291,7 @@ python scripts/merge.py \
 
 - **Data ① (Specialist)**: Answer-free per-expert calibration JSONLs (`16–256` samples/expert, default `256`).
 - **Data ② (General Anchor)**: Answer-free general-domain JSONL via `--general-data` (`16–256` samples, default `256`; mixed general text + multimodal prompts to preserve Base capability).
-- **Source**: Supply both manually, or let our **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` auto-source and validate both packs.
+- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`.
 
 ```bash
 python scripts/merge.py \
@@ -316,7 +316,7 @@ python scripts/merge.py \
 ### Example 3. ModuleFit *(In-House · Hierarchical Activation Fitting)*
 
 - **Data**: Answer-free **specialist calibration data** (`256` samples/expert).
-- **Source**: Supply your own domain JSONLs, or let our **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` source and validate them automatically.
+- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`.
 
 ```bash
 python scripts/merge.py \
@@ -335,22 +335,22 @@ python scripts/merge.py \
 > In-house hierarchical activation-fitting method (powers our Domain-Mix 16-in-1 2B checkpoint; higher VRAM & runtime than closed-form spectral flow — prefer **CADS-Flow** or **CalibFlow** first for fast multi-expert merges).
 
 <a id="example-4-wudi-data-free"></a>
-### Example 4. WUDI *(Data-Free Baseline & Language-Only Scope)*
+### Example 4. WUDI *(Data-Free · Full-Parameter Vision + Language)*
 
 - **Data**: **None (data-free)** — requires no calibration datasets.
 
 ```bash
 python scripts/merge.py \
   --baseline wudi \
-  --parameter-scope without-vision \
+  --parameter-scope with-vision \
   --base /abs/path/to/Base-Model \
+  --expert ocr=/abs/path/to/expert-ocr \
   --expert math=/abs/path/to/expert-math \
-  --expert code=/abs/path/to/expert-code \
   --gpus 0,1,2,3 \
-  --output /abs/path/to/outputs/wudi-language/model
+  --output /abs/path/to/outputs/wudi/model
 ```
 
-> Swap `--baseline optmerge` for OptMerge (also data-free). `without-vision` preserves Base vision weights untouched.
+> Merges full vision + language parameters (same `with-vision` scope used in our published benchmarks). For language-only experts (keeping Base vision untouched), switch to `--parameter-scope without-vision`; swap `--baseline optmerge` for OptMerge (also data-free).
 
 ### Calibration data format
 

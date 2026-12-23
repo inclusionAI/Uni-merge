@@ -213,8 +213,8 @@ details > .details-content { padding: 12px; }
 .code-card { min-width: 0; border: 1px solid rgba(94,234,212,.24); border-radius: 14px; background: #070d1c; color: #dbeafe; overflow: hidden; }
 .code-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 12px 15px; background: rgba(20,30,52,.9); }
 .code-head h3 { font-size: 13px; font-weight: 680; margin: 0; }
-.copy { color: var(--teal-deep); padding: 4px 10px; border: 1px solid rgba(94,234,212,.32); background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
-.copy:hover { background: rgba(45,212,191,.12); }
+:is(.copy, #qs-agent-copy) { color: var(--teal-deep); padding: 4px 10px; border: 1px solid rgba(94,234,212,.32); background: transparent; border-radius: 6px; font-size: 12px; font-weight: 650; }
+:is(.copy, #qs-agent-copy):hover { background: rgba(45,212,191,.12); }
 pre { margin: 0; padding: 17px; overflow: auto; max-height: 410px; font-size: 12px; font-family: var(--mono); line-height: 1.65; tab-size: 2; }
 code { font-family: var(--mono); }
 .lead code, .definitions code { color:#bae6fd; background:rgba(56,189,248,.09); border:1px solid rgba(56,189,248,.16); border-radius:5px; padding:1px 4px; font-size:.88em; }
@@ -247,7 +247,7 @@ code { font-family: var(--mono); }
 @keyframes qsSignal {
   from { transform:translateY(0); opacity:0; }
   20%,80% { opacity:1; }
-  to { transform:translateY(28px); opacity:0; }
+  to { transform:translateY(60px); opacity:0; }
 }
 @keyframes qsPulse { 0%,60%,100% { opacity:.35; } 24% { opacity:1; } }
 #quickstart.motion-paused :is(.qs-dot,.qs-pulse,#qs-cli-code span) { animation-play-state:paused; }
@@ -262,21 +262,48 @@ code { font-family: var(--mono); }
 #qs-specs .qs-free { color:var(--emerald); font-weight:700; }
 #qs-code-card .code-head { padding:9px 15px; border-top:1px solid var(--line); }
 #qs-badge { font-family:var(--mono); color:var(--teal-deep); }
-#qs-code-card pre { height:314px; padding:12px 16px; line-height:1.4; scrollbar-color:var(--line-strong) transparent; }
+#qs-code-card pre { height:262px; padding:12px 16px; line-height:1.4; scrollbar-color:var(--line-strong) transparent; }
+#qs-code-card pre:has(+ .is-free) { padding-block:22px; font-size:13px; line-height:1.9; }
 #qs-code-card pre:focus-visible { outline:2px solid var(--cyan); outline-offset:-2px; }
 #qs-cli-code span { display:inline-block; vertical-align:top; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; animation:qsLine .22s ease-out backwards; }
 #qs-cli-code b { color:#7dd3fc; font-weight:500; }
 #qs-cli-code .qs-comment { color:var(--muted); }
 @keyframes qsLine { from { opacity:0; transform:translateY(4px); } }
+#qs-agent-box {
+  --accent:var(--teal-deep);
+  margin:0 12px 12px; padding:10px 12px; border:1px solid rgba(34,211,238,.32); border-radius:10px;
+  background:linear-gradient(115deg,rgba(8,145,178,.14),rgba(139,92,246,.1)),rgba(9,17,34,.88);
+  font-size:12px; line-height:1.5; overflow-wrap:anywhere; align-content:center;
+  min-height:172px;
+}
+#qs-agent-box.is-free {
+  --accent:var(--emerald); border-color:rgba(52,211,153,.4);
+  background:linear-gradient(115deg,rgba(16,185,129,.14),rgba(56,189,248,.07));
+}
+.qs-agent-head, .qs-agent-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; }
+#qs-agent-title { color:var(--accent); font-size:13px; line-height:1.35; margin:0; flex:1 1 220px; text-wrap:balance; }
+.qs-agent-actions { font-size:11.5px; font-weight:650; }
+.qs-agent-actions a { white-space:nowrap; }
+.qs-agent-actions a:first-of-type { color:#c4b5fd; }
+#qs-agent-copy { padding:4px 7px; min-width:130px; font-size:11.5px; }
+#qs-agent-box dl {
+  display:grid; grid-template-columns:auto 1fr; gap:6px 10px; margin:8px 0 0; padding-top:8px;
+  border-top:1px solid var(--line);
+}
+#qs-agent-box dt { color:var(--accent); font-weight:650; }
+#qs-agent-box dd { margin:0; color:var(--ink); }
+#qs-agent-cli { color:#bae6fd; font-size:11.5px; user-select:all; }
 #qs-tip {
   margin:0; padding:10px 15px; border-top:1px solid var(--line); background:var(--surface);
   color:var(--ink-2); font-size:12.5px; min-height:62px; align-content:center; overflow-wrap:anywhere;
 }
 #qs-tip::before { content:"✦"; color:var(--warm); margin-right:8px; }
 #qs-tip code, #qs-specs code { color:#bae6fd; font-size:.95em; }
-/* Reserve room for the two data packs so the next section stays put during playback. */
+/* Reserve room for the longest data packs, prompts and tips as the card narrows. */
 @container (max-width:605px) {
   #qs-specs { min-height:152px; }
+  #qs-agent-box { min-height:224px; }
+  #qs-tip { min-height:82px; }
 }
 @media (max-width:1000px) {
   .qs-stage { grid-template-columns:minmax(0,1fr); }
@@ -288,8 +315,20 @@ code { font-family: var(--mono); }
   .qs-stage { padding:10px 0 0; gap:10px; }
   .qs-flow { border:0; }
   #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:164px; }
-  #qs-code-card pre { padding:12px; font-size:11px; height:350px; }
-  #qs-tip { min-height:80px; }
+  #qs-code-card pre { padding:12px; font-size:11px; height:250px; }
+  #qs-code-card pre:has(+ .is-free) { font-size:11px; line-height:1.8; }
+  #qs-agent-box { margin:0 8px 8px; padding:10px; min-height:260px; }
+  .qs-agent-actions { width:100%; }
+  #qs-agent-box dl { display:block; }
+  #qs-agent-box dd + dt { margin-top:6px; }
+}
+@media (max-width:374px) {
+  #qs-agent-box { min-height:318px; }
+  #qs-tip { min-height:102px; }
+}
+@media (max-width:350px) {
+  #qs-specs { min-height:200px; }
+  #qs-agent-box { min-height:336px; }
 }
 @media (prefers-reduced-motion:reduce) {
   #qs-progress,.qs-dot { display:none; }
@@ -1093,12 +1132,12 @@ Audit licenses, source answer-free train-only calibration sets + general_anchor 
         <button type="button" aria-pressed="true"><span>01 · </span>CADS-Flow<small data-zh="自研轻量单轮">Specialist-Only</small></button>
         <button type="button" aria-pressed="false"><span>02 · </span>CalibFlow<small data-zh="自研完整旗舰">Flagship · Anchor</small></button>
         <button type="button" aria-pressed="false"><span>03 · </span>ModuleFit<small data-zh="自研分层拟合">Hierarchical FP64</small></button>
-        <button type="button" aria-pressed="false"><span>04 · </span>WUDI<small data-zh="免数据纯语言">Data-Free</small></button>
+        <button type="button" aria-pressed="false"><span>04 · </span>WUDI<small data-zh="免数据全参">Data-Free · Full Param</small></button>
       </div>
       <div class="panel qs-stage">
         <div id="qs-progress" aria-hidden="true"></div>
         <div class="qs-flow">
-          <svg id="qs-flow-svg" viewBox="0 0 560 360" role="img" aria-labelledby="qs-title qs-description"></svg>
+          <svg id="qs-flow-svg" viewBox="0 0 560 456" role="img" aria-labelledby="qs-title qs-description"></svg>
         </div>
         <article id="qs-code-card" class="code-card">
           <dl id="qs-specs"></dl>
@@ -1107,12 +1146,28 @@ Audit licenses, source answer-free train-only calibration sets + general_anchor 
             <button class="copy" type="button" data-copy="qs-cli-code" data-zh="复制">Copy</button>
           </div>
           <pre tabindex="0" aria-label="Bash command"><code id="qs-cli-code"></code></pre>
+          <aside id="qs-agent-box" aria-labelledby="qs-agent-title">
+            <div class="qs-agent-head">
+              <h3 id="qs-agent-title"></h3>
+              <div class="qs-agent-actions">
+                <button id="qs-agent-copy" type="button" data-copy="qs-agent-prompt" data-zh="复制 Agent 提示词">Copy Agent Prompt</button>
+                <a href="https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md ↗</a>
+                <a href="#agent" data-zh="Agent 演示 ↑">Agent Demo ↑</a>
+              </div>
+            </div>
+            <dl>
+              <dt data-zh="Agent 对话调用">Agent Prompt</dt>
+              <dd id="qs-agent-prompt"></dd>
+              <dt data-zh="命令行直拉">1-Line CLI</dt>
+              <dd><code id="qs-agent-cli"></code></dd>
+            </dl>
+          </aside>
           <p id="qs-tip"></p>
         </article>
       </div>
     </div>
     <template id="qs-commands">
-      <code data-method="cads-flow"># Bash: replace these role labels with your expert roles (any K &gt;= 2).
+      <code data-method="cads-flow"># Bash: replace these role labels with your expert roles (any K >= 2).
 roles=(expert01 expert02 expert03 expert04 expert05 expert06 expert07 expert08 expert09 expert10)
 args=()
 for role in "${roles[@]}"; do
@@ -1155,12 +1210,12 @@ python scripts/merge.py \
   --output /abs/path/to/outputs/modulefit/model</code>
       <code data-method="wudi">python scripts/merge.py \
   --baseline wudi \
-  --parameter-scope without-vision \
+  --parameter-scope with-vision \
   --base /abs/path/to/Base-Model \
+  --expert ocr=/abs/path/to/expert-ocr \
   --expert math=/abs/path/to/expert-math \
-  --expert code=/abs/path/to/expert-code \
   --gpus 0,1,2,3 \
-  --output /abs/path/to/outputs/wudi-language/model</code>
+  --output /abs/path/to/outputs/wudi/model</code>
     </template>
   </section>
   <section id="models">
@@ -9316,7 +9371,6 @@ function applyStaticLanguage() {
     button.setAttribute("aria-pressed",String(button.dataset.lang===language));
     if(button.dataset.lang==="zh")button.textContent=tr("ZH","中文");
   });
-  document.querySelectorAll("[data-copy]").forEach(button=>button.textContent=tr("Copy","复制"));
 }
 function setLanguage(lang) {
   // Translated content above the workflow can change height by several screens.
@@ -10398,20 +10452,20 @@ function renderRecipeFlow(recipe) {
     [purple,tr("② General Anchor","② 通用锚点"),"--general-data","λ_gen = 1.0 · 256"]
   ] : [
     [blue,tr("Shared Base","共享基座"),tr("Language + Vision","语言 + 视觉")],
-    [blue,free?tr("Language Experts","语言专家"):tr("K ≥ 2 Experts","K ≥ 2 个专家"),free?"math + code":"LLM + MLLM"],
+    [blue,tr("K ≥ 2 Experts","K ≥ 2 个专家"),"LLM + MLLM"],
     free?[green,tr("DATA-FREE","免数据"),tr("0 calibration files","0 个校准文件")]:
       [teal,tr("Specialist Data","专家数据"),fit?tr("256 / expert","256 条 / 专家"):tr("16–256 / expert (default 256)","16–256 条 / 专家，默认 256"),
         tr("Self / Auto-Merge Agent","自备 / Auto-Merge Agent")]
   ];
-  const scope=free?"without-vision":"with-vision · exclude_text_only";
-  const vision=free?tr("Vision Tower LOCKED · Base Untouched","视觉塔已锁定 · 保留基座权重"):
+  const scope=free?"with-vision":"with-vision · exclude_text_only";
+  const vision=free?tr("Full Vision + Language · Optional without-vision locks Vision","视觉 + 语言全参融合 · 可选 without-vision 锁死视觉层"):
     tr("Vision Tower excludes text-only experts","视觉塔排除纯文本专家");
   const output=tr("Unified BF16 Checkpoint","统一 BF16 权重");
-  const detail=fit?tr("Powers 2B Flagship","用于 2B 旗舰"):free?tr("Base Vision Preserved","保留基座视觉层"):"";
+  const detail=fit?tr("Powers 2B Flagship","用于 2B 旗舰"):free?tr("Full Vision + Language","视觉 + 语言全参权重"):"";
   const box=(x,y,w,h,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#0a1426" stroke="${color}" stroke-opacity=".5"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${color}" fill-opacity=".055"/>`;
   const signal=(x,y,color,delay)=>`<g transform="translate(${x} ${y})" color="${color}">
-    <path d="M0 0V28m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
+    <path d="M0 0V60m-4-5 4 5 4-5" stroke="currentColor" stroke-opacity=".65" fill="none"/>
     <circle class="qs-dot" r="3" fill="currentColor" style="animation-delay:${delay}s"/></g>`;
   const stages=anchor?[tr("Pass 1","第 1 轮"),tr("Pass 2","第 2 轮")]:["Linear","Attn","FFN","Block"];
   function solverGraphic(){
@@ -10442,14 +10496,18 @@ function renderRecipeFlow(recipe) {
           ${extra?`<text class="qs-secondary" x="${x}" y="66">${extra}</text>`:""}
           ${free&&i===2?"":signal(x,77,color,i*.12)}`;
       }).join("")}
+    </g>
+    <g text-anchor="middle" transform="translate(0 32)">
       ${box(13,105,534,62,free?green:blue)}
       <text x="280" y="130">${scope}</text>
       <text x="280" y="152" class="qs-secondary">${vision}${anchor?tr(" · Frozen Base Carrier"," · 冻结基座载体"):""}</text>
       <g transform="translate(32 121)" stroke="${free?green:blue}" stroke-width="2" fill="none" stroke-linejoin="round">
-        ${free?'<rect y="10" width="23" height="18" rx="4"/><path d="M5 10V7a6.5 6.5 0 0 1 13 0v3M11.5 17v5"/>':
+        ${free?'<path d="M0 7 13 1 26 7 13 13Z M0 14l13 6 13-6"/><path stroke="var(--blue)" d="M0 21l13 6 13-6"/>':
           '<path d="M0 2H26L16 15V24L10 28V15Z"/>'}
       </g>
       ${signal(280,167,purple,.55)}
+    </g>
+    <g text-anchor="middle" transform="translate(0 64)">
       ${box(13,195,534,74,purple)}
       <g text-anchor="start" transform="translate(30 0)">
         <text y="219" fill="${purple}" class="qs-label">${name}</text>
@@ -10458,6 +10516,8 @@ function renderRecipeFlow(recipe) {
       </g>
       ${solverGraphic()}
       ${signal(280,269,teal,1.1)}
+    </g>
+    <g text-anchor="middle" transform="translate(0 96)">
       ${box(113,297,334,55,teal)}
       <path d="M133 319l13-6 13 6-13 6zM133 325l13 6 13-6M133 331l13 6 13-6" fill="none" stroke="${teal}" stroke-width="2"/>
       <text x="290" y="${detail?320:330}" fill="${teal}" font-size="17">${output}</text>
@@ -10468,20 +10528,26 @@ function renderRecipeFlow(recipe) {
 let recipeIndex=0;
 function renderRecipe(){
   const data=tr("Data","所需数据"),scope=tr("Scope","融合范围");
-  const source=[tr("Source","获取方式"),tr("Use your own JSONLs or run Auto-Merge Agent / <code>prepare_calib.py</code>.",
-    "自备 JSONL，或使用 Auto-Merge Agent / <code>prepare_calib.py</code> 自动获取并校验。")];
+  const source=[tr("Source","获取方式"),tr('Use your own JSONLs or run <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code>.',
+    '自备 JSONL，或使用 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 自动获取并校验。')];
   const withVision=[scope,"<code>with-vision</code> · <code>exclude_text_only</code>"];
   const specialist=tr("Answer-free specialist JSONLs, 16–256 samples per expert (default 256)",
     "各专家的无答案校准 JSONL，每位专家 16–256 条（默认 256）");
   const recipes=[
     {
       name:"CADS-Flow",method:"cads-flow",
+      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: profile my experts, auto-source 256 answer-free train samples/expert, validate with --strict-answer-free, and run cads-flow --dry-run.",
+        "遵循 skills/unimerge-auto-merge/SKILL.md：画像并审计专家协议，为各专家自动搜集 256 条无答案 train 校准集，执行 --strict-answer-free 校验后运行 cads-flow --dry-run。"),
+      cli:"python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib",
       solver:tr("1-Pass Dual-Subspace Spectral Flow","单轮双子空间谱流"),
       specs:[[data,specialist+tr(", 192 for <code>General-10in1</code>.","，<code>General-10in1</code> 使用 192 条。")],source,withVision],
       tip:tr("To reproduce General-10in1, add","复现 General-10in1 时添加")+" <code>--samples-per-expert 192</code>"
     },
     {
       name:"CalibFlow",method:"calibflow",
+      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert + 256 general_anchor.jsonl, validate with --strict-answer-free, and run calibflow (--lambda-gen 1.0) --dry-run.",
+        "遵循 skills/unimerge-auto-merge/SKILL.md：自动搜集各专家 256 条无答案 train 集并构建 256 条 general_anchor.jsonl，校验 --strict-answer-free 后运行 calibflow (--lambda-gen 1.0) --dry-run。"),
+      cli:"python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib",
       solver:tr("2-Pass Smooth-tanh IRLS + Anchor","两轮平滑 tanh IRLS + 通用锚点"),
       specs:[[tr("Data ① Specialist","数据 ① 专家"),specialist],
         [tr("Data ② General Anchor","数据 ② 通用锚点"),tr(
@@ -10491,6 +10557,9 @@ function renderRecipe(){
     },
     {
       name:"ModuleFit",method:"modulefit",
+      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: auto-source 256 answer-free train samples/expert for my specialists, validate with --strict-answer-free, and run modulefit --dry-run.",
+        "遵循 skills/unimerge-auto-merge/SKILL.md：为各专家自动搜集 256 条无答案 train 校准集，校验 --strict-answer-free 后运行 modulefit --dry-run。"),
+      cli:"python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib",
       solver:tr("Hierarchical FP64 Fit","分层 FP64 拟合"),
       specs:[[data,tr("Answer-free specialist JSONLs, 256 samples per expert.","各专家的无答案校准 JSONL，每位专家 256 条。")],source,withVision],
       tip:tr("ModuleFit powers Domain-Mix 16-in-1 2B. For faster merges, try CADS-Flow or CalibFlow first.",
@@ -10498,11 +10567,14 @@ function renderRecipe(){
     },
     {
       name:"WUDI",method:"wudi",
+      prompt:tr("Follow skills/unimerge-auto-merge/SKILL.md: discover same-base specialists, audit upstream licenses, skip calibration data, and run full-param wudi (--parameter-scope with-vision) --dry-run.",
+        "遵循 skills/unimerge-auto-merge/SKILL.md：发现同基座专家并审计上游协议，跳过校准数据采集，直接运行全参 wudi (--parameter-scope with-vision) --dry-run。"),
+      cli:"python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit",
       solver:tr("Data-Free Task-Interference Optimization","免数据任务干扰优化"),
       specs:[[data,tr("None · Data-Free","无需校准数据 · 免数据"),"qs-free"],
-        [scope,"<code>without-vision</code> · "+tr("Base vision weights stay locked and untouched.","锁定并保留基座视觉层权重。")]],
-      tip:tr("For OptMerge, switch to <code>--baseline optmerge</code>. Both methods are data-free.",
-        "将参数换成 <code>--baseline optmerge</code> 即可使用同样免数据的 OptMerge。")
+        [scope,"<code>with-vision</code> · "+tr("Full vision + language merging (matches published benchmarks).","视觉 + 语言全参融合（与公开评测口径一致）。")]],
+      tip:tr("For language-only experts (Base vision untouched), use <code>--parameter-scope without-vision</code>; swap <code>--baseline optmerge</code> for OptMerge.",
+        "纯语言专家需锁死视觉层时改用 <code>--parameter-scope without-vision</code>；换 <code>--baseline optmerge</code> 可运行 OptMerge。")
     }
   ];
   const recipe=recipes[recipeIndex];
@@ -10512,6 +10584,13 @@ function renderRecipe(){
   $("qs-specs").innerHTML=recipe.specs.map(([key,value,accent=""])=>
     `<dt class="${accent}">${key}</dt><dd class="${accent}">${value}</dd>`).join("");
   $("qs-badge").textContent=tr("Example ","示例 ")+(recipeIndex+1)+" · "+recipe.name;
+  const free=recipe.method==="wudi";
+  $("qs-agent-box").classList.toggle("is-free",free);
+  $("qs-agent-title").textContent=free?
+    tr("Data-Free · Optional Agent Discovery & License Audit","免数据 · 仍可用 Agent 发现专家与审计协议"):
+    tr("No calibration data yet? Call Auto-Merge Agent","暂无校准数据？调用 Auto-Merge Agent 自动获取");
+  $("qs-agent-prompt").textContent=recipe.prompt;
+  $("qs-agent-cli").textContent=recipe.cli;
   $("qs-tip").innerHTML=recipe.tip;
   const code=$("qs-cli-code"),command=$("qs-commands").content.querySelector('[data-method="'+recipe.method+'"]').textContent;
   // Keep newlines outside the animated spans so textContent is the original Bash.
@@ -10520,7 +10599,7 @@ function renderRecipe(){
     return `<span class="${line.startsWith("#")?"qs-comment":""}" style="animation-delay:${i*26}ms">${html}</span>`;
   }).join("\n");
   code.parentElement.scrollTo(0,0);
-  $("qs-code-card").querySelector(".copy").textContent=tr("Copy","复制");
+  $("qs-code-card").querySelectorAll("[data-copy]").forEach(resetCopyLabel);
 }
 
 function initRecipePlayback(){
@@ -10599,6 +10678,9 @@ document.querySelector(".tabs").addEventListener("keydown",event=>{
   const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:(pos+(event.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;
   buttons[next].focus();buttons[next].click();
 });
+function resetCopyLabel(button) {
+  button.textContent=tr(button.id==="qs-agent-copy"?"Copy Agent Prompt":"Copy",button.dataset.zh);
+}
 async function copyCode(button) {
   const value=$(button.dataset.copy).textContent;
   try {
@@ -10613,13 +10695,13 @@ async function copyCode(button) {
       try{copied=document.execCommand("copy");}finally{input.remove();}
     }
     if(!copied)throw new Error("Copy unavailable");
-    button.textContent=tr("Copied!","已复制");
+    button.textContent=tr(button.id==="qs-agent-copy"?"Copied":"Copied!","已复制");
   }catch{
     const selection=window.getSelection(),range=document.createRange();
     range.selectNodeContents($(button.dataset.copy));selection.removeAllRanges();selection.addRange(range);
     button.textContent=tr("Selected","已选中");
   }
-  setTimeout(()=>{button.textContent=tr("Copy","复制");},1800);
+  setTimeout(()=>resetCopyLabel(button),1800);
 }
 function initScrollReveal(){
   if(!canObserve||reducedMotion.matches)return ()=>{};

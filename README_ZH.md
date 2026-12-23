@@ -266,11 +266,11 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 ### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案）*
 
 - **所需数据**：各专家的**无答案校准数据**（`16–256` 条/专家，默认 `256`；复现 `General-10in1` 传 `--samples-per-expert 192`）。
-- **获取方式**：人工自备领域 JSONL，或交给 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动搜索并校验。
+- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`。
 - **专家数量**：任意 `K ≥ 2` 个同基座专家（下方以 10 专家循环为例）。
 
 ```bash
-# Bash：将下方角色标签替换为你的实际专家角色名（任意 K >= 2）
+# Bash: replace these role labels with your expert roles (any K >= 2).
 roles=(expert01 expert02 expert03 expert04 expert05 expert06 expert07 expert08 expert09 expert10)
 args=()
 for role in "${roles[@]}"; do
@@ -293,7 +293,7 @@ python scripts/merge.py \
 
 - **数据 ①（专家数据）**：各专家的**无答案校准数据**（`16–256` 条/专家，默认 `256`）。
 - **数据 ②（通用锚点）**：通用域无答案校准数据 `--general-data`（`16–256` 条，默认 `256`，纯文本 + 多模态混合，用于保护基座通用能力）。
-- **获取方式**：两类数据均支持人工自备 JSONL，或由 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 一键自动搜索与校验。
+- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`。
 
 ```bash
 python scripts/merge.py \
@@ -318,7 +318,7 @@ python scripts/merge.py \
 ### 示例 3：ModuleFit *（自研方案 · 分层激活拟合）*
 
 - **所需数据**：各专家的**无答案校准数据**（`256` 条/专家）。
-- **获取方式**：人工自备领域 JSONL，或由 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动搜索并校验。
+- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`。
 
 ```bash
 python scripts/merge.py \
@@ -337,22 +337,22 @@ python scripts/merge.py \
 > 自研分层激活拟合方案（已用于开源 Domain-Mix 16-in-1 2B 权重；显存与耗时高于闭式谱流，日常快速多专家融合建议优先使用示例 1 **CADS-Flow** 或示例 2 **CalibFlow**）。
 
 <a id="example-4-wudi-data-free"></a>
-### 示例 4：WUDI *（免数据基线与纯语言范围）*
+### 示例 4：WUDI *（免数据 · 视觉 + 语言全参融合）*
 
 - **所需数据**：**无需任何数据（Data-Free）**。
 
 ```bash
 python scripts/merge.py \
   --baseline wudi \
-  --parameter-scope without-vision \
+  --parameter-scope with-vision \
   --base /abs/path/to/Base-Model \
+  --expert ocr=/abs/path/to/expert-ocr \
   --expert math=/abs/path/to/expert-math \
-  --expert code=/abs/path/to/expert-code \
   --gpus 0,1,2,3 \
-  --output /abs/path/to/outputs/wudi-language/model
+  --output /abs/path/to/outputs/wudi/model
 ```
 
-> 将 `--baseline` 替换为 `optmerge` 即可运行 OptMerge（同样免数据）；`without-vision` 保持基座视觉层原封不动。
+> 默认采用 `with-vision` 全参融合（视觉 + 语言，与公开评测口径一致）。若仅融纯语言专家并锁死基座视觉层，切换 `--parameter-scope without-vision`；将 `--baseline` 替换为 `optmerge` 即可运行同样免数据的 OptMerge。
 
 ### 校准数据格式说明
 
