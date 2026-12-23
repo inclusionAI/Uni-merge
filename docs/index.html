@@ -428,7 +428,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
 .release-layer-head { margin: 0 0 12px; }
 .release-layer-head h3 { font-size: 19px; margin: 0 0 4px; }
 .release-layer-head p { font-size: 13px; color: var(--muted); margin: 0; }
-.inhouse-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 26px; }
+.inhouse-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 26px; }
 .inhouse-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .inhouse-pills .tag { background: var(--teal-soft); border: 1px solid rgba(45,212,191,.18); font-family: var(--mono); }
 .inhouse-pills .tag + .tag { background: var(--blue-soft); color: #7dd3fc; border-color: rgba(56,189,248,.18); }
@@ -464,6 +464,31 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .release-filters button { padding: 6px 9px; font-size: 11px; }
   .series-setting-grid > div { padding: 8px 10px; }
 }
+.agent-pillars, .agent-workflow { display:grid; gap:15px; }
+.agent-pillars { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:20px; }
+.agent-pillars article { padding:19px; border-top:2px solid var(--accent); }
+.agent-pillars h3 { margin:0 0 8px; font-size:16px; color:var(--accent); }
+.agent-pillars p { margin:0; color:var(--ink-2); font-size:14px; }
+.agent-workflow { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.agent-workflow .code-card { display:flex; flex-direction:column; }
+.agent-workflow .code-head { min-height:62px; }
+.agent-workflow pre { white-space:pre-wrap; overflow-wrap:anywhere; flex:1; }
+.agent-workflow .release-links { padding:0 17px 16px; }
+#agent .section-head p { max-width:100ch; }
+@media (min-width:1001px) and (max-width:1230px) {
+  .navlinks { gap:12px; }
+  .navlinks a { font-size:12px; }
+  .nav-actions .collection-nav { display:none; }
+}
+@media (max-width:1000px) {
+  .agent-pillars, .agent-workflow { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .agent-workflow article:last-child { grid-column:1 / -1; }
+}
+@media (max-width:640px) {
+  .agent-pillars, .agent-workflow { grid-template-columns:1fr; gap:12px; }
+  .agent-pillars article { padding:15px; }
+  .agent-workflow .code-head { min-height:54px; }
+}
 </style>
 </head>
 <body>
@@ -494,7 +519,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <polygon points="20,12.2 25.4,20 20,27.8 14.6,20" fill="url(#navCoreFill)"/>
           <polygon points="20,12.2 25.4,20 20,20" fill="rgba(255,255,255,0.45)"/>
         </svg>Uni-merge</a>
-    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
+    <div class="navlinks"><a href="#engine" data-zh="融合引擎">Engine</a><a href="#releases" data-zh="发布动态">Releases</a><a href="#radar" data-zh="专家雷达">Expert Radar</a><a href="#toolkit" data-zh="工具包">Toolkit</a><a href="#agent" data-zh="Agent 一键融合">Auto-Merge Agent</a><a href="#quickstart" data-zh="快速开始">Quick Start</a><a href="#models" data-zh="模型发布">Models</a><a href="#evaluation" data-zh="评测">Evaluation</a></div>
     <div class="nav-actions"><div class="segment lang-switch" id="langSwitch" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button><button type="button" data-lang="zh" aria-pressed="false" aria-label="Chinese">ZH</button></div><a class="button" href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a class="button primary collection-nav" href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a></div>
   </nav>
 </header>
@@ -596,6 +621,64 @@ table td.num { font-family:var(--mono); font-size:12px; }
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
         <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code>cads-flow</code><code>cads-flow-irls</code><code>calibflow</code><code>prodistill</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="agent" class="grid-bg">
+    <div class="wrap">
+      <div class="section-head"><div>
+        <p class="eyebrow" data-zh="Agent 一键融合 · v1.1 生态闭环">ONE-CLICK AGENT MERGE · V1.1 ECOSYSTEM</p>
+        <h2 data-zh="从开源专家到统一权重，一键闭环融合">From Open Specialists to Unified Weights in One Workflow</h2>
+        <p data-zh="从开源权重出发，使用融合工具箱和九大领域校准数据包，让 Agent 完成专家筛选、协议审计、融合与导出验证。">Connect open weights, the merging toolkit and a 9-domain calibration pack. The Auto-Merge Agent takes you from specialist selection to a verified export.</p>
+      </div></div>
+      <div class="agent-pillars">
+        <article class="panel" style="--accent:var(--teal)">
+          <h3 data-zh="01 · 开源权重">01 · Open Weights</h3>
+          <p data-zh="直接使用已验证的 Domain-Mix 16-in-1 与 General-10in1 系列模型，覆盖 2B、4B 和 9B 三种规模。">Start with verified Domain-Mix 16-in-1 and General-10in1 checkpoints at 2B, 4B and 9B.</p>
+        </article>
+        <article class="panel" style="--accent:var(--blue)">
+          <h3 data-zh="02 · 融合工具箱">02 · Merging Toolkit</h3>
+          <p data-zh="从 CADS-Flow、CalibFlow 等 18 种基线中选择融合方法，严格核查权重和分词器。">Choose from 18 baselines including CADS-Flow and CalibFlow, with strict tensor and tokenizer audits.</p>
+        </article>
+        <article class="panel" style="--accent:var(--violet)">
+          <h3 data-zh="03 · 9 大领域校准数据包">03 · 9-Domain Calibration Pack</h3>
+          <p data-zh="用 prepare_calib.py 仅从训练集提取无答案提示并验证本地图像，避免引入测试集样本。">Use prepare_calib.py to extract answer-free prompts from training splits only and verify local images.</p>
+        </article>
+        <article class="panel" style="--accent:var(--warm)">
+          <h3 data-zh="04 · 一键融合 Agent">04 · Auto-Merge Agent</h3>
+          <p data-zh="用 auto_merge.py 发现同源专家、审计上游协议并生成命令，或通过 SKILL.md 交给编程助手执行。">Discover experts, audit upstream licenses and plan commands with auto_merge.py or delegate via SKILL.md.</p>
+        </article>
+      </div>
+      <div class="agent-workflow">
+        <article class="code-card">
+          <div class="code-head"><h3 data-zh="1. 一键准备 9 大领域校准集">1. Prepare Calibration Data</h3><button class="copy" type="button" data-copy="agent-prepare" data-zh="复制">Copy</button></div>
+          <pre><code id="agent-prepare">python scripts/prepare_calib.py \
+  --domains reasoning,code,ocr,gui,general_anchor \
+  --samples 256 --out /abs/path/to/calib
+
+python scripts/prepare_calib.py \
+  --validate /abs/path/to/calib/*.jsonl \
+  --min-samples 256 --strict-answer-free</code></pre>
+        </article>
+        <article class="code-card">
+          <div class="code-head"><h3 data-zh="2. 自动规划与协议审计">2. Auto-Plan &amp; License Audit</h3><button class="copy" type="button" data-copy="agent-plan" data-zh="复制">Copy</button></div>
+          <pre><code id="agent-plan">python scripts/auto_merge.py plan \
+  --base Qwen/Qwen3.5-9B \
+  --expert ocr=OpenTensorLab/Qwen3.5-9B-Signature \
+  --expert code=Tesslate/OmniCoder-9B \
+  --calib-dir /abs/path/to/calib \
+  --gpus 0,1,2,3 \
+  --output /abs/path/to/outputs/merged/model</code></pre>
+        </article>
+        <article class="code-card">
+          <div class="code-head"><h3 data-zh="3. 接入 Coding Agent 一键执行">3. Run via Coding Agent (SKILL.md)</h3><button class="copy" type="button" data-copy="agent-prompt" data-zh="复制">Copy</button></div>
+          <pre><code id="agent-prompt" data-zh="按照 skills/unimerge-auto-merge/SKILL.md 为 Qwen3.5-9B 筛选同源的 OCR 和代码专家，审计上游协议，准备并验证无答案校准集。用本地权重完成预检后暂停，向我展示融合命令。">Follow skills/unimerge-auto-merge/SKILL.md to find Qwen3.5-9B OCR and code experts with the same base. Audit licenses, prepare and validate answer-free inputs, then dry-run with local weights. Stop and show me the merge command.</code></pre>
+          <div class="release-links">
+            <span data-zh="适用于 Antigravity、Claude Code、Codex 和 OpenClaw">For Antigravity, Claude Code, Codex and OpenClaw</span>
+            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/docs/CALIBRATION_DATA.md" data-zh="校准指南 ↗">Calibration guide ↗</a>
+            <a href="https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md" data-zh="查看 SKILL.md ↗">View SKILL.md ↗</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -8557,6 +8640,19 @@ const RELEASE_CATEGORIES = {
 // Add public release announcements in display order.
 const RELEASE_FEED = [
   {
+    category: "toolkit",
+    title: ["Uni-merge v1.1 · One-Click Agent & 9-Domain Calibration Pack","Uni-merge v1.1 · Agent 一键融合与 9 大领域校准数据包"],
+    description: [
+      "Build and validate answer-free inputs with prepare_calib.py. Use auto_merge.py for expert discovery, automated license audits and merge planning, or give your coding agent the full workflow in SKILL.md.",
+      "用 prepare_calib.py 构建并验证九大领域无答案校准集与通用锚点。通过 auto_merge.py 筛选专家、自动审计上游协议并规划融合，也可让编程助手按照 SKILL.md 执行完整流程。"
+    ],
+    links: [
+      {href:"#agent",label:["Try Auto-Merge ↓","体验一键融合 ↓"]},
+      {href:"https://github.com/inclusionAI/Uni-merge/blob/main/docs/CALIBRATION_DATA.md",label:["Calibration guide ↗","校准指南 ↗"]},
+      {href:"https://github.com/inclusionAI/Uni-merge/blob/main/skills/unimerge-auto-merge/SKILL.md",label:["Agent skill ↗","Agent 技能 ↗"]}
+    ]
+  },
+  {
     category: "models",
     title: ["UniMerge-Qwen3.5 Domain-Mix 16-in-1 Series (2B / 4B / 9B)","UniMerge-Qwen3.5 Domain-Mix 16-in-1 系列 (2B / 4B / 9B)"],
     description: [
@@ -8582,19 +8678,19 @@ const RELEASE_FEED = [
   },
   {
     category: "methods",
-    title: ["CalibFlow (General-Anchor Spectral Flow)","CalibFlow（通用锚点谱流）"],
+    title: ["CalibFlow (Full General-Anchor Edition)","CalibFlow（通用锚点完整版）"],
     description: [
-      "Released in Uni-merge Toolkit, this enhanced training-free algorithm combines general-anchor regularization (λ_gen), two-pass smooth-tanh IRLS, a frozen Base carrier, and optional Gram caching.",
-      "在 Uni-merge 工具包中发布的增强型免训练算法，结合通用锚点正则化（λ_gen）、两轮平滑 tanh IRLS、冻结基座载体和可选 Gram 缓存。"
+      "Full flagship training-free algorithm combining specialist and general-anchor calibration (λ_gen), two-pass smooth-tanh IRLS, and a frozen Base carrier to protect general retention.",
+      "完整旗舰版免训练算法，融合专家与通用锚点校准数据（λ_gen）、两轮平滑 tanh IRLS 与冻结基座载体，在吸收多领域专家的同时稳定保持通用能力。"
     ],
     links: [{href:"#toolkit",label:["View Method ↓","查看算法 ↓"]}]
   },
   {
     category: "methods",
-    title: ["CADS-Flow & CADS-Flow-IRLS","CADS-Flow 与 CADS-Flow-IRLS"],
+    title: ["CADS-Flow (Lightweight Specialist Edition)","CADS-Flow（专家校准轻量版）"],
     description: [
-      "Conflict-aware dual-subspace spectral flow for training-free joint LLM and MLLM merging, with declarative visual-policy isolation.",
-      "面向 LLM 与 MLLM 联合免训练融合的冲突感知双子空间谱流，支持声明式视觉策略隔离。"
+      "Training-free conflict-aware dual-subspace spectral flow using specialist calibration data only, with declarative visual-policy isolation and an optional 2-pass IRLS variant.",
+      "仅需专家校准数据的免训练冲突感知双子空间谱流，支持声明式视觉策略隔离，并内置可选两轮 IRLS 变体。"
     ],
     links: [{href:"#toolkit",label:["View Method ↓","查看算法 ↓"]}]
   },
@@ -8611,18 +8707,13 @@ const RELEASE_FEED = [
 const INHOUSE_METHODS = [
   {
     name: "CADS-Flow",
-    description: ["Conflict-aware dual-subspace spectral flow driven by calibration activations. Powers General-10in1 and Domain-Mix-16in1 4B.","由校准激活驱动的冲突感知双子空间谱流，用于生成 General-10in1 和 Domain-Mix-16in1 4B 模型。"],
-    pills: [["Training-Free","免训练"],["1-Pass Spectral","单轮谱流"]]
-  },
-  {
-    name: "CADS-Flow-IRLS",
-    description: ["Two-pass spectral flow with functional-residual reweighting to adapt specialist contributions.","通过功能残差重加权实现两轮谱流，自适应调节专家贡献。"],
-    pills: [["Training-Free","免训练"],["2-Pass IRLS","两轮 IRLS"]]
+    description: ["Lightweight training-free conflict-aware dual-subspace spectral flow using specialist calibration data only (includes optional 2-pass cads-flow-irls variant). Powers General-10in1 and Domain-Mix-16in1 4B.","轻量版免训练冲突感知双子空间谱流，仅需专家校准数据（内置可选两轮 cads-flow-irls 变体），用于生成 General-10in1 与 Domain-Mix-16in1 4B 模型。"],
+    pills: [["Training-Free","免训练"],["Specialist-Only","仅需专家数据"],["1-Pass / 2-Pass IRLS","单轮 / 两轮 IRLS"]]
   },
   {
     name: "CalibFlow",
-    description: ["General-anchor λ_gen regularization, two-pass smooth-tanh IRLS, frozen Base carrier, and optional Gram caching. Powers Domain-Mix-16in1 9B.","通用锚点 λ_gen 正则化、两轮平滑 tanh IRLS、冻结基座载体及可选 Gram 缓存，用于生成 Domain-Mix-16in1 9B 模型。"],
-    pills: [["Training-Free","免训练"],["General Anchor λ_gen","通用锚点 λ_gen"],["2-Pass IRLS","两轮 IRLS"]]
+    description: ["Full flagship edition combining specialist + general-anchor (λ_gen) calibration, two-pass smooth-tanh IRLS, and a frozen Base carrier with tuned defaults. Powers Domain-Mix-16in1 9B.","完整旗舰版，融合专家与通用锚点（λ_gen）校准数据、两轮平滑 tanh IRLS 与冻结基座载体（核心超参均已内置最优默认），用于生成 Domain-Mix-16in1 9B 模型。"],
+    pills: [["Training-Free","免训练"],["General Anchor λ_gen","通用锚点 λ_gen"],["2-Pass Smooth IRLS","两轮平滑 IRLS"]]
   }
 ];
 
@@ -9182,7 +9273,7 @@ function updateQuickStart() {
     ...options.map(x=>"  "+x),"  --gpus 0,1,2,3","  --output /abs/path/to/outputs/"+method+"/model"].join(slash);
   $("cads-code").textContent=command("cads-flow",["--samples-per-expert 192"]);
   $("calib-code").textContent=command("calibflow",["--lambda-gen 1.0","--general-data /abs/path/to/general-anchor.jsonl",
-    "--general-samples 256","--calibflow-reweight-mode smooth_tanh","--cads-gram-cache /abs/path/to/gram-cache"]);
+    "--general-samples 256"]);
 }
 function renderRelease() {
   renderSeriesControls();renderModels();commonChart();summaryChart();renderEvaluation();updateQuickStart();

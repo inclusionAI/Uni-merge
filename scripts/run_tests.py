@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Unified test runner; reports Qwen-dependent suites explicitly if unavailable."""
-import argparse,json,os,subprocess,sys,time
+import argparse,json,os,subprocess,sys,tempfile,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser();p.add_argument('--report',default=str(ROOT/'runs/verification/tests.json'));p.add_argument('--require-full',action='store_true');a=p.parse_args()
     report=Path(a.report);report.parent.mkdir(parents=True,exist_ok=True)
     suites={
-      'interface':(ROOT,['test_interface','test_native_integration','test_shared_scope','test_launcher_datasets','test_scope_presets','test_calibflow_cli','test_regmean_inputs','test_smb_dispatch','test_three_test_baselines','test_native_variable_gpus','test_calibflow','test_external_head_parity']),
+      'interface':(ROOT,['test_interface','test_native_integration','test_shared_scope','test_launcher_datasets','test_scope_presets','test_calibflow_cli','test_regmean_inputs','test_smb_dispatch','test_three_test_baselines','test_native_variable_gpus','test_calibflow','test_external_head_parity','test_v11_ecosystem']),
       'pmb':(ROOT/'backends/pmb',['test_kernels','test_engine','test_multi','test_optmerge_snapshot']),
       'smb':(ROOT/'backends/smb',['test_kernels','test_numerics','test_data_safety']),
       'empp':(ROOT/'backends/empp',['test_algorithm','test_data_and_guards'])}
@@ -27,6 +27,12 @@ def main():
     for name,(cwd,mods) in suites.items():
         env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',OMP_NUM_THREADS='4',MKL_NUM_THREADS='4',
                  PYTHONPATH=os.pathsep.join([str(cwd),str(cwd/'tests'),str(ROOT)]))
+        if sys.platform == 'darwin':
+            # macOS aliases /var and /tmp. The launcher requires canonical paths.
+            env['TMPDIR'] = str(Path(tempfile.gettempdir()).resolve())
+            # Keep local torchrun workers on loopback even without reverse DNS.
+            env.setdefault('PET_LOCAL_ADDR', '127.0.0.1')
+            env.setdefault('GLOO_SOCKET_IFNAME', 'lo0')
         log=report.parent/(report.stem+'-'+name+'.log');t=time.monotonic()
         suite_ok=True
         with log.open('w') as f:

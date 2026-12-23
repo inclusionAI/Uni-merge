@@ -16,8 +16,7 @@
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
   <a href="#methods"><img src="https://img.shields.io/badge/Baselines-18%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="18 Merging Baselines"></a>
-  <a href="#models"><img src="https://img.shields.io/badge/Qwen3.5-2B%20%C2%B7%204B%20%C2%B7%209B-059669?style=flat-square" alt="Qwen3.5 Scales"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Toolkit%20License-Apache--2.0-2563eb?style=flat-square&logo=apache&logoColor=white" alt="Toolkit License"></a>
+  <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
 </p>
 
 <p>
@@ -25,6 +24,7 @@
   <a href="#models"><strong>📦 Released Checkpoints</strong></a> ·
   <a href="#methods"><strong>🧠 18 Merging Methods</strong></a> ·
   <a href="#installation"><strong>🔧 Installation</strong></a> ·
+  <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
   <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
   <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 Project Page ↗</strong></a>
 </p>
@@ -42,10 +42,11 @@ Uni-merge is a unified, training-free model merging toolkit for multimodal large
 
 | Date | Category | Release & Highlights | Links |
 | :--- | :---: | :--- | :--- |
+| **`2026-12`** | ![Agent & Data](https://img.shields.io/badge/Agent%20%26%20Data-0ea5e9?style=flat-square) | 🤖 **Uni-merge v1.1 Ecosystem** — Added 9-domain + general-anchor answer-free calibration pack builder (`scripts/prepare_calib.py`), one-click Auto-Merge CLI planner with automated license auditing (`scripts/auto_merge.py`), and portable Agent Skill (`skills/unimerge-auto-merge/SKILL.md`). | [🤖 Agent Guide](#agent-auto-merge) · [📊 Calib Guide](docs/CALIBRATION_DATA.md) · [🧩 Skill](skills/unimerge-auto-merge/SKILL.md) |
 | **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0d9488?style=flat-square&logo=huggingface&logoColor=white) | 🚀 **UniMerge-Qwen3.5 Domain-Mix 16-in-1 (`2B / 4B / 9B`)** — Flagship 16-specialist General + Vertical merge (`5+5` general + `3+3` medical, e-commerce, embodied spatial, and multilingual). Achieves **101.15%–110.62%** Common-8 retention; `9B` hits **99.33%** overall absorption across all four quadrants (`99.73%` LLM Gen · `100.19%` LLM Vert · `98.76%` MLLM Gen · `98.92%` MLLM Vert). | [Weights](#domain-mix-16in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
 | **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **UniMerge-Qwen3.5 General-10in1 (`2B / 4B / 9B`)** — Recommended 10-specialist general-domain release fused via `CADS-Flow`. `9B` reaches **102.71%** overall absorption and **69.73%** 16K reasoning (`+23.68 pp`); `4B` reaches **113.73%** Common-8 retention. | [Weights](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
-| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — In-house general-anchor (`λ_gen`) two-pass smooth-tanh IRLS spectral flow with a frozen Base carrier and optional Gram caching *(powers Domain-Mix 16-in-1 `9B`)*. | [Table](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
-| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow & CADS-Flow-IRLS** — In-house training-free conflict-aware dual-subspace spectral flow for unified LLM + MLLM merging with declarative visual-policy isolation *(powers General-10in1 & Domain-Mix 16-in-1 `4B`)*. | [Table](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — Full flagship training-free method combining specialist + general-anchor data (`λ_gen`), two-pass smooth-tanh IRLS, and a frozen Base carrier *(powers Domain-Mix 16-in-1 `9B`)*. | [Table](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow** — Lightweight training-free conflict-aware dual-subspace spectral flow using specialist calibration data only *(with optional 2-pass `cads-flow-irls` variant; powers General-10in1 & Domain-Mix 16-in-1 `4B`)*. | [Table](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
 | **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge Toolkit** — Open-source training-free merging framework unifying **18 baselines** (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. | [🌐 Hub](https://www.inclusion-ai.org/Uni-merge/) · [🔧 Install](#installation) |
 
 <a id="capabilities"></a>
@@ -53,7 +54,7 @@ Uni-merge is a unified, training-free model merging toolkit for multimodal large
 
 Uni-merge provides:
 
-- **18 merging baselines**, including CADS-Flow, CADS-Flow-IRLS, CalibFlow, ModuleFit, WUDI, RegMean++, OptMerge, ProDistill, and Expert Merging++.
+- **18 merging baselines**, led by our in-house **CADS-Flow** (lightweight specialist-only) and **CalibFlow** (full general-anchor edition), alongside ModuleFit, WUDI, RegMean++, OptMerge, ProDistill, and Expert Merging++.
 - Declarative `with-vision` and `without-vision` parameter scopes with per-method tensor selection.
 - Mixed-modality merging with `--visual-policy` to control which experts contribute to the vision tower and merger.
 - Answer-free calibration from system instructions, user prompts, and images, with deterministic sampling and zero reference-label leakage.
@@ -64,7 +65,7 @@ Uni-merge provides:
 ## 📦 Released Checkpoints
 
 > [!TIP]
-> **Which series should I use?** Choose **[Domain-Mix 16-in-1](#domain-mix-16in1)** for the broadest General + Vertical coverage (10 general + 6 medical/e-commerce/embodied/multilingual specialists), or **[General-10in1](#general-10in1)** for peak pure-general reasoning (`69.73%` 16K avg at 9B) and general retention (`113.73%` at 4B).
+> **Which series should I use?** Choose **[Domain-Mix 16-in-1](#domain-mix-16in1)** for the broadest General + Vertical coverage (10 general + 6 medical/e-commerce/embodied/multilingual specialists), or **[General-10in1](#general-10in1)** for peak general reasoning (`69.73%` 16K avg at 9B) and general retention (`113.73%` at 4B).
 
 <a id="domain-mix-16in1"></a>
 ### 🚀 UniMerge Domain-Mix 16-in-1 Series (Flagship · General + Vertical)
@@ -143,10 +144,16 @@ Uni-merge/
 |   |-- baseline.py           # Planning and backend orchestration
 |   |-- parameter_scope.py    # Declarative parameter selection
 |   `-- checkpoint_audit/     # Safetensors and tokenizer audits
+|-- docs/
+|   |-- CALIBRATION_DATA.md   # Public registry and private data guide
+|   `-- index.html            # Bilingual project page and Expert Radar
 |-- scripts/
+|   |-- prepare_calib.py      # Build and validate answer-free packs
+|   |-- auto_merge.py         # Discover, audit, plan and run
 |   |-- merge.py              # Unified command-line launcher
 |   |-- check_dependencies.py # Structural and runtime checks
 |   `-- run_tests.py          # Unified test runner
+|-- skills/unimerge-auto-merge/SKILL.md  # Portable agent workflow
 |-- tests/                    # Interface, solver, and integration tests
 |-- LEGAL.md
 `-- LICENSE
@@ -169,6 +176,33 @@ python scripts/run_tests.py
 
 The dependency checker validates all 36 baseline/scope plans and Python syntax, and reports runtime availability. Use `--strict-runtime` to require the computational dependencies. Use `--report /absolute/path/report.json` to select a report location. The test runner supports `--require-full` for full validation on a compatible runtime.
 
+<a id="agent-auto-merge"></a>
+## 🤖 One-Click Agent & Calibration Pipeline (v1.1)
+
+**Open Weights + Merging Toolkit + 9-Domain Calibration Pack + One-Click Agent**. Start with [released checkpoints](#models) or build a new merge from specialists that share a base.
+
+**1. Prepare answer-free inputs.** Build all nine specialist pools and the mixed general anchor, or replace `all` with a list such as `ocr,code`. See the [calibration guide](docs/CALIBRATION_DATA.md) for train splits, source terms and private inputs.
+
+```bash
+python scripts/prepare_calib.py --domains all --samples 256 --out ./calib_data
+python scripts/prepare_calib.py --validate ./calib_data/*.jsonl --min-samples 256 --strict-answer-free
+```
+
+**2. Discover specialists and audit licenses.** Review the suggested method, roles, upstream terms and download commands before running a merge.
+
+```bash
+python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit --limit 5
+python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
+  --expert ocr=OpenTensorLab/Qwen3.5-9B-Signature --expert code=Tesslate/OmniCoder-9B \
+  --calib-dir ./calib_data --gpus 0,1,2,3 --output ./outputs/merged/model --write-plan plan.md
+```
+
+Replan with local checkpoint paths after downloading. Use `--prepare-calib` for missing pools and `--run-dry-run` for preflight. Only `--execute` starts the real merge. Verify redistribution rights before publishing.
+
+**3. Delegate the workflow.** Give [the portable skill](skills/unimerge-auto-merge/SKILL.md) to Antigravity, Claude Code, Codex or OpenClaw.
+
+> Follow skills/unimerge-auto-merge/SKILL.md to merge my local OCR and code experts. Check their shared base and licenses, prepare the inputs, and stop after the dry run.
+
 <a id="quick-start"></a>
 ## ⚡ Quick Start
 
@@ -184,26 +218,15 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 | `--dataset NAME=PATH`, `--data` | Per-expert calibration JSONL for sample-dependent methods. |
 | `--samples-per-expert N` | Override the default per-expert calibration budget for a sample-dependent method. |
 | `--parameter-scope` | `with-vision` (default), `without-vision`, or a custom scope directory or JSON file. |
-| `--visual-policy` | `exclude_text_only`, `include_all` (alias `weight_only`), or `freeze_base` (alias `freeze_vision`). Applies to RegMean++, ModuleFit, and the CADS family. |
+| `--visual-policy` | `exclude_text_only`, `include_all` (alias `weight_only`), or `freeze_base` (alias `freeze_vision`). Applies to RegMean++, ModuleFit, and the CADS/CalibFlow family. |
+| `--lambda-gen FLOAT` | CalibFlow general-anchor strength (default `0`; recommended `1.0` with `--general-data`). |
+| `--general-data PATH` | CalibFlow general-domain calibration JSONL. Required when `--lambda-gen > 0`. |
+| `--general-samples N` | CalibFlow general-domain calibration budget (default `256`). |
 | `--gpus` | Required comma-separated physical GPU IDs, e.g. `0,1,2,3`. |
 | `--output` | Required new absolute directory for the merged checkpoint. |
 | `--dry-run` | Print the validated input and scope plan without loading model weights. |
-| `--cads-gram-mode` | `paper_prompt_norm` (default; equal, trace-normalized prompt statistics) or `pooled_all_token`. |
-| `--cads-max-positions N` | Maximum sampled token positions per prompt in prompt-normalized collection (default 32). |
-| `--cads-anchor-model PATH` | Optional frozen activation carrier; CalibFlow defaults to the Base. |
-| `--cads-anchor-mode` | `anchor` or `expert_native`. CADS-Flow and CADS-Flow-IRLS default to native expert activations; CalibFlow defaults to `anchor`. |
-| `--cads-visual-policy` | Alias for `--visual-policy`. The CADS family defaults to `exclude_text_only`. |
-| `--cads-gram-cache PATH` | Optional persistent Gram cache directory for a frozen carrier. Use a directory outside the output run. |
-| `--sample-seed-mode` | `role_hash` (default), `position` for positional seeds with quota-independent sampling, or `legacy` for the original positional-seed reservoir sampler. |
-| `--lambda-gen FLOAT` | CalibFlow general-anchor strength (default 0; nonnegative). |
-| `--general-data PATH` | CalibFlow general-domain JSONL. Required when `lambda_gen > 0`. |
-| `--general-samples N` | General-domain calibration budget (default 256). |
-| `--calibflow-reweight-mode` | `smooth_tanh` (default), `hard_clip`, or `none`. |
-| `--calibflow-time-horizon FLOAT` | Nonnegative spectral flow horizon (default 2.5; dimension-scaled by default). |
-| `--calibflow-gamma-max FLOAT` | Maximum smooth log-weight magnitude (default log(1.26)). |
-| `--calibflow-tau FLOAT` | Positive smooth-tanh temperature (default 2.0). |
-| `--calibflow-min-scale FLOAT` | Positive minimum robust residual scale (default 0.25). |
-| `--prodistill-smoke` | Limited real-input block and step check for ProDistill. |
+
+> Solver hyperparameters (prompt-normalized Gram collection, two-pass `smooth_tanh` IRLS schedule, frozen Base anchor carrier, deterministic `role_hash` sampling, and optional Gram caching) use tuned defaults automatically. Run `python scripts/merge.py --help` to inspect advanced and research/ablation flags.
 
 With `exclude_text_only`, only experts with sampled image inputs contribute to the visual modules. If none have image inputs, visual weights are copied from the Base. ModuleFit and RegMean++ copy the visual donor directly when only one image-calibrated expert participates. All expert roles remain eligible for the language model. `include_all` includes all experts in the visual weight pool, and `freeze_base` preserves the Base vision tower.
 
@@ -245,13 +268,11 @@ python scripts/merge.py \
   --lambda-gen 1.0 \
   --general-data /abs/path/to/general-anchor.jsonl \
   --general-samples 256 \
-  --calibflow-reweight-mode smooth_tanh \
-  --cads-gram-cache /abs/path/to/gram-cache \
   --gpus 0,1,2,3 \
   --output /abs/path/to/outputs/calibflow/model
 ```
 
-With the default frozen Base carrier, the general-domain inputs contribute curvature to the regularized objective without introducing another expert checkpoint. Gram cache entries are tied to the carrier weights, encoded inputs, collection settings, and operator inventory. The cache stores statistics rather than raw hidden states.
+By default, CalibFlow uses the frozen Base activation carrier and two-pass `smooth_tanh` IRLS, so general-domain inputs regularize curvature without introducing another expert checkpoint. When sweeping multiple `--lambda-gen` values on the same expert pool, you may optionally pass `--cads-gram-cache /abs/path/to/local-scratch` to reuse verified Gram statistics.
 
 ### Example 3. Data-free merging and language-only scope
 

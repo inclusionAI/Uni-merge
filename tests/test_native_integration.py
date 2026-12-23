@@ -19,7 +19,7 @@ class Integration(unittest.TestCase):
 
     def args(self,method):
         return SimpleNamespace(method=method,expert=['A=/models/a','B=/models/b'],experts_json=None,
-            base='/models/base',output='/tmp/new-unified/model',data=[f'{k}={v}' for k,v in self.data.items()] if method=='regmean' else None,
+            base='/models/base',output=str(Path('/tmp/new-unified/model').resolve()),data=[f'{k}={v}' for k,v in self.data.items()] if method=='regmean' else None,
             samples_per_expert=None,seed=42,base_provenance='',confirm_shared_base=True,
             wudi_output=None,regmean_alpha=None)
 

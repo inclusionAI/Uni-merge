@@ -364,8 +364,9 @@ class ModuleFitUnitTests(unittest.TestCase):
 
     def test_cli_dry_run_both_presets(self):
         with tempfile.TemporaryDirectory() as td:
-            da = Path(td) / 'a.jsonl'
-            db = Path(td) / 'b.jsonl'
+            td = Path(td).resolve()
+            da = td / 'a.jsonl'
+            db = td / 'b.jsonl'
             da.write_text('{}\n' * 256, encoding='utf-8')
             db.write_text('{}\n' * 256, encoding='utf-8')
             for preset_name, expected_blocks in (
@@ -376,13 +377,13 @@ class ModuleFitUnitTests(unittest.TestCase):
                     sys.executable, '-B', str(ROOT / 'scripts/merge.py'),
                     '--baseline', 'modulefit',
                     '--parameter-scope', preset_name,
-                    '--base', '/tmp/base',
-                    '--expert', 'a=/tmp/a',
-                    '--expert', 'b=/tmp/b',
+                    '--base', f'{td}/base',
+                    '--expert', f'a={td}/a',
+                    '--expert', f'b={td}/b',
                     '--dataset', f'a={da}',
                     '--dataset', f'b={db}',
                     '--gpus', '0,1',
-                    '--output', f'/tmp/mf-{preset_name}/model',
+                    '--output', f'{td}/mf-{preset_name}/model',
                     '--dry-run',
                 ]
                 out = json.loads(subprocess.check_output(cmd, cwd=ROOT, text=True))
@@ -393,9 +394,9 @@ class ModuleFitUnitTests(unittest.TestCase):
                 plan_cmd = [
                     sys.executable, '-B', str(ROOT / 'core/baseline.py'), 'plan',
                     '--method', 'modulefit', '--parameter-scope', preset_name,
-                    '--base', '/tmp/base', '--expert', 'a=/tmp/a', '--expert', 'b=/tmp/b',
+                    '--base', f'{td}/base', '--expert', f'a={td}/a', '--expert', f'b={td}/b',
                     '--data', f'a={da}', '--data', f'b={db}', '--gpus', '0,1',
-                    '--output', f'/tmp/mf-{preset_name}/model',
+                    '--output', f'{td}/mf-{preset_name}/model',
                 ]
                 plan_lines = [json.loads(ln) for ln in subprocess.check_output(plan_cmd, cwd=ROOT, text=True).splitlines() if ln.strip()]
                 plan_ev = next(x for x in plan_lines if x['event'] == 'PLAN_ONLY_NO_WRITES')
