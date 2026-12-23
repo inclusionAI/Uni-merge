@@ -1,18 +1,55 @@
-# Uni-merge
+<div align="center">
 
-[Project Page](https://www.inclusion-ai.org/Uni-merge/) · [HuggingFace Collection](https://huggingface.co/collections/inclusionAI/uni-merge) · Domain-Mix 16-in-1 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-DomainMix-16in1), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-DomainMix-16in1), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-DomainMix-16in1)) · General-10in1 ([9B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-9B-General-10in1), [4B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-4B-General-10in1), [2B](https://huggingface.co/inclusionAI/UniMerge-Qwen3.5-2B-General-10in1))
+<a href="https://www.inclusion-ai.org/Uni-merge/">
+  <img src="docs/assets/unimerge-banner.png" alt="Uni-merge: Fuse the Best Open LLMs & MLLMs. Zero Retraining." width="100%">
+</a>
+
+<br>
+
+<h1>Uni-merge</h1>
+
+<p>
+  <strong>Unified Training-Free Model Merging Toolkit &amp; Open-Weight Checkpoints for LLMs and MLLMs</strong>
+</p>
+
+<p>
+  <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
+  <a href="#methods"><img src="https://img.shields.io/badge/Baselines-18%20Methods-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="18 Merging Baselines"></a>
+  <a href="#models"><img src="https://img.shields.io/badge/Qwen3.5-2B%20%C2%B7%204B%20%C2%B7%209B-059669?style=flat-square" alt="Qwen3.5 Scales"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Toolkit%20License-Apache--2.0-2563eb?style=flat-square&logo=apache&logoColor=white" alt="Toolkit License"></a>
+</p>
+
+<p>
+  <a href="#news"><strong>🔥 News &amp; Releases</strong></a> ·
+  <a href="#models"><strong>📦 Released Checkpoints</strong></a> ·
+  <a href="#methods"><strong>🧠 18 Merging Methods</strong></a> ·
+  <a href="#installation"><strong>🔧 Installation</strong></a> ·
+  <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
+  <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 Project Page ↗</strong></a>
+</p>
+
+</div>
+
+---
 
 Uni-merge is a unified, training-free model merging toolkit for multimodal large language models (MLLMs) and language models (LLMs). It combines specialist checkpoints derived from a shared Base into a single deployable model without additional supervised training. The native runtime supports dense `Qwen3_5ForConditionalGeneration` checkpoints, including language-only experts represented within a compatible multimodal architecture.
 
-## News & Releases
+<a id="news"></a>
+## 🔥 News & Releases
 
-- **`[Models]`** **UniMerge-Qwen3.5 Domain-Mix 16-in-1 (2B / 4B / 9B)** — Flagship 16-specialist merge (`5+5` general + `3+3` vertical spanning medical, e-commerce, embodied spatial, and multilingual tasks): `101.15%–110.62%` Common-8 retention, with `9B` reaching `99.33%` overall absorption across all four quadrants (`99.73%` LLM Gen · `100.19%` LLM Vert · `98.76%` MLLM Gen · `98.92%` MLLM Vert). → [Checkpoints](#unimerge-domain-mix-16-in-1-series-flagship--general--vertical) · [HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge)
-- **`[Models]`** **UniMerge-Qwen3.5 General-10in1 (2B / 4B / 9B)** — Recommended 10-specialist general-domain release fused via `CADS-Flow`: `102.71%` overall absorption and `69.73%` 16K reasoning (`+23.68 pp`) at `9B`, and `113.73%` Common-8 retention at `4B`. → [Checkpoints](#unimerge-general-10in1-series-recommended--general) · [HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge)
-- **`[Method]`** **CalibFlow** — In-house general-anchor (`λ_gen`) two-pass smooth-tanh IRLS spectral flow with a frozen Base carrier and optional Gram caching (powers `Domain-Mix 16-in-1 9B`). → [Methods](#supported-merging-methods-18-baselines) · [Quick Start](#example-2-calibflow-with-a-general-anchor)
-- **`[Method]`** **CADS-Flow & CADS-Flow-IRLS** — In-house training-free conflict-aware dual-subspace spectral flow for unified LLM + MLLM merging with declarative visual-policy isolation (powers `General-10in1` and `Domain-Mix 16-in-1 4B`). → [Methods](#supported-merging-methods-18-baselines) · [Quick Start](#example-1-cads-flow-10-in-1-general-merge)
-- **`[Toolkit]`** **Uni-merge Toolkit** — Open-source training-free merging framework unifying 18 baselines (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. → [Project Page](https://www.inclusion-ai.org/Uni-merge/) · [Installation](#installation-and-self-check)
+> Follow the latest **open-weight merged checkpoints**, **in-house merging algorithms**, and **toolkit releases** from `inclusionAI/Uni-merge` — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
 
-## Key capabilities
+| Date | Category | Release & Highlights | Links |
+| :--- | :---: | :--- | :--- |
+| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0d9488?style=flat-square&logo=huggingface&logoColor=white) | 🚀 **UniMerge-Qwen3.5 Domain-Mix 16-in-1 (`2B / 4B / 9B`)** — Flagship 16-specialist General + Vertical merge (`5+5` general + `3+3` medical, e-commerce, embodied spatial, and multilingual). Achieves **101.15%–110.62%** Common-8 retention; `9B` hits **99.33%** overall absorption across all four quadrants (`99.73%` LLM Gen · `100.19%` LLM Vert · `98.76%` MLLM Gen · `98.92%` MLLM Vert). | [Weights](#domain-mix-16in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
+| **`2026-12`** | ![Models](https://img.shields.io/badge/Models-0284c7?style=flat-square&logo=huggingface&logoColor=white) | ✨ **UniMerge-Qwen3.5 General-10in1 (`2B / 4B / 9B`)** — Recommended 10-specialist general-domain release fused via `CADS-Flow`. `9B` reaches **102.71%** overall absorption and **69.73%** 16K reasoning (`+23.68 pp`); `4B` reaches **113.73%** Common-8 retention. | [Weights](#general-10in1) · [🤗 HF](https://huggingface.co/collections/inclusionAI/uni-merge) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-7c3aed?style=flat-square) | 🔬 **CalibFlow** — In-house general-anchor (`λ_gen`) two-pass smooth-tanh IRLS spectral flow with a frozen Base carrier and optional Gram caching *(powers Domain-Mix 16-in-1 `9B`)*. | [Table](#methods) · [⚡ CLI](#example-2-calibflow-with-a-general-anchor) |
+| **`2026-12`** | ![Method](https://img.shields.io/badge/Method-4f46e5?style=flat-square) | 🧭 **CADS-Flow & CADS-Flow-IRLS** — In-house training-free conflict-aware dual-subspace spectral flow for unified LLM + MLLM merging with declarative visual-policy isolation *(powers General-10in1 & Domain-Mix 16-in-1 `4B`)*. | [Table](#methods) · [⚡ CLI](#example-1-cads-flow-10-in-1-general-merge) |
+| **`2026-12`** | ![Toolkit](https://img.shields.io/badge/Toolkit-334155?style=flat-square&logo=github&logoColor=white) | 🧰 **Uni-merge Toolkit** — Open-source training-free merging framework unifying **18 baselines** (`PMB` / `SMB` / `EMPP`), declarative `with-vision` / `without-vision` scopes, answer-free calibration, and strict checkpoint audits. | [🌐 Hub](https://www.inclusion-ai.org/Uni-merge/) · [🔧 Install](#installation) |
+
+<a id="capabilities"></a>
+## ✨ Key Capabilities
 
 Uni-merge provides:
 
@@ -23,9 +60,14 @@ Uni-merge provides:
 - Strict `safetensors` inventory, tokenizer contract, checkpoint compatibility, and export checksum audits.
 - Multi-GPU execution with backend-specific expert, operator, or layer parallelization.
 
-## Released checkpoints
+<a id="models"></a>
+## 📦 Released Checkpoints
 
-### UniMerge Domain-Mix 16-in-1 series (Flagship · General + Vertical)
+> [!TIP]
+> **Which series should I use?** Choose **[Domain-Mix 16-in-1](#domain-mix-16in1)** for the broadest General + Vertical coverage (10 general + 6 medical/e-commerce/embodied/multilingual specialists), or **[General-10in1](#general-10in1)** for peak pure-general reasoning (`69.73%` 16K avg at 9B) and general retention (`113.73%` at 4B).
+
+<a id="domain-mix-16in1"></a>
+### 🚀 UniMerge Domain-Mix 16-in-1 Series (Flagship · General + Vertical)
 
 **Domain-Mix 16-in-1** is our training-free General + Vertical flagship, fusing 10 general and 6 vertical specialists spanning medical, e-commerce, embodied spatial, and multilingual tasks, with 99.33% overall absorption at 9B (98.76%–100.19% across all four quadrants) and >101% Common-8 retention at every scale.
 
@@ -39,7 +81,8 @@ Chinese-EcomQA is evaluated under MLLM Vertical.
 
 `9B` and `2B` are released under Apache-2.0. The `9B` model includes `McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1` under CC-BY-4.0. The `4B` model carries `license: other` due to upstream `llamaindex/OCRia-1` (Modified OpenRAIL-M, restricting non-research commercial use for organizations with > USD 2M prior-year revenue or > USD 2M total funding and prohibiting competing services, with use restrictions inherited by derivative weights). It also includes `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` under CC-BY-4.0 (see model cards for upstream terms and attribution).
 
-### UniMerge General-10in1 series (Recommended · General)
+<a id="general-10in1"></a>
+### ✨ UniMerge General-10in1 Series (Recommended · General)
 
 **General-10in1** fuses a vetted pool of 10 general specialists via CADS-Flow, achieving 102.71% overall absorption and 69.73% 16K reasoning at 9B, with 113.73% Common-8 retention at 4B.
 
@@ -53,7 +96,8 @@ Chinese-EcomQA is evaluated under MLLM Vertical.
 
 The retention and absorption columns report relative performance; values above 100% indicate improvement over the corresponding reference. The reasoning column reports the mean score across three benchmarks with a 16K reasoning budget.
 
-## Supported merging methods (18 baselines)
+<a id="methods"></a>
+## 🧠 Supported Merging Methods (18 Baselines)
 
 Calibration budgets are per expert. A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
 
@@ -80,7 +124,7 @@ Calibration budgets are per expert. A dash indicates a data-free method. The opt
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
 
-## Repository structure
+## 🗂️ Repository Structure
 
 ```text
 Uni-merge/
@@ -108,7 +152,8 @@ Uni-merge/
 `-- LICENSE
 ```
 
-## Installation and self-check
+<a id="installation"></a>
+## 🔧 Installation and Self-Check
 
 Use Python with a CUDA-enabled PyTorch installation appropriate for your host GPU and driver. Preserve the host's existing CUDA-enabled `torch` package when installing the toolkit dependencies. The native SMB runtime requires Transformers 5.5.4.
 
@@ -124,7 +169,8 @@ python scripts/run_tests.py
 
 The dependency checker validates all 36 baseline/scope plans and Python syntax, and reports runtime availability. Use `--strict-runtime` to require the computational dependencies. Use `--report /absolute/path/report.json` to select a report location. The test runner supports `--require-full` for full validation on a compatible runtime.
 
-## Quick start
+<a id="quick-start"></a>
+## ⚡ Quick Start
 
 Supply a shared Base checkpoint, at least two distinct expert checkpoint directories, and a new output directory. Use absolute paths. For sample-dependent methods, provide one calibration JSONL per expert. Append `--dry-run` to validate the request and inspect the scope and calibration configuration before loading model weights.
 
@@ -271,16 +317,16 @@ python core/parameter_scope.py \
   --output /abs/path/to/scope-manifest.json
 ```
 
-## Output artifacts
+## 📑 Output Artifacts
 
 A successful merge produces a checkpoint directory compatible with Hugging Face containing `safetensors` weights, the shard index when applicable, and Base model, tokenizer, and processor configuration files. The checkpoint is ready for downstream inference and evaluation in compatible runtimes.
 
 The launcher retains audit and execution records under `<output-parent>/records/merge-<baseline>-*/`, or under `MERGE_RECORDS_ROOT` when configured. Records include the request, resolved configuration, logs, calibration selection where applicable, delivery receipt, and completion marker. SMB methods with blockwise solvers also export `merge_manifest.json` with per-tensor actions, calibration role participation, numerical diagnostics, and file checksums. CalibFlow records general-anchor and reweighting diagnostics and Gram cache hit/miss counts.
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
 Uni-merge builds on the model merging literature and the open-source PyTorch, Hugging Face Transformers, Safetensors, and Qwen ecosystems. We thank the authors of the merging methods integrated here. Original method references and implementation provenance are recorded in the backend `UPSTREAM.json` files.
 
-## License
+## 📄 License
 
 The Uni-merge toolkit is released under the [Apache License 2.0](LICENSE). See [LEGAL.md](LEGAL.md) for the accompanying legal notice.
