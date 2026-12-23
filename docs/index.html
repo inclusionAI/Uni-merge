@@ -330,7 +330,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .specialist-grid, .method-grid, .method-list { grid-template-columns: 1fr; }
   .search { width: 100%; margin-left: 0; } .controls { gap: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Evergreen radar, language control and release archive */
 .lang-switch { flex:none; padding:2px; }
@@ -547,6 +547,110 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .viz-playback .segment button { padding:7px 10px; }
   #method-viz-caption { flex-direction:column; align-items:flex-start; gap:8px; font-size:13px; min-height:150px; }
 }
+
+/* Shared motion and loop tracks */
+.hero-ambient i { --depth:1; translate:calc(var(--px,0px)*var(--depth)) calc(var(--py,0px)*var(--depth)); transition:translate .55s ease-out; }
+.hero-ambient i:nth-child(2) { --depth:-.7; }
+.hero-ambient i:last-child { --depth:.5; }
+#core-ripple { opacity:.25; transform-origin:405px 296px; animation:coreRipple 2.8s ease-out infinite; }
+@keyframes coreRipple { from { transform:scale(1); opacity:.38; } to { transform:scale(2.16667); opacity:0; } }
+.pipe-card:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+.pipe-card.flywheel-active {
+  border-color:rgba(45,212,191,.55); border-top-color:var(--cyan);
+  box-shadow:inset 0 2px 0 -1px var(--teal), inset 0 12px 24px -15px #22d3ee77, 0 0 24px #2dd4bf18;
+}
+.flywheel-active .pipe-step { color:var(--teal-deep); border-color:#2dd4bf66; }
+.flywheel-active .pipe-icon { animation:iconGlow 1.6s ease-in-out infinite; }
+.pipe-card.flywheel-active::after { color:#abfff5; text-shadow:0 0 9px var(--cyan); animation:forward .8s ease-in-out infinite alternate; }
+@keyframes iconGlow { 50% { box-shadow:0 0 16px #2dd4bf52; } }
+@keyframes forward { to { transform:translateX(3px); } }
+.flywheel-loop,.agent-loop-track { text-align:center; font:600 12px/1.9 var(--mono); color:var(--ink-2); text-wrap:balance; }
+.flywheel-loop { margin-top:24px; }
+.agent-loop-track { margin:0 0 18px; }
+.loop-rail { position:relative; height:1px; margin:0 0 12px; background:linear-gradient(90deg,transparent,#2dd4bf75 10%,#38bdf888,#a78bfa88 90%,transparent); }
+.flywheel-loop .loop-rail::before {
+  content:""; position:absolute; left:var(--position,10%); top:-3px; width:7px; height:7px; margin-left:-3.5px;
+  background:#bcfff5; border-radius:50%; box-shadow:0 0 8px 2px var(--teal); transition:left .56s cubic-bezier(.26,.75,.25,1);
+}
+.agent-loop-track .loop-rail { overflow:hidden; height:3px; background-size:100% 1px; background-repeat:no-repeat; background-position:center; }
+.agent-loop-track .loop-rail::before { content:""; display:block; width:20%; height:100%; background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent); animation:signalGlide 4.8s linear infinite; }
+@keyframes signalGlide { from { transform:translateX(-100%); } to { transform:translateX(500%); } }
+
+/* Expert radar */
+.radar-title { display:flex; align-items:center; gap:12px; }
+.radar-scanner { flex:none; }
+.radar-sweep { transform-origin:18px 18px; animation:radarSweep 3.6s linear infinite; }
+.radar-blips circle { fill:var(--teal-deep); animation:radarBlip 3.6s ease-out infinite; }
+.radar-blips circle:nth-child(2) { animation-delay:-2.25s; }
+.radar-blips circle:last-child { animation-delay:-.9s; }
+@keyframes radarSweep { to { transform:rotate(360deg); } }
+@keyframes radarBlip { 0%,100% { fill:white; opacity:1; } 28%,96% { fill:var(--teal); opacity:.5; } }
+.radar-card,.model-card { animation:cardPop .32s ease-out var(--stagger,0ms) backwards; }
+@keyframes cardPop { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:none; } }
+.count-bump { animation:countBump .55s ease-out; }
+@keyframes countBump { 25% { color:var(--teal-deep); text-shadow:0 0 12px #2dd4bf80; } }
+.method-tags .inhouse-tag { color:#99f6e4; border-color:#2dd4bf77; background:linear-gradient(120deg,#2dd4bf18,#a78bfa18); animation:tagBreathe 3.6s ease-in-out infinite; }
+.method-tags .inhouse-tag:last-child { color:#d4c6ff; border-color:#a78bfa88; animation-delay:-1.8s; }
+@keyframes tagBreathe { 50% { box-shadow:0 0 11px #2dd4bf30,inset 0 0 6px #a78bfa20; } }
+
+/* Agent preview */
+.agent-terminal { margin-bottom:20px; overflow:hidden; background:linear-gradient(110deg,#081523,#070d1c); }
+.term-head,.term-dots { display:flex; align-items:center; gap:12px; }
+.term-head { flex-wrap:wrap; padding:11px 20px; background:#94a3b80b; border-bottom:1px solid var(--line); font:600 13px/1.5 var(--mono); }
+.term-dots { gap:5px; }
+.term-dots i { width:7px; height:7px; background:var(--teal); border-radius:50%; opacity:.75; }
+.term-dots i:nth-child(2) { background:var(--blue); }
+.term-dots i:last-child { background:var(--violet); }
+.term-state { margin-left:auto; color:var(--cyan); background:#22d3ee10; border:1px solid #22d3ee45; font-size:11px; letter-spacing:.05em; border-radius:20px; padding:3px 10px; }
+.term-state.verified { color:var(--emerald); background:#34d39910; border-color:#34d39955; }
+#agent-term-replay { padding:5px 11px; min-height:30px; font-size:12px; }
+.term-body { padding:18px 22px; display:grid; gap:12px; font:500 13px/1.7 var(--mono); overflow-wrap:anywhere; }
+.term-body .pending { visibility:hidden; }
+.term-ready.running { position:relative; }
+.term-ready.running::after { position:absolute; left:0; top:0; visibility:visible; }
+.term-body .running::after { content:"▍"; color:var(--teal-deep); animation:blink .85s steps(2,end) infinite; }
+.term-command::first-letter { color:var(--cyan); }
+.term-result { color:var(--emerald); }
+.term-ready { color:#a5f3fc; font-weight:700; }
+@keyframes blink { 50% { opacity:.15; } }
+@media (max-width:760px) {
+  .flywheel-loop,.agent-loop-track { font-size:11px; }
+  .agent-loop-track span,.flywheel-loop span { display:inline-block; }
+  .term-head { gap:9px; padding:12px 14px; font-size:11.5px; }
+  .term-state { margin-left:0; }
+  #agent-term-replay { margin-left:auto; }
+  .term-body { padding:15px; font-size:11.5px; }
+}
+
+/* Interactive data */
+.chart-row { transition:opacity .18s; cursor:crosshair; outline:none; }
+.has-hover .chart-row:not(.active) { opacity:.44; }
+.chart-row.active [data-bar-w] { filter:drop-shadow(0 0 4px #22d3ee55); }
+.chart-row.active .hit { fill:#2dd4bf0c; }
+.chart-row:focus-visible .hit { stroke:var(--cyan); stroke-width:2px; }
+.chart-tooltip {
+  position:fixed; left:0; top:0; z-index:40; pointer-events:none; max-width:calc(100vw - 24px); max-height:calc(100vh - 24px);
+  background:rgba(6,15,30,.94); backdrop-filter:blur(14px); border:1px solid #5eead452; border-radius:12px;
+  padding:13px 16px; box-shadow:0 12px 32px #0008; font-size:13px; color:var(--ink-2);
+}
+.chart-tooltip strong { display:block; margin-bottom:5px; font-size:14px; color:var(--ink); }
+.chart-tooltip div { display:flex; gap:25px; justify-content:space-between; }
+.chart-tooltip b { font-family:var(--mono); color:var(--teal-deep); }
+.segment { position:relative; }
+.segment.has-thumb button { position:relative; z-index:1; }
+.segment.has-thumb button[aria-pressed="true"] { background:transparent; box-shadow:none; }
+.seg-thumb {
+  position:absolute; top:0; left:0; border-radius:6px; background:rgba(45,212,191,.18); box-shadow:inset 0 0 0 1px rgba(45,212,191,.4);
+  pointer-events:none; transition-property:transform,width,height,background; transition-duration:.28s; transition-timing-function:cubic-bezier(.22,1,.36,1);
+}
+.viz-modes:has([data-viz-mode="calib"][aria-pressed="true"]) .seg-thumb { background:#a78bfa24; box-shadow:inset 0 0 0 1px #a78bfa80; }
+.motion-paused .term-body .running::after,
+.motion-paused :is(.hero-ambient i,.core-aura,.core-ring-1,.core-ring-2,.beam-anim,#core-ripple,.pipe-icon,.inhouse-tag),
+.motion-paused .topology::after,.motion-paused .pipe-card::after,.agent-loop-track.motion-paused .loop-rail::before,
+.radar-paused .radar-scanner * { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) {
+  .flywheel-loop .loop-rail::before,.agent-loop-track .loop-rail::before { display:none; }
+}
 </style>
 </head>
 <body>
@@ -643,17 +747,34 @@ table td.num { font-family:var(--mono); font-size:12px; }
         </article>
       </div>
       <div class="pipeline-grid" aria-label="Training-free merging workflow">
-        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5M12 3V1M21 12h2"/><circle cx="12" cy="12" r="2"/></svg></span><span class="pipe-step">01</span></div><h3 data-zh="开源专家雷达">Open-Source Expert Radar</h3><p data-zh="按基座、模型规模、模态和任务领域筛选公开专家。">Curate public specialists by shared Base, scale, modality, and task domain.</p><span class="pipe-foot" data-zh="专家发现">Expert discovery</span></article>
-        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m0 12h18M6 14l3-5 4 3 5-6"/><circle cx="18" cy="6" r="1.5"/></svg></span><span class="pipe-step">02</span></div><h3 data-zh="无答案校准">Answer-Free Calibration</h3><p data-zh="利用系统指令、首轮用户输入及图像采集激活 Gram 统计。">Collect activation Gram statistics from system instructions, first-user inputs, and images.</p><span class="pipe-foot" data-zh="确定性采样">Deterministic sampling</span></article>
-        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 4l4 5-4 5-4-5 4-5z"/></svg></span><span class="pipe-step">03</span></div><h3 data-zh="双范围谱融合">Dual-Scope Spectral Merging</h3><p data-zh="通过 CADS-Flow 或 CalibFlow，在 with-vision 或 without-vision 参数范围内融合。">Merge with CADS-Flow or CalibFlow using <code>with-vision</code> or <code>without-vision</code> scope.</p><span class="pipe-foot" data-zh="免训练融合">Training-free merging</span></article>
-        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3zM8 12l3 3 5-6"/></svg></span><span class="pipe-step">04</span></div><h3 data-zh="严格权重与多模态审计">Strict Checkpoint &amp; Multi-Modal Audit</h3><p data-zh="审计 Safetensors、分词器契约和输出校验和，并评测多模态与语言能力。">Audit Safetensors, tokenizer contracts, and output checksums, and evaluate language and multimodal capabilities.</p><span class="pipe-foot" data-zh="可核验结果">Verified artifacts</span></article>
-        <article class="panel pipe-card"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5zm0 9l9-4M12 12L3 8m9 4v9"/></svg></span><span class="pipe-step">05</span></div><h3 data-zh="开放权重发布">Open-Weight Release</h3><p data-zh="发布统一 BF16 模型权重、模型卡及可复核的评测结果。">Publish unified BF16 weights, model cards, and reproducible evaluation results.</p><span class="pipe-foot" data-zh="可复用检查点">Reusable checkpoint</span></article>
+        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5M12 3V1M21 12h2"/><circle cx="12" cy="12" r="2"/></svg></span><span class="pipe-step">01</span></div><h3 data-zh="开源专家雷达">Open-Source Expert Radar</h3><p data-zh="按基座、模型规模、模态和任务领域筛选公开专家。">Curate public specialists by shared Base, scale, modality, and task domain.</p><span class="pipe-foot" data-zh="专家发现">Expert discovery</span></article>
+        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6m0 12h18M6 14l3-5 4 3 5-6"/><circle cx="18" cy="6" r="1.5"/></svg></span><span class="pipe-step">02</span></div><h3 data-zh="无答案校准">Answer-Free Calibration</h3><p data-zh="利用系统指令、首轮用户输入及图像采集激活 Gram 统计。">Collect activation Gram statistics from system instructions, first-user inputs, and images.</p><span class="pipe-foot" data-zh="确定性采样">Deterministic sampling</span></article>
+        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 4l4 5-4 5-4-5 4-5z"/></svg></span><span class="pipe-step">03</span></div><h3 data-zh="双范围谱融合">Dual-Scope Spectral Merging</h3><p data-zh="通过 CADS-Flow 或 CalibFlow，在 with-vision 或 without-vision 参数范围内融合。">Merge with CADS-Flow or CalibFlow using <code>with-vision</code> or <code>without-vision</code> scope.</p><span class="pipe-foot" data-zh="免训练融合">Training-free merging</span></article>
+        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3zM8 12l3 3 5-6"/></svg></span><span class="pipe-step">04</span></div><h3 data-zh="严格权重与多模态审计">Strict Checkpoint &amp; Multi-Modal Audit</h3><p data-zh="审计 Safetensors、分词器契约和输出校验和，并评测多模态与语言能力。">Audit Safetensors, tokenizer contracts, and output checksums, and evaluate language and multimodal capabilities.</p><span class="pipe-foot" data-zh="可核验结果">Verified artifacts</span></article>
+        <article class="panel pipe-card" tabindex="0"><div class="pipe-top"><span class="pipe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5zm0 9l9-4M12 12L3 8m9 4v9"/></svg></span><span class="pipe-step">05</span></div><h3 data-zh="开放权重发布">Open-Weight Release</h3><p data-zh="发布统一 BF16 模型权重、模型卡及可复核的评测结果。">Publish unified BF16 weights, model cards, and reproducible evaluation results.</p><span class="pipe-foot" data-zh="可复用检查点">Reusable checkpoint</span></article>
+      </div>
+      <div class="flywheel-loop">
+        <div class="loop-rail" aria-hidden="true"></div>
+        <span data-zh="持续自演进飞轮：">Self-Updating Flywheel:</span>
+        <span data-zh="01 专家发现 → 02 无答案校准 →">01 Discover → 02 Calibrate →</span>
+        <span data-zh="03 谱融合 → 04 严格审计 → 05 开放发布 ↻">03 Merge → 04 Audit → 05 Release ↻</span>
       </div>
     </div>
   </section>
   <section id="radar" class="grid-bg">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2><p id="radar-subtitle"></p></div></div>
+      <div class="section-head"><div><p class="eyebrow" data-zh="公开 HuggingFace 模型目录">Public HuggingFace model directory</p><div class="radar-title">
+        <h2 data-zh="开源专家雷达">Open-Source Expert Radar</h2>
+        <svg class="radar-scanner" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2dd4bf" stop-opacity="0"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".65"/></linearGradient></defs>
+          <g fill="none" stroke="#216360">
+            <circle cx="18" cy="18" r="16" fill="#08242c"/><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="6"/>
+            <path d="M2 18H34M18 2V34" stroke-opacity=".7"/>
+          </g>
+          <g class="radar-sweep"><path d="M18 18L4.14 10A16 16 0 0 1 18 2Z" fill="url(#sweep)"/><path d="M18 18V2" stroke="#5eead4"/></g>
+          <g class="radar-blips"><circle cx="18" cy="6" r="1.65"/><circle cx="24" cy="24" r="1.65"/><circle cx="8" cy="18" r="1.65"/></g>
+        </svg>
+      </div><p id="radar-subtitle"></p></div></div>
       <div class="panel radar-panel">
         <div class="radar-row"><span class="radar-label" data-zh="模态">Modality</span><div class="segment" id="radar-modality" aria-label="Modality"></div></div>
         <div class="radar-row"><span class="radar-label" data-zh="类别">Category</span><div class="segment" id="radar-tier" aria-label="Category"></div></div>
@@ -706,7 +827,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
       <div class="release-layer-head"><h3 data-zh="17 种统一基线矩阵">Unified 17-Baseline Catalog</h3></div>
       <div class="panel method-list">
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
-        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code>cads-flow</code><code>cads-flow-irls</code><code>calibflow</code></div></div>
+        <div><h3 data-zh="SMB · 样本依赖融合">SMB · Sample-dependent merging</h3><div class="method-tags"><code>regmean</code><code>esm</code><code>regmean-plusplus</code><code>modulefit</code><code class="inhouse-tag">cads-flow</code><code class="inhouse-tag">cads-flow-irls</code><code class="inhouse-tag">calibflow</code></div></div>
         <div><h3 data-zh="EMPP · 专家融合++ (Expert Merging++)">EMPP · Expert Merging++</h3><div class="method-tags"><code>expert-merging-plus</code></div></div>
       </div>
     </div>
@@ -736,6 +857,20 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <p data-zh="用 auto_merge.py 发现同源专家、审计上游协议并生成命令，或通过 SKILL.md 交给编程助手执行。">Discover experts, audit upstream licenses and plan commands with auto_merge.py or delegate via SKILL.md.</p>
         </article>
       </div>
+      <div class="agent-loop-track">
+        <div class="loop-rail" aria-hidden="true"></div>
+        <span data-zh="01 开源权重 → 02 融合工具箱 →">01 Open Weights → 02 Toolkit →</span>
+        <span data-zh="03 九大领域校准 → 04 一键融合 Agent ↻">03 9-Domain Calib → 04 Auto-Merge Agent ↻</span>
+      </div>
+      <article class="panel agent-terminal" id="agent-terminal" aria-labelledby="term-title">
+        <div class="term-head">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="term-title" data-zh="auto_merge.py · 一键融合实时执行流">auto_merge.py · Live Agent Workflow</span>
+          <span class="term-state" role="status" id="term-state"></span>
+          <button class="button" type="button" id="agent-term-replay" data-zh="重播">Replay</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+      </article>
       <div class="agent-workflow">
         <article class="code-card">
           <div class="code-head"><h3 data-zh="1. 一键准备 9 大领域校准集">1. Prepare Calibration Data</h3><button class="copy" type="button" data-copy="agent-prepare" data-zh="复制">Copy</button></div>
@@ -816,8 +951,8 @@ python scripts/run_tests.py</code></pre></article>
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow" data-zh="交互式评测">Evaluation explorer</p><h2 data-zh="探索模型评测结果">Explore the benchmark results</h2><p><span id="eval-series-name"></span> · <span data-zh="切换模型规模，查看通用保持率、专家吸收率和思考模式推理能力。所有分数及覆盖情况均来自对应模型卡。">Switch scales to inspect general retention, specialist absorption, and thinking-mode reasoning. Scores and coverage follow the corresponding model cards.</span></p></div><div class="segment scale-control" aria-label="Evaluation model scale"></div></div>
       <div class="chart-grid">
-        <article class="panel chart-card"><h3 class="chart-title" data-zh="Common-8 评测分数">Common-8 scores</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="img" aria-label="Base and merged benchmark scores"></svg></div></article>
-        <article class="panel chart-card"><h3 class="chart-title" data-zh="专家吸收率与 16K 推理">Specialist absorption &amp; 16K reasoning</h3><p class="chart-sub" data-zh="相对吸收率与绝对推理分数">Relative absorption and absolute reasoning scores</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="img" aria-label="Absorption and 16K thinking reasoning scores"></svg></div></article>
+        <article class="panel chart-card"><h3 class="chart-title" data-zh="Common-8 评测分数">Common-8 scores</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="group" aria-label="Base and merged benchmark scores"></svg></div></article>
+        <article class="panel chart-card"><h3 class="chart-title" data-zh="专家吸收率与 16K 推理">Specialist absorption &amp; 16K reasoning</h3><p class="chart-sub" data-zh="相对吸收率与绝对推理分数">Relative absorption and absolute reasoning scores</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="group" aria-label="Absorption and 16K thinking reasoning scores"></svg></div></article>
       </div>
       <div class="panel explorer">
         <div class="tabs" role="tablist" aria-label="Evaluation breakdowns">
@@ -838,6 +973,7 @@ python scripts/run_tests.py</code></pre></article>
     </div>
   </section>
 </main>
+<div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
 <footer>
   <div class="wrap footer-inner"><div><a class="brand" href="#top">Uni-merge</a><p class="footer-note" data-zh="感谢 Qwen 团队及所有贡献开源模型的社区作者。">Thanks to the Qwen team and all contributing community model authors.</p></div><div class="footer-links"><a href="https://github.com/inclusionAI/Uni-merge/blob/main/LICENSE" data-zh="工具包 Apache-2.0 许可证">Toolkit Apache-2.0 License</a><a href="https://github.com/inclusionAI/Uni-merge">GitHub ↗</a><a href="https://huggingface.co/collections/inclusionAI/uni-merge" data-zh="HuggingFace 模型合集 ↗">HuggingFace Collection ↗</a><a href="https://www.inclusion-ai.org/Uni-merge/" data-zh="项目主页 ↗">Project Page ↗</a></div></div>
 </footer>
@@ -8904,9 +9040,14 @@ function applyStaticLanguage() {
   document.querySelectorAll("[data-copy]").forEach(button=>button.textContent=tr("Copy","复制"));
 }
 function setLanguage(lang) {
+  // Translated content above the workflow can change height by several screens.
+  const terminal=$("agent-terminal"),before=terminal.getBoundingClientRect();
+  const keepTerminal=before.top<innerHeight&&before.bottom>document.querySelector(".topbar").offsetHeight;
   language=lang==="zh"?"zh":"en";
   try {localStorage.setItem("unimerge-language",language);} catch {}
   renderAll();
+  if(keepTerminal)window.scrollBy({top:terminal.getBoundingClientRect().top-before.top,behavior:"instant"});
+  syncSegments();
 }
 
 function animate(element) {
@@ -8925,6 +9066,111 @@ function whenVisible(element,callback,threshold=0) {
     }
   },{threshold});
   observer.observe(element);
+}
+
+// Keep recurring work local to visible sections, including after a motion preference change.
+function watchMotion(element,update=()=>{},pauseClass="motion-paused"){
+  let visible=!canObserve;
+  function sync(){
+    const playing=visible&&!document.hidden&&!reducedMotion.matches;
+    element.classList.toggle(pauseClass,!playing);
+    update(playing);
+  }
+  if(canObserve)new IntersectionObserver(entries=>{
+    visible=entries[entries.length-1].isIntersecting;
+    sync();
+  },{rootMargin:"-"+document.querySelector(".topbar").offsetHeight+"px 0px 0px"}).observe(element);
+  document.addEventListener("visibilitychange",sync);
+  reducedMotion.addEventListener("change",sync);
+  sync();
+}
+
+function initFlywheel(){
+  const cards=[...document.querySelectorAll(".pipeline-grid .pipe-card")];
+  const loop=document.querySelector(".flywheel-loop");
+  let index=0,hovered=null,focused=null,playing=false,timer;
+  function sync(){
+    clearTimeout(timer);
+    index=hovered??focused??index;
+    cards.forEach((card,i)=>card.classList.toggle("flywheel-active",!reducedMotion.matches&&i===index));
+    loop.style.setProperty("--position",100*(index+.5)/cards.length+"%");
+    if(playing&&hovered===null&&focused===null){
+      timer=setTimeout(()=>{index=(index+1)%cards.length;sync();},1600);
+    }
+  }
+  cards.forEach((card,i)=>{
+    card.addEventListener("pointerenter",()=>{hovered=i;sync();});
+    card.addEventListener("pointerleave",()=>{hovered=null;sync();});
+    card.addEventListener("focus",()=>{focused=i;hovered=null;sync();});
+    card.addEventListener("blur",()=>{focused=null;sync();});
+  });
+  watchMotion($("engine"),active=>{playing=active;sync();});
+}
+
+const agentSteps=[
+  ["$ python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit",
+   "✓ Matched compatible specialists · Upstream license audit PASSED","✓ 发现同基座兼容专家 · 上游协议合规审计通过"],
+  ["$ python scripts/prepare_calib.py --domains ocr,gui,code,math,general_anchor --samples 256",
+   "✓ Built 256-row train-only packs · --strict-answer-free PASSED (0 leaks)","✓ 已构建 256 条纯训练集校准包 · 严格无答案校验通过（零泄露）"],
+  ["$ python scripts/merge.py --baseline calibflow --lambda-gen 1.0 --dry-run",
+   "✓ Scope: with-vision (exclude_text_only) · Plan verified across 4 GPUs","✓ 参数范围：with-vision（视觉隔离） · 4 卡执行计划预检通过"],
+  ["","→ Ready to execute! Output: unified BF16 safetensors + SHA-256 audit ✓","→ 准备就绪！导出目标：统一 BF16 权重 + SHA-256 完整性校验 ✓"]
+];
+let completedSteps=0;
+function renderTerminal(){
+  const done=completedSteps===agentSteps.length;
+  $("term-state").textContent=done?tr("VERIFIED","预检通过"):tr("RUNNING","运行中");
+  $("term-state").classList.toggle("verified",done);
+  // Reserve each line's wrapped height so playback never shifts the workflow below.
+  $("term-body").innerHTML=agentSteps.map(([command,en,zh],i)=>{
+    const running=i===completedSteps;
+    const cmd=command?'<div class="term-command'+(running?' running':'')+'">'+esc(command)+'</div>':"";
+    const pending=i>=completedSteps;
+    return '<div class="term-step'+(i>completedSteps?' pending':'')+'">'+cmd+
+      '<div class="'+(command?'term-result':running?'term-ready running':'term-ready')+(pending?' pending':'')+'">'+esc(tr(en,zh))+'</div></div>';
+  }).join("");
+}
+function initAgentTerminal(){
+  let timer,playing=false;
+  function advance(){
+    clearTimeout(timer);
+    if(reducedMotion.matches)completedSteps=agentSteps.length;
+    renderTerminal();
+    if(playing&&completedSteps<agentSteps.length){
+      timer=setTimeout(()=>{completedSteps++;advance();},1000);
+    }
+  }
+  watchMotion(document.querySelector(".agent-loop-track"));
+  watchMotion($("agent-terminal"),active=>{playing=active;advance();});
+  $("agent-term-replay").addEventListener("click",()=>{completedSteps=0;advance();});
+}
+
+function initParallax(){
+  const hero=document.querySelector(".hero"),ambient=hero.querySelector(".hero-ambient");
+  const fine=matchMedia("(pointer:fine)");
+  let frame,playing=false;
+  function reset(){
+    cancelAnimationFrame(frame);
+    ambient.style.setProperty("--px","0px");
+    ambient.style.setProperty("--py","0px");
+  }
+  function move({clientX,clientY}){
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{
+      const rect=hero.getBoundingClientRect();
+      const shift=ratio=>Math.max(-14,Math.min(14,28*ratio-14))+"px";
+      ambient.style.setProperty("--px",shift((clientX-rect.left)/rect.width));
+      ambient.style.setProperty("--py",shift((clientY-rect.top)/rect.height));
+    });
+  }
+  function sync(){
+    hero.removeEventListener("pointermove",move);
+    if(playing&&fine.matches)hero.addEventListener("pointermove",move,{passive:true});
+    else reset();
+  }
+  hero.addEventListener("pointerleave",reset);
+  fine.addEventListener("change",sync);
+  watchMotion(hero,active=>{playing=active;sync();});
 }
 
 const easeOut=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
@@ -8986,7 +9232,7 @@ function showCharts(){
   tweenChartBars($("summary-chart"));
 }
 
-let stopFusionParticles=()=>{};
+let stopFusionParticles=()=>{},burstFusion=()=>{};
 function initFusionParticles(){
   const svg=$("heroFusionSvg"),layer=$("fusion-particles");
   if(reducedMotion.matches)return;
@@ -9009,7 +9255,27 @@ function initFusionParticles(){
   // One reusable circle per input and three for the output. Stagger the starts.
   paths.forEach((path,i)=>add(path,path.getAttribute("stroke"),(i*.618+.12)%1,1750+i%4*210));
   ["#5eead4","#22d3ee","#a78bfa"].forEach((color,i)=>add(output,color,i/3,1900));
-  let frame=0,last=0,visible=!canObserve,focus;
+  let frame=0,last=0,visible=!canObserve,focus,burst,ripple;
+  const spark=document.createElementNS(svg.namespaceURI,"circle");
+  spark.id="fusion-burst";
+  spark.setAttribute("fill","url(#"+gradients.get("#5eead4")+")");
+  spark.setAttribute("r",19);
+  const outLength=output.getTotalLength();
+  function pulse(){
+    ripple?.cancel();
+    ripple=$("core-ripple").animate([
+      {transform:"scale(1)",opacity:.95,strokeWidth:2},
+      {transform:"scale(2.16667)",opacity:0,strokeWidth:1}
+    ],{duration:720,easing:"ease-out"});
+  }
+  burstFusion=index=>{
+    burst={input:particles[index],time:0};
+    const start=burst.input.path.getPointAtLength(0);
+    spark.setAttribute("cx",start.x);
+    spark.setAttribute("cy",start.y);
+    layer.append(spark);
+    pulse();
+  };
   function tick(now){
     const elapsed=last?Math.min(64,now-last):0;
     last=now;
@@ -9018,6 +9284,16 @@ function initFusionParticles(){
       p.phase=(p.phase+elapsed*(selectedTask===i?1.8:1)/p.duration)%1;
       p.point=p.path.getPointAtLength(p.phase*p.length);
     });
+    if(burst){
+      const {input,time}=burst;
+      burst.time+=elapsed;
+      if(time<570&&burst.time>=570)pulse();
+      const pt=burst.time<570?input.path.getPointAtLength(input.length*burst.time/570):
+        output.getPointAtLength(outLength*(burst.time-570)/410);
+      spark.setAttribute("cx",pt.x);
+      spark.setAttribute("cy",pt.y);
+      if(burst.time>=980){spark.remove();burst=null;}
+    }
     particles.forEach((p,i)=>{
       const beam=p.path===output,active=selectedTask===i;
       if(focus!==selectedTask){
@@ -9033,7 +9309,9 @@ function initFusionParticles(){
   function sync(){
     cancelAnimationFrame(frame);
     last=0;
-    if(visible&&layer.isConnected&&!document.hidden)frame=requestAnimationFrame(tick);
+    const active=visible&&layer.isConnected&&!document.hidden;
+    if(ripple&&ripple.playState!=="finished")active?ripple.play():ripple.pause();
+    if(active)frame=requestAnimationFrame(tick);
   }
   const observer=canObserve?new IntersectionObserver(entries=>{
     visible=entries[entries.length-1].isIntersecting;
@@ -9047,6 +9325,8 @@ function initFusionParticles(){
     observer?.disconnect();
     document.removeEventListener("visibilitychange",sync);
     cancelAnimationFrame(frame);
+    ripple?.cancel();
+    burstFusion=()=>{};
     layer.replaceChildren();
     stopFusionParticles=()=>{};
   };
@@ -9145,6 +9425,7 @@ function drawFusion() {
     }
     svg+='</g>';
   });
+  svg+='<circle id="core-ripple" cx="405" cy="296" r="36" fill="none" stroke="#5eead4" pointer-events="none"/>';
   svg+='<g transform="translate(0 34)">';
   svg+='<g transform="translate(135 104)"><circle cx="270" cy="158" r="68" fill="url(#coreGlowBg)" class="core-aura"/><circle cx="270" cy="158" r="56" fill="none" stroke="rgba(45,212,191,.30)" stroke-dasharray="4 6" class="core-ring-1"/><circle cx="270" cy="158" r="46" fill="none" stroke="rgba(56,189,248,.34)" stroke-dasharray="14 8" class="core-ring-2"/><polygon points="270,117 305.5,137.5 305.5,178.5 270,199 234.5,178.5 234.5,137.5" fill="#070d1c" stroke="url(#coreHexStroke)" stroke-width="2"/><polygon points="270,136 285,158 270,180 255,158" fill="url(#coreDiamond)"/><polygon points="270,136 285,158 270,158" fill="rgba(255,255,255,.48)"/></g>';
   svg+='<line x1="405" y1="133" x2="405" y2="220" stroke="#94a3b8" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="3 4"/>';
@@ -9197,6 +9478,7 @@ for(const type of ["pointerover","focusin","click","keydown"]){
     if(type==="keydown"&&!["Enter"," "].includes(event.key))return;
     if(type==="keydown")event.preventDefault();
     showTask(Number(node.dataset.task));
+    if(type==="click"||type==="keydown")burstFusion(selectedTask);
   });
 }
 
@@ -9233,8 +9515,56 @@ const radarState={modality:"all",tier:"all",base:"all",domain:"all",sort:"dl30",
 const domainLabel=domain=>tr(...DOMAINS[domain]);
 const tierLabel=tier=>tier==="general"?tr("General","通用"):tr("Vertical","垂直");
 const licenseLabel=lic=>language==="zh"?({"Unspecified":"未注明","Pending":"待确认","other":"其他","Other":"其他"}[lic]||lic):lic;
+// Preserve the indicator across button rebuilds so it can slide from its previous position.
+function replaceButtons(control,markup){
+  control.querySelectorAll("button").forEach(button=>button.remove());
+  control.insertAdjacentHTML("beforeend",markup);
+}
+let segmentFrame=0;
+function syncSegments(){
+  if(segmentFrame)return;
+  segmentFrame=requestAnimationFrame(()=>{
+    segmentFrame=0;
+    const updates=[];
+    for(const segment of document.querySelectorAll(".segment:not(.base-filters):not(#radar-base)")){
+      const buttons=[...segment.querySelectorAll("button")];
+      const active=buttons.find(button=>button.getAttribute("aria-pressed")==="true");
+      const single=active&&active.offsetWidth&&buttons.every(button=>button.offsetTop===active.offsetTop);
+      const rect=single&&active.getBoundingClientRect(),box=segment.getBoundingClientRect();
+      const x=rect&&rect.left-box.left-segment.clientLeft,y=rect&&rect.top-box.top-segment.clientTop;
+      let thumb=segment.querySelector(".seg-thumb");
+      const old=thumb?.getBoundingClientRect();
+      // A shorter translation can shrink the track past the previous thumb.
+      const fits=old&&old.right<=box.right&&old.bottom<=box.bottom;
+      updates.push(()=>{
+        segment.classList.toggle("has-thumb",!!single);
+        if(!single||!fits){thumb?.remove();thumb=null;}
+        if(!single)return;
+        if(!thumb){
+          thumb=document.createElement("span");
+          thumb.className="seg-thumb";
+          thumb.setAttribute("aria-hidden","true");
+          segment.prepend(thumb);
+        }
+        thumb.style.transform="translate("+x+"px,"+y+"px)";
+        thumb.style.width=rect.width+"px";
+        thumb.style.height=rect.height+"px";
+      });
+    }
+    updates.forEach(update=>update());
+  });
+}
+function initSegmentSliders(){
+  if(typeof ResizeObserver==="function"){
+    const observer=new ResizeObserver(syncSegments);
+    document.querySelectorAll(".segment:not(.base-filters)").forEach(segment=>observer.observe(segment));
+  }
+  window.addEventListener("resize",syncSegments);
+  syncSegments();
+}
+
 function radarButtons(id,key,items,chip=false) {
-  $(id).innerHTML=items.map(([value,label,family])=>'<button type="button"'+(chip?' class="domain-chip"':'')+(family?' data-family="'+esc(family)+'"':'')+' data-radar-key="'+key+'" data-radar-value="'+esc(value)+'" aria-pressed="'+String(radarState[key]===value)+'">'+esc(label)+'</button>').join("");
+  replaceButtons($(id),items.map(([value,label,family])=>'<button type="button"'+(chip?' class="domain-chip"':'')+(family?' data-family="'+esc(family)+'"':'')+' data-radar-key="'+key+'" data-radar-value="'+esc(value)+'" aria-pressed="'+String(radarState[key]===value)+'">'+esc(label)+'</button>').join(""));
 }
 function renderRadarControls() {
   const count=(key,value)=>EXPERTS.filter(e=>e[key]===value).length;
@@ -9266,8 +9596,8 @@ function baseBadge(e) {
   const backbone=baseBackbone(e),family=baseFamily(backbone);
   return '<span class="tag base-family" data-family="'+esc(family)+'">'+esc(family+" · "+baseScale(backbone))+'</span>';
 }
-function radarCard(e) {
-  return '<article class="specialist radar-card"><div class="tags">'+baseBadge(e)+'<span class="tag '+(e.modality==="MLLM"?"mllm":"")+'">'+esc(e.modality)+'</span><span class="tag '+(e.tier==="vertical"?"vertical":"")+'">'+esc(tierLabel(e.tier))+'</span>'+releaseBadges(e)+'</div>'+
+function radarCard(e,i) {
+  return '<article class="specialist radar-card" style="--stagger:'+Math.min(i,11)*22+'ms"><div class="tags">'+baseBadge(e)+'<span class="tag '+(e.modality==="MLLM"?"mllm":"")+'">'+esc(e.modality)+'</span><span class="tag '+(e.tier==="vertical"?"vertical":"")+'">'+esc(tierLabel(e.tier))+'</span>'+releaseBadges(e)+'</div>'+
     link("https://huggingface.co/"+e.repo,e.repo)+'<span class="radar-base">'+esc(tr("Base: ","基座：")+e.verifiedBase)+'</span><p class="domain">'+esc(domainLabel(e.domain))+'</p>'+
     '<div class="radar-note"><span class="radar-base">'+esc(tr("Source benchmark note: ","原始评测备注："))+'</span>'+esc(e.bench||"—")+'</div>'+
     '<div class="radar-benchmarks">'+esc(e.benchesA.join(" · ")||"—")+'</div><div class="radar-stat"><span>'+esc(tr("30d DL ","30 天下载 "))+'<b>'+formatCount(e.dl30)+'</b></span><span>'+esc(tr("Likes ","点赞 "))+'<b>'+formatCount(e.likes)+'</b></span><span>'+esc(tr("License ","许可 "))+'<b>'+esc(licenseLabel(e.lic))+'</b></span></div></article>';
@@ -9280,11 +9610,19 @@ function radarTable(entries) {
 function renderRadar() {
   renderRadarControls();
   const all=filteredExperts(),visible=all.slice(0,radarState.limit);
-  $("radar-count").textContent=tr("Showing "+visible.length+" of "+all.length+" matching specialists · "+EXPERTS.length+" curated","显示 "+visible.length+" / "+all.length+" 个匹配专家 · 共收录 "+EXPERTS.length+" 个");
+  const count=$("radar-count");
+  if(count.dataset.matches!==undefined&&Number(count.dataset.matches)!==all.length&&!reducedMotion.matches){
+    count.classList.remove("count-bump");
+    void count.offsetWidth;
+    count.classList.add("count-bump");
+  }
+  count.dataset.matches=all.length;
+  count.textContent=tr("Showing "+visible.length+" of "+all.length+" matching specialists · "+EXPERTS.length+" curated","显示 "+visible.length+" / "+all.length+" 个匹配专家 · 共收录 "+EXPERTS.length+" 个");
   $("radar-results").innerHTML=!visible.length?'<div class="empty">'+esc(tr("No specialists match these filters. Try another search.","没有匹配的专家，请调整筛选条件。"))+'</div>':radarState.view==="table"?radarTable(visible):visible.map(radarCard).join("");
   $("radar-pages").innerHTML='<button type="button" class="button" data-page="12"'+(radarState.limit===12?" disabled":"")+'>'+esc(tr("Show 12","显示 12 个"))+'</button>'+
     '<button type="button" class="button" data-page="more"'+(visible.length===all.length?" disabled":"")+'>'+esc(tr("Load More","加载更多"))+'</button>'+
     '<button type="button" class="button" data-page="all"'+(visible.length===all.length?" disabled":"")+'>'+esc(tr("Show All","显示全部"))+'</button>';
+  syncSegments();
 }
 
 const DATA_TRANSLATIONS={
@@ -9336,6 +9674,7 @@ function renderFeed() {
     const links=entry.links.map(action=>'<a href="'+esc(action.href)+'"'+(action.series?' data-series="'+esc(action.series)+'"':'')+(action.href.startsWith("https://")?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(tr(...action.label))+'</a>').join("");
     return '<article class="panel release-card" data-category="'+esc(entry.category)+'"><span class="release-badge">'+esc(tr(...RELEASE_CATEGORIES[entry.category]))+'</span><h3>'+esc(tr(...entry.title))+'</h3><p>'+esc(tr(...entry.description))+'</p><div class="release-links">'+links+'</div></article>';
   }).join("");
+  syncSegments();
 }
 function renderInhouse() {
   $("inhouse-methods").innerHTML=INHOUSE_METHODS.map(method=>{
@@ -9349,7 +9688,7 @@ function renderSeriesControls() {
   $("series-settings").innerHTML=series().settings.map(setting=>'<div><span class="setting-label">'+esc(tr(...setting.label))+'</span><span class="setting-value">'+esc(tr(...setting.value))+'</span></div>').join("");
   $("eval-series-name").textContent=seriesLabel(series());
   document.querySelectorAll(".scale-control").forEach(el=> {
-    el.innerHTML=series().scaleOrder.map(scale=>'<button type="button" data-scale="'+esc(scale)+'" aria-pressed="'+String(scale===selectedScale)+'">'+esc(scale)+'</button>').join("");
+    replaceButtons(el,series().scaleOrder.map(scale=>'<button type="button" data-scale="'+esc(scale)+'" aria-pressed="'+String(scale===selectedScale)+'">'+esc(scale)+'</button>').join(""));
   });
 }
 function selectSeries(id) {
@@ -9359,8 +9698,30 @@ function selectSeries(id) {
   selectedTab="common";
   renderRelease();
 }
+const prevModelStats=new Map();
+let modelFrame=0;
+function tweenModelStats(){
+  cancelAnimationFrame(modelFrame);
+  const counters=[];
+  document.querySelectorAll("#model-cards .model-card").forEach(card=>{
+    const scale=card.dataset.modelCard,el=card.querySelector(".big-stat strong");
+    const final=el.textContent,to=num(final),from=prevModelStats.get(scale);
+    prevModelStats.set(scale,to);
+    if(Number.isFinite(from)&&from!==to)counters.push({el,from,to,final});
+  });
+  if(!counters.length||reducedMotion.matches)return;
+  const start=performance.now();
+  function tick(now){
+    const t=reducedMotion.matches||document.hidden?1:easeOut((now-start)/480);
+    for(const {el,from,to,final} of counters){
+      el.textContent=t===1?final:(from+(to-from)*t).toFixed(2)+"%";
+    }
+    if(t<1)modelFrame=requestAnimationFrame(tick);
+  }
+  tick(start);
+}
 function renderModels() {
-  $("model-cards").innerHTML=series().scaleOrder.map(scale=>{
+  $("model-cards").innerHTML=series().scaleOrder.map((scale,i)=>{
     const d=series().models[scale],s=summary(d);
     const method=d.family.find(row=>row[1]===d.base.name.split("/")[1])[2];
     const specs=Object.fromEntries(d.specs);
@@ -9369,12 +9730,13 @@ function renderModels() {
       [tr("MLLM General","MLLM 通用"),s.quadrants.mllmGeneral],[tr("MLLM Vertical","MLLM 垂类"),s.quadrants.mllmVertical]
     ]:[[tr("LLM Absorption","LLM 专家吸收率"),s.llm],[tr("MLLM Absorption","MLLM 专家吸收率"),s.mllm]];
     stats.push([tr("Overall Absorption","整体吸收率"),s.overall],[tr("16K Reasoning","16K 推理"),s.reasoning+"%"]);
-    return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
+    return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" style="--stagger:'+i*50+'ms" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
       '<div class="big-stat"><div><span>'+esc(tr("Common-8 Retention","Common-8 通用保持率"))+'</span><br><strong>'+esc(s.retention)+'</strong></div><span'+(num(s.retentionGain)<0?' class="loss"':'')+'>'+esc(s.retentionGain)+'</span></div>'+
       '<dl class="stat-list">'+stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+(i===stats.length-1?'<small>'+esc(s.reasoningGain)+'</small>':"")+'</dd></div>').join("")+'</dl>'+
       '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+'</p>'+
       '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Benchmarks ↓","查看评测 ↓"))+'</a></div></article>';
   }).join("");
+  tweenModelStats();
 }
 let vizMode="calib",vizStep=reducedMotion.matches?3:0,vizTimer=0,vizStarted=false;
 function vizStages(){
@@ -9474,9 +9836,11 @@ function drawMethodViz(){
   document.querySelectorAll("[data-viz-mode]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.vizMode===vizMode));
   document.querySelectorAll("[data-viz-step]").forEach((button,i)=>button.setAttribute("aria-label",button.textContent+" · "+stages[i].name));
   showVizStep(vizStep,false);
+  syncSegments();
 }
 function showVizStep(step,follow=true){
   vizStep=step;
+  syncSegments();
   const stage=vizStages()[step];
   document.querySelectorAll("[data-viz-step]").forEach((button,i)=>button.setAttribute("aria-pressed",i===step));
   function mark(el,i){
@@ -9513,6 +9877,68 @@ $("method-visualizer").addEventListener("click",event=>{
   else playViz();
 });
 
+function signedPoints(delta){
+  return (delta>=0?"+":"")+delta.toFixed(2)+" pp";
+}
+function chartRow(y,width,height,title,metrics){
+  const label=[title,...metrics.map(pair=>pair.join(" "))].join(" · ");
+  return '<g class="chart-row" tabindex="0" role="group" aria-label="'+esc(label)+'" data-title="'+esc(title)+
+    '" data-metrics="'+esc(JSON.stringify(metrics))+'">'+svgRect(0,y,width,height,'class="hit" rx="5" fill="transparent"');
+}
+let activeChartRow=null;
+function hideChartTooltip(){
+  if(!activeChartRow)return;
+  activeChartRow.ownerSVGElement.classList.remove("has-hover");
+  activeChartRow.classList.remove("active");
+  activeChartRow=null;
+  $("chart-tooltip").hidden=true;
+}
+function initChartTooltip(){
+  const tip=$("chart-tooltip");
+  let width=0,height=0;
+  function show(event){
+    const row=event.target.closest(".chart-row");
+    if(!row)return;
+    if(activeChartRow!==row){
+      hideChartTooltip();
+      activeChartRow=row;
+      row.ownerSVGElement.classList.add("has-hover");
+      row.classList.add("active");
+      tip.innerHTML="<strong>"+esc(row.dataset.title)+"</strong>"+
+        JSON.parse(row.dataset.metrics).map(([key,value])=>"<div>"+esc(key)+"<b>"+esc(value)+"</b></div>").join("");
+      tip.hidden=false;
+      const bounds=tip.getBoundingClientRect();
+      width=Math.ceil(bounds.width);
+      height=Math.ceil(bounds.height);
+    }
+    const margin=12;
+    const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+    let x=event.clientX+16,y=event.clientY+16;
+    if(event.type==="focusin"){
+      const box=row.getBoundingClientRect();
+      x=box.left+(box.width-width)/2;
+      y=box.top-height-margin;
+      if(y<margin)y=box.bottom+margin;
+    }else{
+      if(x+width+margin>vw)x=event.clientX-width-16;
+      if(y+height+margin>vh)y=event.clientY-height-16;
+    }
+    x=Math.max(margin,Math.min(x,vw-width-margin));
+    y=Math.max(margin,Math.min(y,vh-height-margin));
+    tip.style.transform="translate("+x+"px,"+y+"px)";
+  }
+  for(const svg of [$("common-chart"),$("summary-chart")]){
+    svg.addEventListener("pointerenter",event=>{if(event.target.matches(".chart-row"))show(event);},true);
+    svg.addEventListener("pointermove",show);
+    svg.addEventListener("focusin",show);
+    svg.addEventListener("pointerleave",event=>{if(event.target===activeChartRow)hideChartTooltip();},true);
+    svg.addEventListener("focusout",hideChartTooltip);
+    svg.addEventListener("keydown",event=>{if(event.key==="Escape")hideChartTooltip();});
+  }
+  window.addEventListener("scroll",hideChartTooltip,{capture:true,passive:true});
+  window.addEventListener("resize",hideChartTooltip);
+}
+
 function commonChart() {
   const svg=$("common-chart"),d=current(),width=430,x=139,yStart=19,step=43;
   let markup="";
@@ -9523,12 +9949,18 @@ function commonChart() {
   }
   d.common.slice(0,8).forEach((row,i)=>{
     const y=yStart+i*step;
+    markup+=chartRow(y-7,630,step,row[0],[
+      [tr("Base","基座"),row[2]],[tr("Merged","融合"),row[5]],
+      [tr("Δ vs Base","相比基座"),signedPoints(num(row[5])-num(row[2]))],
+      [tr("Retention (M/B)","保持率 (M/B)"),row[6]]
+    ]);
     markup+=svgText(0,y+15,row[0],'font-size="12" font-weight="650" fill="#cbd5e1"');
     for(const [value,offset,color] of [[row[2],0,"#7387a5"],[row[5],16,"#2dd4bf"]]){
       const w=num(value)*width/100;
       markup+=svgRect(x,y+offset,w,12,'rx="3" data-bar-w="'+w+'" fill="'+color+'"');
       markup+=svgText(x+w+5,y+offset+10,value,'class="metric" data-bar-x="'+(x+w+5)+'" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
+    markup+="</g>";
   });
   svg.innerHTML=markup;
   $("common-chart-caption").textContent=d.base.name+" · "+tr("Merged Common-8 average "+d.common[10][5]+" vs "+d.common[10][2]+" Base","融合 Common-8 均值 "+d.common[10][5]+"，基座 "+d.common[10][2]);
@@ -9553,20 +9985,29 @@ function summaryChart() {
   markup+=svgText(baselineX,26,tr("100% reference","100% 参考线"),'font-size="9.5" text-anchor="middle" fill="#a0b3ce"');
   bars.forEach(([label,value,color],i)=>{
     const y=34+i*30,ww=num(value)*w/absorptionMax;
+    markup+=chartRow(y-7,510,30,label,[
+      [tr("Absorption (M/E)","吸收率 (M/E)"),value],
+      [tr("vs 100% specialist ceiling","相比专家上限 100%"),signedPoints(num(value)-100)]
+    ]);
     markup+=svgText(0,y+13,label,'font-size="12" font-weight="650" fill="#cbd5e1"');
     markup+=svgRect(x,y,w,16,'rx="4" fill="rgba(148,163,184,.09)"')+svgRect(x,y,ww,16,'rx="4" data-bar-w="'+ww+'" fill="'+color+'"');
     markup+=svgText(x+ww+6,y+12,value,'class="metric" data-bar-x="'+(x+ww+6)+'" font-size="11" font-weight="750" fill="#5eead4"');
+    markup+="</g>";
   });
   markup+='<line x1="0" x2="510" y1="'+dividerY+'" y2="'+dividerY+'" stroke="rgba(148,163,184,.16)"/>';
   markup+=svgText(0,dividerY+20,tr("16K THINKING REASONING (%)","16K 思考推理 (%)"),'font-size="10.5" font-weight="750" fill="#a0b3ce"');
   markup+=svgText(510,dividerY+20,tr(s.reasoningGain+" average gain","平均增益 "+s.reasoningGain),'font-size="11" font-weight="750" text-anchor="end" fill="#5eead4"');
   d.reasoning.forEach((row,i)=>{
     const y=180+extraHeight+i*49;
+    markup+=chartRow(y-10,510,49,dataText(row[0]),[
+      [tr("Base","基座"),row[2]],[tr("Merged","融合"),row[3]],[tr("Gain","增益"),row[4]]
+    ]);
     markup+=svgText(0,y+15,dataText(row[0]),'font-size="11.8" font-weight="650" fill="#cbd5e1"');
     for(const [value,offset,color] of [[row[2],0,"#7387a5"],[row[3],15,"#2dd4bf"]]){
       const ww=num(value)*w/100;
       markup+=svgRect(x,y+offset,ww,11,'rx="3" data-bar-w="'+ww+'" fill="'+color+'"')+svgText(x+ww+5,y+offset+10,value,'class="metric" data-bar-x="'+(x+ww+5)+'" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
+    markup+="</g>";
   });
   svg.innerHTML=markup;
   svg.setAttribute("aria-label",selectedScale+tr(" specialist absorption and 16K reasoning"," 专家吸收率与 16K 推理分数"));
@@ -9655,10 +10096,13 @@ function updateQuickStart() {
     "--general-samples 256"]);
 }
 function renderRelease() {
+  hideChartTooltip();
   renderSeriesControls();renderModels();commonChart();summaryChart();renderEvaluation();updateQuickStart();
+  syncSegments();
 }
 function renderAll() {
-  applyStaticLanguage();drawFusion();renderKpis();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();
+  applyStaticLanguage();drawFusion();renderKpis();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();renderTerminal();
+  syncSegments();
 }
 function selectScale(scale) {
   if(!Object.hasOwn(series().models,scale))return;
@@ -9823,6 +10267,13 @@ reducedMotion.addEventListener("change",()=>{
   document.querySelectorAll(".reveal-up").forEach(el=>el.classList.add("in"));
 });
 renderAll();
+initSegmentSliders();
+initParallax();
+initFlywheel();
+watchMotion($("radar"),undefined,"radar-paused");
+watchMotion(document.querySelector(".method-list"));
+initAgentTerminal();
+initChartTooltip();
 initScrollNav();
 initSpotlight();
 whenVisible($("hero-kpis"),countKpis);
