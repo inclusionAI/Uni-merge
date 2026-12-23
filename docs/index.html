@@ -253,8 +253,8 @@ code { font-family: var(--mono); }
 #quickstart.motion-paused :is(.qs-dot,.qs-pulse,#qs-cli-code span) { animation-play-state:paused; }
 #qs-code-card { container-type:inline-size; display:flex; flex-direction:column; }
 #qs-specs {
-  margin:0; padding:13px 16px; display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-content:center;
-  min-height:114px; color:var(--ink-2); background:var(--surface); font-size:12.5px; line-height:1.5;
+  margin:0; padding:13px 16px; display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-content:space-evenly;
+  min-height:196px; color:var(--ink-2); background:var(--surface); font-size:12.5px; line-height:1.5;
 }
 #qs-specs dt { font-weight:700; color:var(--teal-deep); }
 #qs-specs dd { margin:0; overflow-wrap:anywhere; }
@@ -299,9 +299,9 @@ code { font-family: var(--mono); }
 }
 #qs-tip::before { content:"✦"; color:var(--warm); margin-right:8px; }
 #qs-tip code, #qs-specs code { color:#bae6fd; font-size:.95em; }
-/* Reserve room for the longest data packs, prompts and tips as the card narrows. */
+/* Reserve room for the longest four-row summary, prompt and tip across tabs. */
 @container (max-width:605px) {
-  #qs-specs { min-height:152px; }
+  #qs-specs { min-height:214px; }
   #qs-agent-box { min-height:224px; }
   #qs-tip { min-height:82px; }
 }
@@ -314,7 +314,7 @@ code { font-family: var(--mono); }
   #qs-tabs small { white-space:normal; font-size:10px; line-height:1.3; margin-top:3px; min-height:2.6em; }
   .qs-stage { padding:10px 0 0; gap:10px; }
   .qs-flow { border:0; }
-  #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:164px; }
+  #qs-specs { padding:12px; gap:6px 10px; grid-template-columns:minmax(0,25%) 1fr; font-size:12px; min-height:260px; }
   #qs-code-card pre { padding:12px; font-size:11px; height:250px; }
   #qs-code-card pre:has(+ .is-free) { font-size:11px; line-height:1.8; }
   #qs-agent-box { margin:0 8px 8px; padding:10px; min-height:260px; }
@@ -326,8 +326,10 @@ code { font-family: var(--mono); }
   #qs-agent-box { min-height:318px; }
   #qs-tip { min-height:102px; }
 }
+@media (max-width:359px) {
+  #qs-specs { min-height:332px; }
+}
 @media (max-width:350px) {
-  #qs-specs { min-height:200px; }
   #qs-agent-box { min-height:336px; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -10527,12 +10529,12 @@ function renderRecipeFlow(recipe) {
 
 let recipeIndex=0;
 function renderRecipe(){
-  const data=tr("Data","所需数据"),scope=tr("Scope","融合范围");
-  const source=[tr("Source","获取方式"),tr('Use your own JSONLs or run <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code>.',
-    '自备 JSONL，或使用 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 自动获取并校验。')];
-  const withVision=[scope,"<code>with-vision</code> · <code>exclude_text_only</code>"];
-  const specialist=tr("Answer-free specialist JSONLs, 16–256 samples per expert (default 256)",
-    "各专家的无答案校准 JSONL，每位专家 16–256 条（默认 256）");
+  const models=tr('1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).',
+    '1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。');
+  const source=tr('Bring your own JSONLs, or use <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> to fetch &amp; validate.',
+    '自备 JSONL，或调用 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 自动获取并校验。');
+  const scope=tr('<code>with-vision</code> · <code>exclude_text_only</code> (full vision + language; text-only experts excluded from vision).',
+    '<code>with-vision</code> · <code>exclude_text_only</code>（视觉 + 语言全参融合，视觉层排除纯文本专家）。');
   const recipes=[
     {
       name:"CADS-Flow",method:"cads-flow",
@@ -10540,7 +10542,10 @@ function renderRecipe(){
         "遵循 skills/unimerge-auto-merge/SKILL.md：画像并审计专家协议，为各专家自动搜集 256 条无答案 train 校准集，执行 --strict-answer-free 校验后运行 cads-flow --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib",
       solver:tr("1-Pass Dual-Subspace Spectral Flow","单轮双子空间谱流"),
-      specs:[[data,specialist+tr(", 192 for <code>General-10in1</code>.","，<code>General-10in1</code> 使用 192 条。")],source,withVision],
+      models:tr('1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM; 10-expert loop shown below).',
+        '1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM，下方以 10 专家循环为例）。'),
+      data:tr('Answer-free specialist JSONLs, 16–256 samples/expert (default 256; 192 for <code>General-10in1</code>).',
+        '各专家无答案校准 JSONL，每位专家 16–256 条（默认 256；复现 <code>General-10in1</code> 用 192 条）。'),
       tip:tr("To reproduce General-10in1, add","复现 General-10in1 时添加")+" <code>--samples-per-expert 192</code>"
     },
     {
@@ -10549,10 +10554,10 @@ function renderRecipe(){
         "遵循 skills/unimerge-auto-merge/SKILL.md：自动搜集各专家 256 条无答案 train 集并构建 256 条 general_anchor.jsonl，校验 --strict-answer-free 后运行 calibflow (--lambda-gen 1.0) --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib",
       solver:tr("2-Pass Smooth-tanh IRLS + Anchor","两轮平滑 tanh IRLS + 通用锚点"),
-      specs:[[tr("Data ① Specialist","数据 ① 专家"),specialist],
-        [tr("Data ② General Anchor","数据 ② 通用锚点"),tr(
-          "<code>--general-data</code> takes 16–256 answer-free text and multimodal prompts (default 256).",
-          "<code>--general-data</code> 混合纯文本与多模态无答案提示，16–256 条（默认 256）。"),"qs-anchor"],source],
+      data:tr('① Specialist answer-free JSONLs (16–256/expert, default 256) + <span class="qs-anchor">② General anchor <code>--general-data</code> (16–256, default 256, mixed text + multimodal).</span>',
+        '① 专家无答案 JSONL（16–256 条/专家，默认 256）+ <span class="qs-anchor">② 通用锚点 <code>--general-data</code>（16–256 条，默认 256，文本 + 多模态混合）。</span>'),
+      source:tr('Bring your own JSONLs, or let <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> auto-source &amp; validate both.',
+        '两类数据均支持自备 JSONL，或由 <a href="#agent">Auto-Merge Agent</a> / <code>prepare_calib.py</code> 一键获取并校验。'),
       tip:tr("Reuse Gram matrices across λ sweeps with","扫描多个 λ 时，使用以下参数复用 Gram 矩阵")+" <code>--cads-gram-cache /tmp/gram_cache</code>"
     },
     {
@@ -10561,7 +10566,8 @@ function renderRecipe(){
         "遵循 skills/unimerge-auto-merge/SKILL.md：为各专家自动搜集 256 条无答案 train 校准集，校验 --strict-answer-free 后运行 modulefit --dry-run。"),
       cli:"python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib",
       solver:tr("Hierarchical FP64 Fit","分层 FP64 拟合"),
-      specs:[[data,tr("Answer-free specialist JSONLs, 256 samples per expert.","各专家的无答案校准 JSONL，每位专家 256 条。")],source,withVision],
+      data:tr('Answer-free specialist JSONLs, 256 samples/expert.',
+        '各专家无答案校准 JSONL，每位专家 256 条。'),
       tip:tr("ModuleFit powers Domain-Mix 16-in-1 2B. For faster merges, try CADS-Flow or CalibFlow first.",
         "用于 Domain-Mix 16-in-1 2B 权重。快速融合建议优先使用 CADS-Flow 或 CalibFlow。")
     },
@@ -10571,8 +10577,12 @@ function renderRecipe(){
         "遵循 skills/unimerge-auto-merge/SKILL.md：发现同基座专家并审计上游协议，跳过校准数据采集，直接运行全参 wudi (--parameter-scope with-vision) --dry-run。"),
       cli:"python scripts/auto_merge.py discover --base Qwen3.5-9B --license-allow apache-2.0,mit",
       solver:tr("Data-Free Task-Interference Optimization","免数据任务干扰优化"),
-      specs:[[data,tr("None · Data-Free","无需校准数据 · 免数据"),"qs-free"],
-        [scope,"<code>with-vision</code> · "+tr("Full vision + language merging (matches published benchmarks).","视觉 + 语言全参融合（与公开评测口径一致）。")]],
+      data:tr('None · Data-Free (0 calibration files required).',
+        '无需校准数据（Data-Free，0 个校准文件）。'),
+      source:tr('No data required (optionally call <a href="#agent">Auto-Merge Agent</a> to discover same-base experts &amp; audit licenses).',
+        '无需准备数据（可选调用 <a href="#agent">Auto-Merge Agent</a> 发现同基座专家与审计协议）。'),
+      scope:tr('<code>with-vision</code> (full vision + language; switch to <code>without-vision</code> for language-only pools).',
+        '<code>with-vision</code>（视觉 + 语言全参融合；纯语言专家可切 <code>without-vision</code> 锁死视觉层）。'),
       tip:tr("For language-only experts (Base vision untouched), use <code>--parameter-scope without-vision</code>; swap <code>--baseline optmerge</code> for OptMerge.",
         "纯语言专家需锁死视觉层时改用 <code>--parameter-scope without-vision</code>；换 <code>--baseline optmerge</code> 可运行 OptMerge。")
     }
@@ -10581,10 +10591,16 @@ function renderRecipe(){
   $("qs-tabs").querySelectorAll("button").forEach((button,i)=>button.setAttribute("aria-pressed",String(i===recipeIndex)));
   syncSegments();
   renderRecipeFlow(recipe);
-  $("qs-specs").innerHTML=recipe.specs.map(([key,value,accent=""])=>
+  const free=recipe.method==="wudi";
+  const specs=[
+    [tr("Models","所需模型"),recipe.models ?? models],
+    [tr("Data","所需数据"),recipe.data,free?"qs-free":""],
+    [tr("Data Source","数据获取方式"),recipe.source ?? source],
+    [tr("Scope","融合范围"),recipe.scope ?? scope]
+  ];
+  $("qs-specs").innerHTML=specs.map(([key,value,accent=""])=>
     `<dt class="${accent}">${key}</dt><dd class="${accent}">${value}</dd>`).join("");
   $("qs-badge").textContent=tr("Example ","示例 ")+(recipeIndex+1)+" · "+recipe.name;
-  const free=recipe.method==="wudi";
   $("qs-agent-box").classList.toggle("is-free",free);
   $("qs-agent-title").textContent=free?
     tr("Data-Free · Optional Agent Discovery & License Audit","免数据 · 仍可用 Agent 发现专家与审计协议"):

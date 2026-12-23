@@ -263,9 +263,10 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
 ### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
 
-- **Data**: Answer-free **specialist calibration data** (`16–256` samples/expert, default `256`; pass `--samples-per-expert 192` to reproduce `General-10in1`).
-- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`.
-- **Experts**: Any `K ≥ 2` compatible specialists (10-expert loop shown below).
+- **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM; 10-expert loop shown below).
+- **Data**: Answer-free specialist JSONLs, 16–256 samples/expert (default 256; 192 for `General-10in1`).
+- **Data Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`.
+- **Scope**: `with-vision` · `exclude_text_only` (full vision + language; text-only experts excluded from vision).
 
 ```bash
 # Bash: replace these role labels with your expert roles (any K >= 2).
@@ -289,9 +290,10 @@ python scripts/merge.py \
 <a id="example-2-calibflow-with-a-general-anchor"></a>
 ### Example 2. CalibFlow *(Recommended Flagship · Specialist + General Anchor)*
 
-- **Data ① (Specialist)**: Answer-free per-expert calibration JSONLs (`16–256` samples/expert, default `256`).
-- **Data ② (General Anchor)**: Answer-free general-domain JSONL via `--general-data` (`16–256` samples, default `256`; mixed general text + multimodal prompts to preserve Base capability).
-- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`.
+- **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
+- **Data**: ① Specialist answer-free JSONLs (16–256/expert, default 256) + ② General anchor `--general-data` (16–256, default 256, mixed text + multimodal).
+- **Data Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`.
+- **Scope**: `with-vision` · `exclude_text_only` (full vision + language; text-only experts excluded from vision).
 
 ```bash
 python scripts/merge.py \
@@ -315,8 +317,10 @@ python scripts/merge.py \
 <a id="example-3-modulefit-baseline"></a>
 ### Example 3. ModuleFit *(In-House · Hierarchical Activation Fitting)*
 
-- **Data**: Answer-free **specialist calibration data** (`256` samples/expert).
-- **Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`.
+- **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
+- **Data**: Answer-free specialist JSONLs, 256 samples/expert.
+- **Data Source**: Bring your own JSONLs, ask [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to fetch and validate them, or run `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`.
+- **Scope**: `with-vision` · `exclude_text_only` (full vision + language; text-only experts excluded from vision).
 
 ```bash
 python scripts/merge.py \
@@ -337,7 +341,10 @@ python scripts/merge.py \
 <a id="example-4-wudi-data-free"></a>
 ### Example 4. WUDI *(Data-Free · Full-Parameter Vision + Language)*
 
-- **Data**: **None (data-free)** — requires no calibration datasets.
+- **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
+- **Data**: None · Data-Free (0 calibration files required).
+- **Data Source**: No data required (optionally call [Auto-Merge Agent](#agent-auto-merge) ([SKILL.md](skills/unimerge-auto-merge/SKILL.md)) to discover same-base experts & audit licenses).
+- **Scope**: `with-vision` (full vision + language; switch to `without-vision` for language-only pools).
 
 ```bash
 python scripts/merge.py \

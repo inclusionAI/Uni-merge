@@ -265,9 +265,10 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
 ### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案）*
 
-- **所需数据**：各专家的**无答案校准数据**（`16–256` 条/专家，默认 `256`；复现 `General-10in1` 传 `--samples-per-expert 192`）。
-- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`。
-- **专家数量**：任意 `K ≥ 2` 个同基座专家（下方以 10 专家循环为例）。
+- **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM，下方以 10 专家循环为例）。
+- **所需数据**：各专家无答案校准 JSONL，每位专家 16–256 条（默认 256；复现 `General-10in1` 用 192 条）。
+- **数据获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,gui,code,reasoning --samples 256 --out ./calib`。
+- **融合范围**：`with-vision` · `exclude_text_only`（视觉 + 语言全参融合，视觉层排除纯文本专家）。
 
 ```bash
 # Bash: replace these role labels with your expert roles (any K >= 2).
@@ -291,9 +292,10 @@ python scripts/merge.py \
 <a id="example-2-calibflow-with-a-general-anchor"></a>
 ### 示例 2：CalibFlow *（推荐旗舰 · 自研完整方案）*
 
-- **数据 ①（专家数据）**：各专家的**无答案校准数据**（`16–256` 条/专家，默认 `256`）。
-- **数据 ②（通用锚点）**：通用域无答案校准数据 `--general-data`（`16–256` 条，默认 `256`，纯文本 + 多模态混合，用于保护基座通用能力）。
-- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`。
+- **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
+- **所需数据**：① 专家无答案 JSONL（16–256 条/专家，默认 256）+ ② 通用锚点 `--general-data`（16–256 条，默认 256，文本 + 多模态混合）。
+- **数据获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning,general_anchor --samples 256 --out ./calib`。
+- **融合范围**：`with-vision` · `exclude_text_only`（视觉 + 语言全参融合，视觉层排除纯文本专家）。
 
 ```bash
 python scripts/merge.py \
@@ -317,8 +319,10 @@ python scripts/merge.py \
 <a id="example-3-modulefit-baseline"></a>
 ### 示例 3：ModuleFit *（自研方案 · 分层激活拟合）*
 
-- **所需数据**：各专家的**无答案校准数据**（`256` 条/专家）。
-- **获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`。
+- **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
+- **所需数据**：各专家无答案校准 JSONL，每位专家 256 条。
+- **数据获取方式**：自备 JSONL，调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）自动获取并校验，或运行 `python scripts/prepare_calib.py --domains ocr,reasoning --samples 256 --out ./calib`。
+- **融合范围**：`with-vision` · `exclude_text_only`（视觉 + 语言全参融合，视觉层排除纯文本专家）。
 
 ```bash
 python scripts/merge.py \
@@ -339,7 +343,10 @@ python scripts/merge.py \
 <a id="example-4-wudi-data-free"></a>
 ### 示例 4：WUDI *（免数据 · 视觉 + 语言全参融合）*
 
-- **所需数据**：**无需任何数据（Data-Free）**。
+- **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
+- **所需数据**：无需校准数据（Data-Free，0 个校准文件）。
+- **数据获取方式**：无需准备数据（可选调用 [Auto-Merge Agent](#agent-auto-merge)（[SKILL.md](skills/unimerge-auto-merge/SKILL.md)）发现同基座专家与审计协议）。
+- **融合范围**：`with-vision`（视觉 + 语言全参融合；纯语言专家可切 `without-vision` 锁死视觉层）。
 
 ```bash
 python scripts/merge.py \
