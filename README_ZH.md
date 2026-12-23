@@ -18,6 +18,7 @@
 
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
+  <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
   <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-Uni--merge%20Research-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="论文 · Uni-merge 自研论文"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
@@ -26,9 +27,9 @@
 
 <p>
   <a href="#news"><strong>🔥 动态</strong></a> ·
+  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
   <a href="#models"><strong>📦 开源模型</strong></a> ·
   <a href="#research-benchmark"><strong>📚 论文与基准</strong></a> ·
-  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
   <a href="#quick-start"><strong>⚡ 快速开始</strong></a>
 </p>
 
@@ -48,59 +49,6 @@
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（CalibFlow 与 ModuleFit [论文](#research-benchmark)将于 arXiv 公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
-
-<a id="models"></a>
-## 📦 已发布模型
-
-> [!TIP]
-> **两个系列如何选择？** 如需覆盖最广的通用 + 垂直场景（10 通用 + 6 医疗/电商/具身空间/多语言专家），请选择 **[Domain-Mix 16-in-1](#domain-mix-16in1)**；如需极致通用能力与深度推理（9B 16K 思考推理 `69.73%`、4B 通用保持率 `113.73%`），请选择 **[General-10in1](#general-10in1)**。
-
-<a id="domain-mix-16in1"></a>
-### 🚀 UniMerge Domain-Mix 16-in-1 系列（旗舰 · 通用 + 垂类）
-
-| 模型 | 基座 | 融合算法 | Common-8 通用保持率 | LLM 通用 | LLM 垂类 | MLLM 通用 | MLLM 垂类 | 整体吸收率 | 16K 推理三榜均分 |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0, 2-Pass) | 101.15% | 99.73% | 100.19% | 98.76% | 98.92% | 99.33% | 59.63% |
-| [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
-| [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
-
-<a id="general-10in1"></a>
-### ✨ UniMerge General-10in1 系列（推荐 · 纯净通用）
-
-| 模型 | 基座 | Common-8 通用保持率 | LLM 专家吸收率 | MLLM 专家吸收率 | 整体吸收率 | 16K 推理三榜均分 |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
-
-> 完整评测明细、参与专家名单、指标定义与上游许可条款（`9B`/`2B` 为 `Apache-2.0`；`4B` 含上游 Modified OpenRAIL-M 条款）均详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与 [项目主页](https://www.inclusion-ai.org/Uni-merge/#evaluation)。
-
-<a id="research-benchmark"></a>
-## 📚 自研论文与融合基准
-
-### 📄 自研算法论文
-
-<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
-<!-- TODO: ModuleFit arXiv link pending -->
-
-| 论文 / 方法 | 核心贡献 | 工具箱参数（`--baseline`） | 论文 | 状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| **CalibFlow** *（含 CADS-Flow）* | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | *arXiv（即将公开）* | 预印本待公开 |
-| **ModuleFit** | 对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解 | `modulefit` | *论文（即将公开）* | 撰写中 |
-
-*团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
-
-<a id="mergebench-vl"></a>
-### 🧪 MergeBench-VL：面向多模态融合研究的标准专家库
-
-针对每种基座，MergeBench-VL 提供从同一基座模型微调得到的 6 个专家权重，分别覆盖 6 个多模态领域。研究者可使用相同的专家，结合 **18 项领域评测与 7 项通用评测**的可复现基线，公平比较不同融合方法的领域能力与通用能力保持情况。
-
-| 基座模型 | 6 个领域专家 | 18 项领域评测均分（`基座 → 专家`） | 状态与链接 |
-| :--- | :--- | ---: | :--- |
-| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `68.89 → 80.85`（`+11.96`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
-| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **即将发布** |
-
-从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 6 个专家权重，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的对比实验。
 
 <a id="capabilities"></a>
 <a id="merge-toolkit"></a>
@@ -221,6 +169,59 @@ python core/parameter_scope.py \
 启动器会在 `<output-parent>/records/merge-<baseline>-*/`（或环境变量 `MERGE_RECORDS_ROOT` 指定路径）下留存审计与运行记录，包含请求参数、解析配置、运行日志、校准采样记录、交付回执 `DELIVERY.json` 与完成标记 `COMPLETE.json`。逐块 SMB 求解器还会额外导出 `merge_manifest.json`，记录逐张量融合动作、校准角色参与情况、数值诊断与文件校验和（CalibFlow 同时记录通用锚点、重加权诊断与 Gram 缓存命中信息）。
 
 </details>
+
+<a id="models"></a>
+## 📦 已发布模型
+
+> [!TIP]
+> **两个系列如何选择？** 如需覆盖最广的通用 + 垂直场景（10 通用 + 6 医疗/电商/具身空间/多语言专家），请选择 **[Domain-Mix 16-in-1](#domain-mix-16in1)**；如需极致通用能力与深度推理（9B 16K 思考推理 `69.73%`、4B 通用保持率 `113.73%`），请选择 **[General-10in1](#general-10in1)**。
+
+<a id="domain-mix-16in1"></a>
+### 🚀 UniMerge Domain-Mix 16-in-1 系列（旗舰 · 通用 + 垂类）
+
+| 模型 | 基座 | 融合算法 | Common-8 通用保持率 | LLM 通用 | LLM 垂类 | MLLM 通用 | MLLM 垂类 | 整体吸收率 | 16K 推理三榜均分 |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [UniMerge 9B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0, 2-Pass) | 101.15% | 99.73% | 100.19% | 98.76% | 98.92% | 99.33% | 59.63% |
+| [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
+| [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
+
+<a id="general-10in1"></a>
+### ✨ UniMerge General-10in1 系列（推荐 · 纯净通用）
+
+| 模型 | 基座 | Common-8 通用保持率 | LLM 专家吸收率 | MLLM 专家吸收率 | 整体吸收率 | 16K 推理三榜均分 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+
+> 完整评测明细、参与专家名单、指标定义与上游许可条款（`9B`/`2B` 为 `Apache-2.0`；`4B` 含上游 Modified OpenRAIL-M 条款）均详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与 [项目主页](https://www.inclusion-ai.org/Uni-merge/#evaluation)。
+
+<a id="research-benchmark"></a>
+## 📚 自研论文与融合基准
+
+### 📄 自研算法论文
+
+<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
+<!-- TODO: ModuleFit arXiv link pending -->
+
+| 论文 / 方法 | 核心贡献 | 工具箱参数（`--baseline`） | 论文 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| **CalibFlow** *（含 CADS-Flow）* | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | *arXiv（即将公开）* | 预印本待公开 |
+| **ModuleFit** | 对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解 | `modulefit` | *论文（即将公开）* | 撰写中 |
+
+*团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
+
+<a id="mergebench-vl"></a>
+### 🧪 MergeBench-VL：面向多模态融合研究的标准专家库
+
+针对每种基座，MergeBench-VL 提供从同一基座模型微调得到的 6 个专家权重，分别覆盖 6 个多模态领域。研究者可使用相同的专家，结合 **18 项领域评测与 7 项通用评测**的可复现基线，公平比较不同融合方法的领域能力与通用能力保持情况。
+
+| 基座模型 | 6 个领域专家 | 18 项领域评测均分（`基座 → 专家`） | 状态与链接 |
+| :--- | :--- | ---: | :--- |
+| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `68.89 → 80.85`（`+11.96`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
+| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **即将发布** |
+
+从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 6 个专家权重，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的对比实验。
 
 <a id="quick-start"></a>
 ## ⚡ 快速开始
