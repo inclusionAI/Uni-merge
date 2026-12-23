@@ -165,21 +165,56 @@ Uni-merge/
 ```
 
 <a id="installation"></a>
-## 🔧 安装与自检
+## 🔧 环境适配与安装自检
 
-请在已安装适配本机 GPU 与驱动的 CUDA 版 PyTorch Python 环境中安装工具包依赖（安装时请保留宿主机现有的 CUDA 版 `torch`）。原生 SMB 运行时需要 `transformers==5.5.4`。
+### 适配环境矩阵
+
+| 组件 | 要求 / 推荐配置 | 说明 |
+| :--- | :--- | :--- |
+| **系统与 Python** | Linux（Ubuntu 20.04/22.04+），**Python 3.10–3.12**（推荐 `3.12`） | 标准 CUDA Linux 环境 |
+| **PyTorch 与 CUDA** | **PyTorch `>= 2.4`** + **CUDA 12.1 / 12.4** | 先按本机驱动安装对应 CUDA 版 `torch`，后续安装依赖时保留已有 `torch` |
+| **核心运行时** | **`transformers==5.5.4`**（见 `requirements.txt`） | 原生 `Qwen3_5ForConditionalGeneration` 必需（由 `check_dependencies.py` 强校验） |
+| **支持架构** | **Qwen3.5 Dense（`2B / 4B / 9B`）** | 原生支持同基座 LLM 与 MLLM 混合融合 |
+| **可选加速与部署** | `flash-linear-attention`（`fla`）、`vllm>=0.18.0` | `fla` 用于加速 Qwen3.5 Gated DeltaNet（跑 `ModuleFit` 强烈推荐）；`vllm` 用于合并后模型部署推理。`scripts/prepare_calib.py` 仅需 Python 标准库 + `Pillow`（无需额外安装 `datasets`）。 |
+
+### 从零准备环境与自检
 
 ```bash
+# 1. 创建干净的 Python 3.12 环境（若复用已有 CUDA PyTorch 环境可跳过）
+conda create -n unimerge python=3.12 -y
+conda activate unimerge
+
+# 2. 按宿主机 CUDA 版本安装 PyTorch（以 CUDA 12.4 为例）
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+
+# 3. 克隆 Uni-merge 并安装工具箱依赖（保留已有 CUDA 版 torch）
 git clone https://github.com/inclusionAI/Uni-merge.git
 cd Uni-merge
 pip install -r requirements.txt
 
+# （可选）安装 Qwen3.5 线性注意力加速库（ModuleFit 推荐）与 vLLM 推理服务
+# pip install flash-linear-attention
+# pip install "vllm>=0.18.0"
+
+# 4. 执行包完整性校验、严格运行时自检与单元测试
 python core/baseline.py verify-package
-python scripts/check_dependencies.py
+python scripts/check_dependencies.py --strict-runtime
 python scripts/run_tests.py
 ```
 
-`check_dependencies.py` 会校验全部 34 套基线/范围规划与 Python 语法，并报告运行时依赖就绪状态。传入 `--strict-runtime` 可强制要求完整计算依赖；传入 `--report /abs/path/report.json` 可指定报告输出路径；`run_tests.py` 支持 `--require-full` 执行全量验证。
+`check_dependencies.py` 会校验全部 34 套基线/范围规划、Python 语法与运行时依赖（`--strict-runtime` 强制校验 `transformers==5.5.4` 与 `Qwen3_5ForConditionalGeneration`；在无 GPU 的本机仅做结构校验时可省略该参数）。可通过 `--report /abs/path/report.json` 指定报告路径，`run_tests.py --require-full` 可执行全量验证。
+
+### 硬件显存与磁盘空间参考
+
+| 算法家族 | 典型 GPU 显存参考（`2B / 4B / 9B`） | 磁盘与临时缓存建议 |
+| :--- | :--- | :--- |
+| **`WUDI` / `OptMerge`** *（免数据）* | 单卡 24 GB 可覆盖 `2B / 4B / 9B` | 预留约 `(K + 2) × 单模型大小`（存放 `K` 个专家、基座与导出权重） |
+| **`CADS-Flow` / `CalibFlow`** *（推荐）* | `2B / 4B` 单卡 24 GB 可跑；`9B` 推荐单卡 40–80 GB 或多卡并行（`--gpus 0,1,2,3`），10–16 专家仅需数分钟 | 同上；若扫多组 `λ_gen` 开启 `--cads-gram-cache`，建议放在本地高速盘（如 `/tmp`）并在结束后清理 |
+| **`ModuleFit`** *（分层拟合）* | 激活与求解显存开销较高，`9B` 推荐多卡 80 GB 级 GPU | 强烈建议安装 `flash-linear-attention` 加速 Qwen3.5 前向 |
+
+> **常见避坑提示**：
+> - 若报错无法导入 `Qwen3_5ForConditionalGeneration`，请检查 `python -c "import transformers; print(transformers.__version__)"` 是否严格为 **`5.5.4`**。
+> - 首次接入新专家池时务必先追加 `--dry-run` 预检权重兼容性、视觉策略与校准集条数，确认无误后再正式上卡执行。
 
 <a id="agent-auto-merge"></a>
 ## 🤖 一键 Agent 与 9 大领域校准流程（v1.1）

@@ -1,5 +1,6 @@
-# Preserve the PPU/CUDA vendor torch installation (torch required).
-# SMB runtime explicitly requires this Transformers version.
+# Install a CUDA-enabled PyTorch (torch >= 2.4) matching your GPU/driver first,
+# and preserve that torch build when installing the toolkit dependencies below.
+# Native Qwen3.5 SMB runtime explicitly requires Transformers 5.5.4.
 transformers==5.5.4
 safetensors
 huggingface-hub

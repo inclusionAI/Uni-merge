@@ -163,21 +163,56 @@ Uni-merge/
 ```
 
 <a id="installation"></a>
-## 🔧 Installation and Self-Check
+## 🔧 Environment & Installation
 
-Use Python with a CUDA-enabled PyTorch installation appropriate for your host GPU and driver. Preserve the host's existing CUDA-enabled `torch` package when installing the toolkit dependencies. The native SMB runtime requires Transformers 5.5.4.
+### Supported Environment Matrix
+
+| Component | Requirement / Recommendation | Notes |
+| :--- | :--- | :--- |
+| **OS & Python** | Linux (Ubuntu 20.04/22.04+), **Python 3.10–3.12** (3.12 recommended) | Standard CUDA Linux environment |
+| **PyTorch & CUDA** | **PyTorch `>= 2.4`** with **CUDA 12.1 / 12.4** | Install CUDA-matched `torch` first; preserve host `torch` when installing requirements |
+| **Core Runtime** | **`transformers==5.5.4`** (`requirements.txt`) | Required for native `Qwen3_5ForConditionalGeneration` (verified by `check_dependencies.py`) |
+| **Supported Architecture** | **Qwen3.5 Dense (`2B / 4B / 9B`)** | Supports mixed LLM + MLLM merging under shared Base |
+| **Optional Acceleration & Serving** | `flash-linear-attention` (`fla`), `vllm>=0.18.0` | `fla` accelerates Qwen3.5 Gated DeltaNet (strongly recommended for `ModuleFit`); `vllm` is for post-merge serving. `scripts/prepare_calib.py` needs only Python stdlib + `Pillow` (no `datasets` package required). |
+
+### Step-by-Step Setup & Self-Check
 
 ```bash
+# 1. Create a clean Python 3.12 environment (skip if reusing an existing CUDA PyTorch env)
+conda create -n unimerge python=3.12 -y
+conda activate unimerge
+
+# 2. Install CUDA-enabled PyTorch matching your GPU driver (example: CUDA 12.4)
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+
+# 3. Clone Uni-merge and install toolkit dependencies (preserving host torch)
 git clone https://github.com/inclusionAI/Uni-merge.git
 cd Uni-merge
 pip install -r requirements.txt
 
+# (Optional) Accelerated Qwen3.5 kernels (recommended for ModuleFit) & vLLM serving
+# pip install flash-linear-attention
+# pip install "vllm>=0.18.0"
+
+# 4. Verify package integrity, runtime readiness, and unit tests
 python core/baseline.py verify-package
-python scripts/check_dependencies.py
+python scripts/check_dependencies.py --strict-runtime
 python scripts/run_tests.py
 ```
 
-The dependency checker validates all 34 baseline/scope plans and Python syntax, and reports runtime availability. Use `--strict-runtime` to require the computational dependencies. Use `--report /absolute/path/report.json` to select a report location. The test runner supports `--require-full` for full validation on a compatible runtime.
+`check_dependencies.py` validates all 34 baseline/scope plans, Python syntax, and runtime imports (`--strict-runtime` enforces `transformers==5.5.4` and `Qwen3_5ForConditionalGeneration`; omit it on CPU-only machines to run structural checks only). Use `--report /abs/path/report.json` to choose a custom report path, and `run_tests.py --require-full` for full runtime validation.
+
+### Hardware, VRAM & Storage Guidelines
+
+| Method Family | Typical GPU Requirement (`2B / 4B / 9B`) | Disk & Scratch Notes |
+| :--- | :--- | :--- |
+| **`WUDI` / `OptMerge`** *(Data-free)* | 1 × 24 GB GPU covers `2B / 4B / 9B` | Reserve ~`(K + 2) × model_size` for `K` experts + Base + merged export |
+| **`CADS-Flow` / `CalibFlow`** *(Recommended)* | 1 × 24 GB for `2B / 4B`; 1 × 40–80 GB or multi-GPU (`--gpus 0,1,2,3`) for `9B` (minutes for 10–16 experts) | Same as above; if using `--cads-gram-cache` for multi-`λ` sweeps, point it to local fast scratch (e.g., `/tmp`) and remove it afterward |
+| **`ModuleFit`** *(Hierarchical fitting)* | Higher activation & solve memory; multi-GPU 80 GB class recommended for `9B` | Install `flash-linear-attention` for fast Qwen3.5 forward passes |
+
+> **Quick troubleshooting**:
+> - If `Qwen3_5ForConditionalGeneration` import fails, verify `python -c "import transformers; print(transformers.__version__)"` prints **`5.5.4`**.
+> - Always append `--dry-run` on a new expert pool to validate checkpoint compatibility, visual policies, and calibration counts before loading model weights onto GPUs.
 
 <a id="agent-auto-merge"></a>
 ## 🤖 One-Click Agent & Calibration Pipeline (v1.1)
