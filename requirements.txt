@@ -1,7 +1,7 @@
 # Install a CUDA-enabled PyTorch (torch >= 2.4) matching your GPU/driver first,
 # and preserve that torch build when installing the toolkit dependencies below.
 # The native SMB runtime explicitly requires Transformers 5.5.4.
-transformers==5.5.4
+transformers==5.25.0
 safetensors
 huggingface-hub
 accelerate
