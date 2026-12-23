@@ -25,15 +25,11 @@
 </p>
 
 <p>
-  <a href="#news"><strong>🔥 News &amp; Releases</strong></a> ·
-  <a href="#models"><strong>📦 Released Checkpoints</strong></a> ·
-  <a href="#research-benchmark"><strong>📚 Research &amp; Merging Benchmark</strong></a> ·
-  <a href="#methods"><strong>🧠 17 Merging Methods</strong></a> ·
-  <a href="#installation"><strong>🔧 Installation</strong></a> ·
-  <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
-  <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
-  <a href="#citation"><strong>📝 Citation</strong></a> ·
-  <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 Project Page ↗</strong></a>
+  <a href="#news"><strong>🔥 News</strong></a> ·
+  <a href="#models"><strong>📦 Models</strong></a> ·
+  <a href="#research-benchmark"><strong>📚 Research &amp; Benchmark</strong></a> ·
+  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
+  <a href="#quick-start"><strong>⚡ Quick Start</strong></a>
 </p>
 
 </div>
@@ -52,13 +48,6 @@
 - **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([Papers](#research-benchmark) for CalibFlow and ModuleFit · arXiv coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
-
-<a id="capabilities"></a>
-## ✨ Key Capabilities
-
-- **In-House Methods + 17 Baselines** — Led by training-free **CalibFlow**, **CADS-Flow**, and **ModuleFit**, unifying 17 merging algorithms (`PMB` / `SMB` / `EMPP`) in one CLI.
-- **Unified LLM + MLLM Merging** — Fuses text-only and multimodal specialists together while isolating vision modules from text-only interference.
-- **Minimal Answer-Free Data + Auto-Merge Agent** — Works with `16–256` answer-free samples per expert (zero label leakage), with a built-in Agent that automates expert discovery, license auditing, calibration sourcing, and merge planning.
 
 <a id="models"></a>
 ## 📦 Released Checkpoints
@@ -113,8 +102,16 @@ For each backbone, MergeBench-VL provides six specialist checkpoints fine-tuned 
 
 Use the six experts from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
 
+<a id="capabilities"></a>
+<a id="merge-toolkit"></a>
 <a id="methods"></a>
-## 🧠 Supported Merging Methods (17 Baselines)
+## 🧰 Merge Toolkit
+
+- **17 merging methods** — Run CalibFlow, CADS-Flow, ModuleFit, and other methods across PMB, SMB, and EMPP from one CLI.
+- **LLM and MLLM merging** — Combine text and multimodal experts while keeping text-only updates out of vision layers.
+- **Auto-Merge Agent** — Discover experts, audit licenses, prepare answer-free calibration data (16–256 samples per expert for CADS-Flow and CalibFlow), and plan the merge.
+
+### Supported Merging Methods (17 Baselines)
 
 Calibration budgets are per expert and configurable via `--samples-per-expert` (no upper limit on the number of experts, `K ≥ 2`). A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
 
@@ -140,7 +137,7 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
 
-## 🗂️ Repository Structure
+<details><summary><strong>🗂️ Repository Structure</strong></summary>
 
 ```text
 Uni-merge/
@@ -174,10 +171,62 @@ Uni-merge/
 `-- LICENSE
 ```
 
-<a id="installation"></a>
-## 🔧 Environment & Installation
+</details>
 
-### Supported Environment Matrix
+<details><summary><strong>🎛️ Parameter Scope Customization &amp; Output Artifacts</strong></summary>
+
+**Parameter scope customization**
+
+The 34 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
+
+For example, a language-only CalibFlow scope can be declared as follows.
+
+```json
+{
+  "schema_version": 1,
+  "baseline": "calibflow",
+  "include_regex": [".*"],
+  "exclude_regex": ["^(?:model\\.)?visual\\..*"],
+  "exclude_prefixes": ["mtp."],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight",
+    "lm_head.weight"
+  ],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base",
+  "solve_external_tables": true,
+  "cads_visual_policy": "exclude_text_only"
+}
+```
+
+The include and exclude expressions select eligible tensors. `solver_ndim` specifies matrix-valued solver inputs. `expert_mean_keys` selects equal-weight averaging for designated tables. `non_solver_policy` defines the treatment of other selected tensors, while `excluded_policy` preserves excluded Base parameters. Additional method-specific settings include `modulefit_blocks`, `modulefit_stages`, and `compact_svd`.
+
+Inspect the tensor manifest without loading model weights:
+
+```bash
+python core/parameter_scope.py \
+  --base /abs/path/to/Base-Model \
+  --baseline calibflow \
+  --parameter-scope without-vision \
+  --output /abs/path/to/scope-manifest.json
+```
+
+**Output Artifacts**
+
+A successful merge produces a checkpoint directory compatible with Hugging Face containing `safetensors` weights, the shard index when applicable, and Base model, tokenizer, and processor configuration files. The checkpoint is ready for downstream inference and evaluation in compatible runtimes.
+
+The launcher retains audit and execution records under `<output-parent>/records/merge-<baseline>-*/`, or under `MERGE_RECORDS_ROOT` when configured. Records include the request, resolved configuration, logs, calibration selection where applicable, delivery receipt, and completion marker. SMB methods with blockwise solvers also export `merge_manifest.json` with per-tensor actions, calibration role participation, numerical diagnostics, and file checksums. CalibFlow records general-anchor and reweighting diagnostics and Gram cache hit/miss counts.
+
+</details>
+
+<a id="quick-start"></a>
+## ⚡ Quick Start
+
+<a id="installation"></a>
+### 1. Environment & Installation
+
+#### Supported Environment Matrix
 
 | Component | Requirement / Recommendation | Notes |
 | :--- | :--- | :--- |
@@ -186,7 +235,7 @@ Uni-merge/
 | **Core Runtime** | **`transformers==5.5.4`** (`requirements.txt`) | Required by the native SMB runtime (verified by `check_dependencies.py`) |
 | **Optional Acceleration & Serving** | `flash-linear-attention` (`fla`), `vllm>=0.18.0` | `fla` accelerates linear-attention layers (recommended for `ModuleFit`); `vllm` is for post-merge serving. `scripts/prepare_calib.py` needs only Python stdlib + `Pillow` (no `datasets` package required). |
 
-### Step-by-Step Setup & Self-Check
+#### Step-by-Step Setup & Self-Check
 
 ```bash
 # 1. Create a clean Python 3.12 environment (skip if reusing an existing CUDA PyTorch env)
@@ -213,7 +262,7 @@ python scripts/run_tests.py
 
 `check_dependencies.py` validates all 34 baseline/scope plans, Python syntax, and runtime imports (`--strict-runtime` enforces `transformers==5.5.4` and runtime model-class availability; omit it on CPU-only machines to run structural checks only). Use `--report /abs/path/report.json` to choose a custom report path, and `run_tests.py --require-full` for full runtime validation.
 
-### Hardware, VRAM & Storage Guidelines
+<details><summary><strong>💻 Hardware, VRAM &amp; Troubleshooting</strong></summary>
 
 | Method Family | Typical GPU Requirement (`2B / 4B / 9B`) | Disk & Scratch Notes |
 | :--- | :--- | :--- |
@@ -225,8 +274,10 @@ python scripts/run_tests.py
 > - If native model-class import fails, verify `python -c "import transformers; print(transformers.__version__)"` prints **`5.5.4`**.
 > - Always append `--dry-run` on a new expert pool to validate checkpoint compatibility, visual policies, and calibration counts before loading model weights onto GPUs.
 
+</details>
+
 <a id="agent-auto-merge"></a>
-## 🤖 Auto-Merge Agent
+### 2. Auto-Merge Agent (No Calibration Data Yet?)
 
 > 🧩 **Portable Agent Skill**: [`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md) &nbsp;·&nbsp; 📊 **Calibration Data Guide**: [`docs/CALIBRATION_DATA.md`](docs/CALIBRATION_DATA.md)
 
@@ -266,12 +317,11 @@ Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in U
 Profile each specialist & audit upstream licenses, source strictly answer-free `train`-only calibration JSONLs matching each expert's focus (plus `general_anchor.jsonl` for CalibFlow), show an Expert Data Selection & Anti-Leakage Table, validate with `--strict-answer-free`, and stop after `scripts/merge.py --dry-run` for review.
 ```
 
-<a id="quick-start"></a>
-## ⚡ Quick Start
+### 3. Direct CLI Examples (Examples 1–4)
 
 Supply a shared Base checkpoint, at least two distinct expert checkpoint directories (`K ≥ 2`, unrestricted), and a new output directory using absolute paths. Append `--dry-run` to validate inputs and scope plans before loading model weights.
 
-### Command-line options
+#### Command-line options
 
 | Option | Purpose |
 | :--- | :--- |
@@ -292,7 +342,7 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 > **Scope vs. visual policy in one sentence**: `--parameter-scope` decides **whether to touch vision layers** (`with-vision` vs `without-vision`); `--visual-policy` decides **which experts may update vision layers** when merging mixed LLM + MLLM pools (`exclude_text_only` prevents text-only experts from polluting vision weights). Run `python scripts/merge.py --help` for advanced solver flags.
 
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
-### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
+#### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
 
 - **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM; 10-expert loop shown below).
 - **Data**: Answer-free specialist JSONLs, 16–256 samples/expert (default 256; 192 for `General-10in1`).
@@ -319,7 +369,7 @@ python scripts/merge.py \
 ```
 
 <a id="example-2-calibflow-with-a-general-anchor"></a>
-### Example 2. CalibFlow *(Recommended Flagship · Specialist + General Anchor)*
+#### Example 2. CalibFlow *(Recommended Flagship · Specialist + General Anchor)*
 
 - **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
 - **Data**: ① Specialist answer-free JSONLs (16–256/expert, default 256) + ② General anchor `--general-data` (16–256, default 256, mixed text + multimodal).
@@ -346,7 +396,7 @@ python scripts/merge.py \
 > Uses frozen Base activation carrier + 2-pass `smooth_tanh` IRLS by default. For multi-`λ` sweeps on the same pool, pass `--cads-gram-cache /tmp/gram_cache` to reuse verified Gram matrices.
 
 <a id="example-3-modulefit-baseline"></a>
-### Example 3. ModuleFit *(In-House · Hierarchical Activation Fitting)*
+#### Example 3. ModuleFit *(In-House · Hierarchical Activation Fitting)*
 
 - **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
 - **Data**: Answer-free specialist JSONLs, 256 samples/expert.
@@ -370,7 +420,7 @@ python scripts/merge.py \
 > In-house hierarchical activation-fitting method (powers our Domain-Mix 16-in-1 2B checkpoint; higher VRAM & runtime than closed-form spectral flow — prefer **CADS-Flow** or **CalibFlow** first for fast multi-expert merges).
 
 <a id="example-4-wudi-data-free"></a>
-### Example 4. WUDI *(Data-Free · Full-Parameter Vision + Language)*
+#### Example 4. WUDI *(Data-Free · Full-Parameter Vision + Language)*
 
 - **Models**: 1 shared Base + any K ≥ 2 compatible specialists (LLM / MLLM).
 - **Data**: None · Data-Free (0 calibration files required).
@@ -390,7 +440,7 @@ python scripts/merge.py \
 
 > Merges full vision + language parameters (same `with-vision` scope used in our published benchmarks). For language-only experts (keeping Base vision untouched), switch to `--parameter-scope without-vision`; swap `--baseline optmerge` for OptMerge (also data-free).
 
-### Calibration data format
+<details><summary><strong>📄 Calibration JSONL Data Format</strong></summary>
 
 Each calibration file is a UTF-8 JSONL file with one JSON object per line. Supported forms include text questions, multimodal questions with local absolute image paths, and chat records.
 
@@ -402,48 +452,7 @@ Each calibration file is a UTF-8 JSONL file with one JSON object per line. Suppo
 
 The `query` field is also accepted for question-style records. If present, image placeholders must match the image list. The parser uses the optional system instruction, the first user prompt, and images. Assistant turns and reference fields such as `answer` and `response` are ignored. Supply at least the requested number of usable examples per expert and, for CalibFlow with a general source, the requested number of general examples. Calibration uses deterministic sampling without replacement with default seed 42.
 
-### Parameter scope customization
-
-The 34 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
-
-For example, a language-only CalibFlow scope can be declared as follows.
-
-```json
-{
-  "schema_version": 1,
-  "baseline": "calibflow",
-  "include_regex": [".*"],
-  "exclude_regex": ["^(?:model\\.)?visual\\..*"],
-  "exclude_prefixes": ["mtp."],
-  "solver_ndim": 2,
-  "expert_mean_keys": [
-    "model.language_model.embed_tokens.weight",
-    "lm_head.weight"
-  ],
-  "non_solver_policy": "mean_delta",
-  "excluded_policy": "base",
-  "solve_external_tables": true,
-  "cads_visual_policy": "exclude_text_only"
-}
-```
-
-The include and exclude expressions select eligible tensors. `solver_ndim` specifies matrix-valued solver inputs. `expert_mean_keys` selects equal-weight averaging for designated tables. `non_solver_policy` defines the treatment of other selected tensors, while `excluded_policy` preserves excluded Base parameters. Additional method-specific settings include `modulefit_blocks`, `modulefit_stages`, and `compact_svd`.
-
-Inspect the tensor manifest without loading model weights:
-
-```bash
-python core/parameter_scope.py \
-  --base /abs/path/to/Base-Model \
-  --baseline calibflow \
-  --parameter-scope without-vision \
-  --output /abs/path/to/scope-manifest.json
-```
-
-## 📑 Output Artifacts
-
-A successful merge produces a checkpoint directory compatible with Hugging Face containing `safetensors` weights, the shard index when applicable, and Base model, tokenizer, and processor configuration files. The checkpoint is ready for downstream inference and evaluation in compatible runtimes.
-
-The launcher retains audit and execution records under `<output-parent>/records/merge-<baseline>-*/`, or under `MERGE_RECORDS_ROOT` when configured. Records include the request, resolved configuration, logs, calibration selection where applicable, delivery receipt, and completion marker. SMB methods with blockwise solvers also export `merge_manifest.json` with per-tensor actions, calibration role participation, numerical diagnostics, and file checksums. CalibFlow records general-anchor and reweighting diagnostics and Gram cache hit/miss counts.
+</details>
 
 <a id="citation"></a>
 ## 📝 Citation

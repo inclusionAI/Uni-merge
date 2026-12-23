@@ -25,15 +25,11 @@
 </p>
 
 <p>
-  <a href="#news"><strong>🔥 发布动态</strong></a> ·
-  <a href="#models"><strong>📦 已发布模型</strong></a> ·
-  <a href="#research-benchmark"><strong>📚 自研论文与融合基准</strong></a> ·
-  <a href="#methods"><strong>🧠 17 种融合方法</strong></a> ·
-  <a href="#installation"><strong>🔧 环境与安装</strong></a> ·
-  <a href="#agent-auto-merge"><strong>🤖 Auto-Merge Agent</strong></a> ·
-  <a href="#quick-start"><strong>⚡ 快速开始</strong></a> ·
-  <a href="#citation"><strong>📝 引用</strong></a> ·
-  <a href="https://www.inclusion-ai.org/Uni-merge/"><strong>🌐 项目主页 ↗</strong></a>
+  <a href="#news"><strong>🔥 动态</strong></a> ·
+  <a href="#models"><strong>📦 开源模型</strong></a> ·
+  <a href="#research-benchmark"><strong>📚 论文与基准</strong></a> ·
+  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
+  <a href="#quick-start"><strong>⚡ 快速开始</strong></a>
 </p>
 
 </div>
@@ -53,15 +49,8 @@
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
 
-<a id="capabilities"></a>
-## ✨ 核心能力
-
-- **自研算法 + 17 种融合基线** — 以免训练自研 **CalibFlow**、**CADS-Flow** 与 **ModuleFit** 为核心，同一入口统一覆盖 17 种融合算法（`PMB` / `SMB` / `EMPP`）。
-- **LLM + MLLM 同框融合** — 支持纯文本与多模态专家联合融合，自动隔离视觉模块避免跨模态干扰。
-- **极少无答案数据 + Auto-Merge Agent** — 仅需 `16–256` 条无答案样本即可融合（零标签泄露），内置 Agent 端到端自动找专家、查协议、配数据并生成融合计划。
-
 <a id="models"></a>
-## 📦 已发布开源模型
+## 📦 已发布模型
 
 > [!TIP]
 > **两个系列如何选择？** 如需覆盖最广的通用 + 垂直场景（10 通用 + 6 医疗/电商/具身空间/多语言专家），请选择 **[Domain-Mix 16-in-1](#domain-mix-16in1)**；如需极致通用能力与深度推理（9B 16K 思考推理 `69.73%`、4B 通用保持率 `113.73%`），请选择 **[General-10in1](#general-10in1)**。
@@ -113,8 +102,16 @@
 
 从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 6 个专家权重，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的对比实验。
 
+<a id="capabilities"></a>
+<a id="merge-toolkit"></a>
 <a id="methods"></a>
-## 🧠 支持的 17 种融合基线
+## 🧰 Merge Toolkit
+
+- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow、CADS-Flow、ModuleFit 等方法。
+- **LLM 与 MLLM 联合融合** — 同时融合纯文本与多模态专家，避免纯文本专家更新视觉层。
+- **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow 和 CalibFlow 每位专家 16–256 条）并生成融合计划。
+
+### 支持的 17 种融合方法
 
 校准样本数为单个专家的推荐区间/默认预算，可通过 `--samples-per-expert` 灵活调整（参与融合的专家数量不设上限，任意 `K ≥ 2` 个兼容专家均可合并）；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow 的通用锚点样本数与各专家样本数相互独立。
 
@@ -140,7 +137,7 @@
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
 
-## 🗂️ 仓库目录结构
+<details><summary><strong>🗂️ 代码库目录结构</strong></summary>
 
 ```text
 Uni-merge/
@@ -176,10 +173,62 @@ Uni-merge/
 `-- LICENSE
 ```
 
-<a id="installation"></a>
-## 🔧 环境适配与安装自检
+</details>
 
-### 适配环境矩阵
+<details><summary><strong>🎛️ 自定义参数范围与输出产物说明</strong></summary>
+
+**自定义参数范围**
+
+`configs/with-vision/` 与 `configs/without-vision/` 下包含 34 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
+
+以下为一个纯语言 CalibFlow 范围配置示例：
+
+```json
+{
+  "schema_version": 1,
+  "baseline": "calibflow",
+  "include_regex": [".*"],
+  "exclude_regex": ["^(?:model\\.)?visual\\..*"],
+  "exclude_prefixes": ["mtp."],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight",
+    "lm_head.weight"
+  ],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base",
+  "solve_external_tables": true,
+  "cads_visual_policy": "exclude_text_only"
+}
+```
+
+`include_regex` 与 `exclude_regex` 控制参与融合的张量集合；`solver_ndim` 指定进入求解器的矩阵维数；`expert_mean_keys` 指定采用等权平均的权重表；`non_solver_policy` 定义其余选中张量的处理方式；`excluded_policy` 保留被排除的基座参数。部分算法还支持 `modulefit_blocks`、`modulefit_stages`、`compact_svd` 等配置项。
+
+可在不加载模型权重的前提下导出张量处理清单进行预览：
+
+```bash
+python core/parameter_scope.py \
+  --base /abs/path/to/Base-Model \
+  --baseline calibflow \
+  --parameter-scope without-vision \
+  --output /abs/path/to/scope-manifest.json
+```
+
+**产出文件说明**
+
+融合成功后会生成标准 Hugging Face 兼容权重目录，包含 `safetensors` 权重文件（必要时附带分片索引 `model.safetensors.index.json`）以及基座的模型、分词器与处理器配置文件，可直接用于下游推理与评测框架加载。
+
+启动器会在 `<output-parent>/records/merge-<baseline>-*/`（或环境变量 `MERGE_RECORDS_ROOT` 指定路径）下留存审计与运行记录，包含请求参数、解析配置、运行日志、校准采样记录、交付回执 `DELIVERY.json` 与完成标记 `COMPLETE.json`。逐块 SMB 求解器还会额外导出 `merge_manifest.json`，记录逐张量融合动作、校准角色参与情况、数值诊断与文件校验和（CalibFlow 同时记录通用锚点、重加权诊断与 Gram 缓存命中信息）。
+
+</details>
+
+<a id="quick-start"></a>
+## ⚡ 快速开始
+
+<a id="installation"></a>
+### 1. 环境与安装
+
+#### 适配环境矩阵
 
 | 组件 | 要求 / 推荐配置 | 说明 |
 | :--- | :--- | :--- |
@@ -188,7 +237,7 @@ Uni-merge/
 | **核心运行时** | **`transformers==5.5.4`**（见 `requirements.txt`） | 原生 SMB 运行时必需（由 `check_dependencies.py` 强校验） |
 | **可选加速与部署** | `flash-linear-attention`（`fla`）、`vllm>=0.18.0` | `fla` 加速线性注意力层（跑 `ModuleFit` 推荐）；`vllm` 用于合并后模型部署推理。`scripts/prepare_calib.py` 仅需 Python 标准库 + `Pillow`（无需额外安装 `datasets`）。 |
 
-### 从零准备环境与自检
+#### 从零准备环境与自检
 
 ```bash
 # 1. 创建干净的 Python 3.12 环境（若复用已有 CUDA PyTorch 环境可跳过）
@@ -215,7 +264,7 @@ python scripts/run_tests.py
 
 `check_dependencies.py` 会校验全部 34 套基线/范围规划、Python 语法与运行时依赖（`--strict-runtime` 强制校验 `transformers==5.5.4` 及运行时模型类可用性；在无 GPU 的本机仅做结构校验时可省略该参数）。可通过 `--report /abs/path/report.json` 指定报告路径，`run_tests.py --require-full` 可执行全量验证。
 
-### 硬件显存与磁盘空间参考
+<details><summary><strong>💻 硬件、显存、存储与常见问题</strong></summary>
 
 | 算法家族 | 典型 GPU 显存参考（`2B / 4B / 9B`） | 磁盘与临时缓存建议 |
 | :--- | :--- | :--- |
@@ -227,8 +276,10 @@ python scripts/run_tests.py
 > - 若运行时提示模型类导入失败，请检查 `python -c "import transformers; print(transformers.__version__)"` 是否严格为 **`5.5.4`**。
 > - 首次接入新专家池时务必先追加 `--dry-run` 预检权重兼容性、视觉策略与校准集条数，确认无误后再正式上卡执行。
 
+</details>
+
 <a id="agent-auto-merge"></a>
-## 🤖 Auto-Merge Agent（一键智能融合）
+### 2. Auto-Merge Agent（暂无校准数据？一键准备与规划）
 
 > 🧩 **通用 Agent Skill**：[`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md) &nbsp;·&nbsp; 📊 **校准数据指南**：[`docs/CALIBRATION_DATA.md`](docs/CALIBRATION_DATA.md)
 
@@ -268,12 +319,11 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 请完成专家画像与上游协议审计，按各专家重点构建严格无答案、防评测泄漏的 `train`-only 校准集（CalibFlow 同步准备 `general_anchor.jsonl`），输出《专家数据选型与防泄漏说明表》，运行 `prepare_calib.py --validate --strict-answer-free` 与 `merge.py --dry-run` 预检后暂停待我确认。
 ```
 
-<a id="quick-start"></a>
-## ⚡ 快速开始
+### 3. 直接运行 4 个融合示例
 
 准备一个共享基座目录、至少两个同源专家目录（专家数量 `K ≥ 2` 不设上限）以及一个全新的输出目录（均使用**绝对路径**）。建议先加 `--dry-run` 零显存校验输入与范围规划。
 
-### 核心命令行参数
+#### 核心命令行参数
 
 | 参数 | 说明 |
 | :--- | :--- |
@@ -294,7 +344,7 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 > **一句话区分两个视觉参数**：`--parameter-scope` 决定**要不要融合视觉层**（`with-vision` vs `without-vision`）；`--visual-policy` 决定在混合 LLM + MLLM 专家时**要不要把纯文本专家排除在视觉融合之外**（`exclude_text_only`）。更多高级求解参数请查看 `python scripts/merge.py --help`。
 
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
-### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案）*
+#### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案）*
 
 - **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM，下方以 10 专家循环为例）。
 - **所需数据**：各专家无答案校准 JSONL，每位专家 16–256 条（默认 256；复现 `General-10in1` 用 192 条）。
@@ -321,7 +371,7 @@ python scripts/merge.py \
 ```
 
 <a id="example-2-calibflow-with-a-general-anchor"></a>
-### 示例 2：CalibFlow *（推荐旗舰 · 自研完整方案）*
+#### 示例 2：CalibFlow *（推荐旗舰 · 自研完整方案）*
 
 - **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
 - **所需数据**：① 专家无答案 JSONL（16–256 条/专家，默认 256）+ ② 通用锚点 `--general-data`（16–256 条，默认 256，文本 + 多模态混合）。
@@ -348,7 +398,7 @@ python scripts/merge.py \
 > 默认启用冻结基座载体与两轮 `smooth_tanh` IRLS；若同一专家池需扫描多个 `--lambda-gen`，可传 `--cads-gram-cache /tmp/gram_cache` 复用 Gram 矩阵。
 
 <a id="example-3-modulefit-baseline"></a>
-### 示例 3：ModuleFit *（自研方案 · 分层激活拟合）*
+#### 示例 3：ModuleFit *（自研方案 · 分层激活拟合）*
 
 - **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
 - **所需数据**：各专家无答案校准 JSONL，每位专家 256 条。
@@ -372,7 +422,7 @@ python scripts/merge.py \
 > 自研分层激活拟合方案（已用于开源 Domain-Mix 16-in-1 2B 权重；显存与耗时高于闭式谱流，日常快速多专家融合建议优先使用示例 1 **CADS-Flow** 或示例 2 **CalibFlow**）。
 
 <a id="example-4-wudi-data-free"></a>
-### 示例 4：WUDI *（免数据 · 视觉 + 语言全参融合）*
+#### 示例 4：WUDI *（免数据 · 视觉 + 语言全参融合）*
 
 - **所需模型**：1 个共享基座 + 任意 K ≥ 2 个同基座专家（LLM / MLLM）。
 - **所需数据**：无需校准数据（Data-Free，0 个校准文件）。
@@ -392,7 +442,7 @@ python scripts/merge.py \
 
 > 默认采用 `with-vision` 全参融合（视觉 + 语言，与公开评测口径一致）。若仅融纯语言专家并锁死基座视觉层，切换 `--parameter-scope without-vision`；将 `--baseline` 替换为 `optmerge` 即可运行同样免数据的 OptMerge。
 
-### 校准数据格式说明
+<details><summary><strong>📄 校准数据 JSONL 格式说明</strong></summary>
 
 每个校准文件为 UTF-8 编码的 JSONL 文件，每行一条 JSON 记录，支持纯文本问答、带本地绝对图像路径的多模态问答，以及对话格式：
 
@@ -404,48 +454,7 @@ python scripts/merge.py \
 
 问答记录也兼容 `query` 字段。若提示词中包含 `<image>` 占位符，其数量必须与 `images` 列表长度严格一致。解析器仅消费可选 `system` 指令、首轮用户输入和图像，自动忽略助手回复及 `answer`、`response` 等参考字段。请为每个专家（及 CalibFlow 通用锚点）提供不少于目标预算的有效去重样本，校准过程默认以随机种子 `42` 执行确定性无放回采样。
 
-### 自定义参数范围
-
-`configs/with-vision/` 与 `configs/without-vision/` 下包含 34 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
-
-以下为一个纯语言 CalibFlow 范围配置示例：
-
-```json
-{
-  "schema_version": 1,
-  "baseline": "calibflow",
-  "include_regex": [".*"],
-  "exclude_regex": ["^(?:model\\.)?visual\\..*"],
-  "exclude_prefixes": ["mtp."],
-  "solver_ndim": 2,
-  "expert_mean_keys": [
-    "model.language_model.embed_tokens.weight",
-    "lm_head.weight"
-  ],
-  "non_solver_policy": "mean_delta",
-  "excluded_policy": "base",
-  "solve_external_tables": true,
-  "cads_visual_policy": "exclude_text_only"
-}
-```
-
-`include_regex` 与 `exclude_regex` 控制参与融合的张量集合；`solver_ndim` 指定进入求解器的矩阵维数；`expert_mean_keys` 指定采用等权平均的权重表；`non_solver_policy` 定义其余选中张量的处理方式；`excluded_policy` 保留被排除的基座参数。部分算法还支持 `modulefit_blocks`、`modulefit_stages`、`compact_svd` 等配置项。
-
-可在不加载模型权重的前提下导出张量处理清单进行预览：
-
-```bash
-python core/parameter_scope.py \
-  --base /abs/path/to/Base-Model \
-  --baseline calibflow \
-  --parameter-scope without-vision \
-  --output /abs/path/to/scope-manifest.json
-```
-
-## 📑 产出文件说明
-
-融合成功后会生成标准 Hugging Face 兼容权重目录，包含 `safetensors` 权重文件（必要时附带分片索引 `model.safetensors.index.json`）以及基座的模型、分词器与处理器配置文件，可直接用于下游推理与评测框架加载。
-
-启动器会在 `<output-parent>/records/merge-<baseline>-*/`（或环境变量 `MERGE_RECORDS_ROOT` 指定路径）下留存审计与运行记录，包含请求参数、解析配置、运行日志、校准采样记录、交付回执 `DELIVERY.json` 与完成标记 `COMPLETE.json`。逐块 SMB 求解器还会额外导出 `merge_manifest.json`，记录逐张量融合动作、校准角色参与情况、数值诊断与文件校验和（CalibFlow 同时记录通用锚点、重加权诊断与 Gram 缓存命中信息）。
+</details>
 
 <a id="citation"></a>
 ## 📝 引用
