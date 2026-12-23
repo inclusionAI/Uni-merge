@@ -489,10 +489,69 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .agent-pillars article { padding:15px; }
   .agent-workflow .code-head { min-height:54px; }
 }
+
+/* Page motion */
+.scroll-progress { position:absolute; inset:auto 0 0; height:2.5px; background:linear-gradient(90deg,#2dd4bf,#38bdf8,#a78bfa); transform:scaleX(0); transform-origin:left; pointer-events:none; }
+.navlinks a.active { color:var(--teal-deep); box-shadow:0 2px var(--teal); }
+.hero > .wrap { position:relative; z-index:1; }
+.hero-ambient { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.hero-ambient i { position:absolute; width:clamp(360px,55vw,850px); aspect-ratio:1; left:-12%; top:-20%; background:radial-gradient(closest-side,var(--teal),transparent); opacity:.1; filter:blur(36px); animation:orb-drift 22s ease-in-out infinite alternate; }
+.hero-ambient i:nth-child(2) { left:40%; top:10%; background:radial-gradient(closest-side,var(--cyan),transparent); opacity:.075; animation-duration:18s; animation-direction:alternate-reverse; }
+.hero-ambient i:last-child { left:68%; top:-15%; background:radial-gradient(closest-side,var(--violet),transparent); animation-duration:26s; }
+@keyframes orb-drift { to { transform:translate(14%,18%); } }
+#fusion-particles circle { transition:opacity .24s; }
+@media (prefers-reduced-motion:no-preference) {
+  .reveal-up { opacity:0; transform:translateY(14px); transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1); }
+  .reveal-up.in, .reveal-up:focus-within, .reveal-up:target { opacity:1; transform:none; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel) { position:relative; isolation:isolate; }
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel)::before {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(45,212,191,.09),transparent);
+    opacity:0; transition:opacity .2s;
+  }
+  :is(.goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel):hover::before { opacity:1; }
+}
+
+/* Method comparison */
+.method-viz { margin:0 0 30px; padding:22px 24px; background:linear-gradient(120deg,rgba(45,212,191,.045),transparent 45%,rgba(167,139,250,.05)),var(--surface); }
+.viz-head, .viz-controls, .viz-playback { display:flex; align-items:center; flex-wrap:wrap; gap:14px; justify-content:space-between; }
+.viz-head .eyebrow { margin:0 0 3px; }
+.viz-head h3 { font-size:20px; margin:0; }
+.viz-controls { gap:18px; }
+.viz-modes button { text-align:left; font:700 14px/1.45 var(--sans); }
+.viz-modes small { display:block; font-size:11px; font-weight:500; }
+.viz-modes [data-viz-mode="calib"][aria-pressed="true"] { background:rgba(167,139,250,.14); color:#d8caff; box-shadow:inset 0 0 0 1px rgba(167,139,250,.5); }
+.viz-playback { gap:10px; }
+#viz-replay { min-height:38px; padding:7px 12px; }
+.viz-scroll { overflow-x:auto; margin:12px 0; scrollbar-color:var(--line-strong) transparent; }
+.viz-scroll:focus-visible { outline:2px solid var(--cyan); border-radius:8px; }
+#method-viz-svg { display:block; width:100%; min-width:960px; font:600 12px var(--sans); fill:var(--ink-2); }
+.viz-shell { fill:#0b1425; stroke:var(--line-strong); transition:stroke .3s,fill .3s; }
+.viz-stage.done .viz-shell { stroke:#23595d; }
+.viz-stage.active .viz-shell { stroke:var(--teal); fill:#0d202c; filter:drop-shadow(0 0 5px rgba(45,212,191,.19)); }
+.viz-stage.active .viz-number, .viz-stage.done .viz-number { fill:var(--teal-deep); }
+.viz-stage.active .viz-title { fill:white; }
+.viz-link { stroke:#40506c; stroke-width:1.5; fill:none; }
+.viz-link.done, .viz-link.active { stroke:var(--teal); }
+.viz-link.active .signal { stroke:#e0fffa; stroke-width:3; stroke-dasharray:5 26; animation:viz-signal .75s ease-out 2; }
+@keyframes viz-signal { from { stroke-dashoffset:5; } to { stroke-dashoffset:-26; } }
+#method-viz-caption { display:flex; gap:15px; align-items:center; min-height:76px; padding:12px 16px; font-size:14px; color:var(--ink-2); border:1px solid var(--line); border-radius:10px; background:rgba(4,7,15,.48); }
+#method-viz-caption code { font:650 12px var(--mono); color:var(--teal-deep); white-space:nowrap; background:var(--teal-soft); padding:6px 10px; border-radius:6px; }
+@media (max-width:760px) {
+  .method-viz { padding:16px 12px; }
+  .viz-controls, .viz-playback, .viz-modes { width:100%; }
+  .viz-controls { gap:10px; }
+  .viz-modes button { flex:1; padding:6px; white-space:normal; }
+  .viz-playback .segment button { padding:7px 10px; }
+  #method-viz-caption { flex-direction:column; align-items:flex-start; gap:8px; font-size:13px; min-height:150px; }
+}
 </style>
 </head>
 <body>
 <header class="topbar">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <nav class="nav wrap" aria-label="Main navigation">
     <a class="brand" href="#top" aria-label="Uni-merge home"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <defs>
@@ -525,6 +584,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
 </header>
 <main id="top">
   <section class="hero grid-bg" aria-labelledby="hero-title">
+    <div class="hero-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap">
       <div class="hero-grid">
         <div>
@@ -616,6 +676,33 @@ table td.num { font-family:var(--mono); font-size:12px; }
       <div class="section-head"><div><p class="eyebrow" data-zh="开源模型融合工具包">Open-source model merging toolkit</p><h2 data-zh="统一工具包，17 种融合基线">One toolkit, 17 merging baselines</h2><p data-zh="开源免训练模型融合工具包，汇聚主流融合基线与持续更新的自研融合算法。支持声明式视觉范围、无答案校准、严格权重审计与多 GPU 并行。">Open-source training-free model merging toolkit uniting mainstream baselines with our continuously updated in-house merging algorithms. Declarative vision scopes, answer-free calibration, strict checkpoint audits, and multi-GPU execution.</p></div><a class="button primary" href="https://github.com/inclusionAI/Uni-merge" data-zh="GitHub 仓库 ↗">GitHub Repository ↗</a></div>
       <div class="release-layer-head"><h3 data-zh="自研融合算法发布">In-House Method Releases</h3><p data-zh="持续在此公开发布新研发的融合算法与机制。">New in-house merging algorithms and their mechanisms are continuously released here.</p></div>
       <div class="method-grid inhouse-grid" id="inhouse-methods"></div>
+      <article class="panel method-viz" id="method-visualizer" aria-labelledby="viz-title">
+        <div class="viz-head">
+          <div>
+            <p class="eyebrow" data-zh="交互式原理演示">Interactive Mechanism</p>
+            <h3 id="viz-title" data-zh="CADS-Flow 与 CalibFlow">CADS-Flow vs CalibFlow</h3>
+          </div>
+          <div class="viz-controls">
+            <div class="segment viz-modes" role="group" aria-label="Merging method">
+              <button type="button" data-viz-mode="cads" aria-pressed="false">CADS-Flow<small data-zh="单轮 · 仅专家数据">1-Pass · Specialist-Only</small></button>
+              <button type="button" data-viz-mode="calib" aria-pressed="true">CalibFlow<small data-zh="两轮 · 通用锚点">2-Pass · General Anchor</small></button>
+            </div>
+            <div class="viz-playback">
+              <div class="segment" role="group" aria-label="Merging stage">
+                <button type="button" data-viz-step="0" aria-pressed="true">01</button>
+                <button type="button" data-viz-step="1" aria-pressed="false">02</button>
+                <button type="button" data-viz-step="2" aria-pressed="false">03</button>
+                <button type="button" data-viz-step="3" aria-pressed="false">04</button>
+              </div>
+              <button type="button" class="button" id="viz-replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span data-zh="重播">Replay</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="viz-scroll" tabindex="0" role="region" aria-label="Scrollable method diagram">
+          <svg id="method-viz-svg" viewBox="0 0 960 280" role="img"></svg>
+        </div>
+        <div id="method-viz-caption" aria-live="polite" aria-atomic="true"></div>
+      </article>
       <div class="release-layer-head"><h3 data-zh="17 种统一基线矩阵">Unified 17-Baseline Catalog</h3></div>
       <div class="panel method-list">
         <div><h3 data-zh="PMB · 参数空间融合">PMB · Parameter-space merging</h3><div class="method-tags"><code>mean</code><code>ta</code><code>ta-svc</code><code>mean-svc</code><code>ta-csp</code><code>mean-csp</code><code>optmerge</code><code>poe-ebm</code><code>wudi</code></div></div>
@@ -8796,7 +8883,8 @@ const ariaTranslations = {
   "Scale":"模型规模","Base Backbone":"基座系列","Domain":"任务领域","Search specialists":"搜索专家","View":"展示方式",
   "Quick start model scale":"快速开始模型规模","Released series":"已发布模型系列",
   "Evaluation model scale":"评测模型规模","Evaluation breakdowns":"评测明细",
-  "Release category":"发布类别"
+  "Release category":"发布类别","Merging method":"融合方法","Merging stage":"融合阶段",
+  "Scrollable method diagram":"可横向滑动的融合原理图"
 };
 const ariaElements = [...document.querySelectorAll("[aria-label]")].map(el=>[el,el.getAttribute("aria-label")]);
 function applyStaticLanguage() {
@@ -8826,7 +8914,146 @@ function animate(element) {
   void element.offsetWidth;
   element.classList.add("fade");
 }
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const canObserve=typeof IntersectionObserver==="function";
+function whenVisible(element,callback,threshold=0) {
+  if(!canObserve||reducedMotion.matches){ callback(); return; }
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){
+      observer.disconnect();
+      callback();
+    }
+  },{threshold});
+  observer.observe(element);
+}
+
+const easeOut=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
+let kpisCounted=false,kpiFrame=0;
+function countKpis(){
+  if(kpisCounted)return;
+  if(reducedMotion.matches){ kpisCounted=true; return; }
+  $("hero-kpis").setAttribute("aria-busy","true");
+  const values=[...$("hero-kpis").querySelectorAll(".kpi-value")].map(el=>{
+    const final=el.textContent;
+    const match=final.match(/^(\D*?)(\d+(?:\.(\d+))?)(.*)$/);
+    if(!match)return ()=>{};
+    const [,prefix,number,fraction="",suffix]=match;
+    return progress=>{
+      el.textContent=progress===1?final:prefix+(Number(number)*progress).toFixed(fraction.length)+suffix;
+    };
+  });
+  const start=performance.now();
+  function tick(now){
+    values.forEach((update,i)=>update(easeOut((now-start-i*70)/1050)));
+    if(now-start<1050+(values.length-1)*70)kpiFrame=requestAnimationFrame(tick);
+    else finishKpis();
+  }
+  tick(start);
+}
+
+function finishKpis(){
+  cancelAnimationFrame(kpiFrame);
+  kpiFrame=0;
+  kpisCounted=true;
+  $("hero-kpis").removeAttribute("aria-busy");
+}
+
+let chartsVisible=false;
+const chartFrames=new WeakMap();
+function tweenChartBars(svg){
+  cancelAnimationFrame(chartFrames.get(svg));
+  chartFrames.delete(svg);
+  const labels=svg.querySelectorAll("[data-bar-x]");
+  const bars=[...svg.querySelectorAll("[data-bar-w]")].map((rect,i)=>({
+    rect,label:labels[i],width:Number(rect.dataset.barW),x:Number(labels[i].dataset.barX)
+  }));
+  const start=performance.now();
+  function tick(now){
+    bars.forEach(({rect,label,width,x},i)=>{
+      const progress=easeOut((now-start-i*22)/520);
+      rect.setAttribute("width",width*progress);
+      label.setAttribute("x",x-width*(1-progress));
+      label.setAttribute("opacity",progress);
+    });
+    if(chartsVisible&&now-start<520+(bars.length-1)*22)chartFrames.set(svg,requestAnimationFrame(tick));
+    else chartFrames.delete(svg);
+  }
+  tick(reducedMotion.matches?Infinity:start);
+}
+function showCharts(){
+  chartsVisible=true;
+  tweenChartBars($("common-chart"));
+  tweenChartBars($("summary-chart"));
+}
+
+let stopFusionParticles=()=>{};
+function initFusionParticles(){
+  const svg=$("heroFusionSvg"),layer=$("fusion-particles");
+  if(reducedMotion.matches)return;
+  const paths=[...svg.querySelectorAll("path[data-flow]")];
+  const output=$("fusion-output");
+  const particles=[];
+  const gradients=new Map();
+  function add(path,color,phase,duration){
+    if(!gradients.has(color)){
+      const id="spark-"+gradients.size;
+      gradients.set(color,id);
+      svg.querySelector("defs").insertAdjacentHTML("beforeend",
+        '<radialGradient id="'+id+'"><stop stop-color="white"/><stop offset=".24" stop-color="'+color+'"/><stop offset=".36" stop-color="'+color+'" stop-opacity=".4"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient>');
+    }
+    const circle=document.createElementNS(svg.namespaceURI,"circle");
+    circle.setAttribute("fill","url(#"+gradients.get(color)+")");
+    layer.append(circle);
+    particles.push({path,circle,phase,duration,length:path.getTotalLength()});
+  }
+  // One reusable circle per input and three for the output. Stagger the starts.
+  paths.forEach((path,i)=>add(path,path.getAttribute("stroke"),(i*.618+.12)%1,1750+i%4*210));
+  ["#5eead4","#22d3ee","#a78bfa"].forEach((color,i)=>add(output,color,i/3,1900));
+  let frame=0,last=0,visible=!canObserve,focus;
+  function tick(now){
+    const elapsed=last?Math.min(64,now-last):0;
+    last=now;
+    // Batch path reads before moving circles to avoid repeated SVG layout.
+    particles.forEach((p,i)=>{
+      p.phase=(p.phase+elapsed*(selectedTask===i?1.8:1)/p.duration)%1;
+      p.point=p.path.getPointAtLength(p.phase*p.length);
+    });
+    particles.forEach((p,i)=>{
+      const beam=p.path===output,active=selectedTask===i;
+      if(focus!==selectedTask){
+        p.circle.setAttribute("opacity",beam||active ? 1 : selectedTask===null ? .82 : .25);
+        p.circle.setAttribute("r",active?12:beam?10:8);
+      }
+      p.circle.setAttribute("cx",p.point.x);
+      p.circle.setAttribute("cy",p.point.y);
+    });
+    focus=selectedTask;
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    last=0;
+    if(visible&&layer.isConnected&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  const observer=canObserve?new IntersectionObserver(entries=>{
+    visible=entries[entries.length-1].isIntersecting;
+    sync();
+  }):null;
+  observer?.observe(svg);
+  document.addEventListener("visibilitychange",sync);
+  sync();
+  stopFusionParticles=()=>{
+    visible=false;
+    observer?.disconnect();
+    document.removeEventListener("visibilitychange",sync);
+    cancelAnimationFrame(frame);
+    layer.replaceChildren();
+    stopFusionParticles=()=>{};
+  };
+}
+
 function renderKpis() {
+  if(kpiFrame)finishKpis();
   const entries=["Domain-Mix-16in1","General-10in1"].flatMap(id=>{
     const primary=RELEASE_SERIES[id];
     return primary.scaleOrder.map(scale=>({id,scale,s:summary(primary.models[scale])}));
@@ -8880,6 +9107,7 @@ const FUSION_TASKS=TASK_GROUPS.flatMap(group=>[
   ]}
 ]);
 function drawFusion() {
+  stopFusionParticles();
   const nodeX=12,nodeWidth=270,nodeHeight=25,centerY=296;
   const rows=FUSION_TASKS.map((_,i)=>32+Math.floor(i/4)*146+(i%4)*28);
   let svg='<defs>'+
@@ -8901,6 +9129,8 @@ function drawFusion() {
     const path="M "+(nodeX+nodeWidth)+" "+y+" C 306 "+y+", 307 "+centerY+", 370 "+centerY;
     svg+='<path d="'+path+'" fill="none" stroke="'+c+'" stroke-opacity=".22" stroke-width="2"'+(task.more?' stroke-dasharray="2 6"':'')+'/><path data-flow="'+i+'" d="'+path+'" fill="none" stroke="'+c+'" style="color:'+c+'" stroke-opacity=".85" stroke-width="1.8" stroke-linecap="round" class="task-flow beam-anim delay'+(i%4)+(task.more?' more-flow':'')+'"/>';
   });
+  svg+='<path d="M 441 296 L 550 296" stroke="url(#fuseGradOut)" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><path id="fusion-output" d="M 441 296 L 550 296" stroke="url(#fuseGradOut)" stroke-width="3" stroke-linecap="round" class="beam-anim"/>';
+  svg+='<g id="fusion-particles" pointer-events="none" aria-hidden="true"></g>';
   FUSION_TASKS.forEach((task,i)=>{
     const y=rows[i],c=taskColor(task),title=tr(...task.name);
     svg+='<g class="fusion-node '+(task.modality==="MLLM"?"mllm":"llm")+(task.more?' more-node':'')+'" style="color:'+c+'" data-task="'+i+'" tabindex="0" role="button" aria-label="'+esc(title)+'" aria-pressed="false"><title>'+esc(title+" · "+tr(...task.desc))+'</title>';
@@ -8924,7 +9154,6 @@ function drawFusion() {
   svg+=svgText(405,336,tr("Uni-merge Toolkit","Uni-merge 工具包"),'text-anchor="middle" font-size="15.5" font-weight="850" fill="#5eead4"');
   svg+=svgText(405,352,tr("Training-Free · Open &","免训练 · 开源与"),'class="mono" text-anchor="middle" font-size="10.3" fill="#a0b3ce"');
   svg+=svgText(405,367,tr("In-House Solvers","自研融合算法"),'class="mono" text-anchor="middle" font-size="10.3" fill="#a0b3ce"');
-  svg+='<line x1="441" y1="262" x2="550" y2="262" stroke="url(#fuseGradOut)" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><line x1="441" y1="262" x2="550" y2="262" stroke="url(#fuseGradOut)" stroke-width="3" stroke-linecap="round" class="beam-anim"/>';
   svg+=svgRect(550,164,202,196,'rx="15" fill="url(#outputFill)" stroke="url(#coreHexStroke)" stroke-width="1.8"');
   svg+=svgText(565,188,tr("UNIFIED OUTPUT","统一融合输出"),'class="mono" font-size="10" font-weight="750" fill="#5eead4"');
   svg+=svgText(565,223,"UniMerge",'font-size="28" font-weight="850" fill="#fff"');
@@ -8939,6 +9168,7 @@ function drawFusion() {
   $("heroFusionSvg").innerHTML=svg;
   $("heroFusionSvg").setAttribute("aria-label",tr("Four open-ended expert categories flow through Uni-merge Toolkit into UniMerge","四大开放式专家类别通过 Uni-merge 工具包融合为统一模型"));
   showTask(selectedTask);
+  initFusionParticles();
 }
 function showTask(index) {
   selectedTask=index;
@@ -9146,6 +9376,143 @@ function renderModels() {
       '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Benchmarks ↓","查看评测 ↓"))+'</a></div></article>';
   }).join("");
 }
+let vizMode="calib",vizStep=reducedMotion.matches?3:0,vizTimer=0,vizStarted=false;
+function vizStages(){
+  const calib=vizMode==="calib";
+  return [
+    {
+      name:tr("Dual-Scope Inputs","双范围输入"),
+      badge:"K ≥ 2 · with-vision",
+      caption:tr("All specialists contribute to the language backbone. With exclude_text_only, only multimodal specialists update the vision tower.",
+        "语言主干融合所有专家。启用纯文本专家排除选项后，只有多模态专家参与视觉塔融合。")
+    },
+    {
+      name:tr("Answer-Free Calibration","无答案校准"),
+      badge:calib?"λ_gen · Σ_gen  →  H":"Sₑ",
+      caption:calib?tr("The frozen base maps prompts into one shared space and caches Gram matrices for reuse. A zero-update general anchor adds curvature to the Hessian.",
+        "冻结基座将提示映射到共享空间，缓存的格拉姆矩阵可重复使用。通用锚点以零更新为目标，为海森矩阵增加曲率。"):
+        tr("Each specialist collects its own prompt-normalized Gram matrix from 16–256 prompts without answers. No general calibration data is needed.",
+        "每位专家使用 16–256 条无答案提示，按提示归一化并统计自身的格拉姆矩阵，无需通用校准数据。")
+    },
+    {
+      name:tr("Spectral Flow Solver","谱流求解器"),
+      badge:calib?"D₀ → MAD → D*":"log(1 + E_other / E_self)",
+      caption:calib?tr("The pilot solve estimates residuals. MAD scaling and smooth_tanh reweighting refine the second solve, with a mask protecting the nullspace.",
+        "首轮试解估计残差，利用中位绝对偏差缩放和平滑双曲正切函数调整权重，再进行第二轮精解，并用掩码保护零空间。"):
+        tr("The conflict score protects directions where other experts carry more energy. One closed-form spectral solve yields the merged update.",
+        "冲突分数保护其他专家能量更高的方向。一次闭式谱求解即可得到融合更新量。")
+    },
+    {
+      name:tr("Audited BF16 Export","审计与 BF16 导出"),
+      badge:"Θ* = Θ_base + D*",
+      caption:tr("Add the update to the base and verify the safetensors files and tokenizer contract. The result is one BF16 checkpoint with no additional inference cost.",
+        "将更新量加回基座，核验权重文件和分词器契约。最终只导出一个 BF16 检查点，推理无额外开销。")
+    }
+  ];
+}
+function drawMethodViz(){
+  const calib=vizMode==="calib",stages=vizStages(),svg=$("method-viz-svg");
+  const teal="#5eead4",blue="#7dd3fc",violet="#c4b5fd",muted="#a0b3ce";
+  const label=(y,text,color="#e2e8f0",size=12,x=108)=>
+    svgText(x,y,text,'text-anchor="middle" font-size="'+size+'" fill="'+color+'"');
+  const lane=(y,h,color,dashed=false,x=13,w=190)=>
+    svgRect(x,y,w,h,'rx="7" fill="'+color+'" fill-opacity=".06" stroke="'+color+'" stroke-opacity=".38"'+(dashed?' stroke-dasharray="4 4"':''));
+  const wire=(d,color=teal)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  const down=y=>wire('M108 '+y+'v12m-4-4 4 4 4-4');
+  const inputs=
+    label(70,tr("Base Θ_base + K ≥ 2 specialists","基座 Θ_base + K ≥ 2 位专家"),"#f8fafc",12)+
+    lane(84,31,blue,false,13,88)+lane(84,31,violet,false,115,88)+
+    label(104,"MLLM",blue,13,57)+label(104,"LLM",violet,13,159)+
+    wire("M57 115v27m-4-4 4 4 4-4M57 128h92l-4 4m4-4-4-4",blue)+
+    wire("M159 115v27m-4-4 4 4 4-4",violet)+
+    lane(145,33,blue,false,13,88)+lane(145,33,violet,false,115,88)+
+    label(166,tr("Vision tower","视觉塔"),blue,12,57)+label(166,tr("Language","语言主干"),violet,12,159)+
+    label(206,"with-vision",teal,13)+label(229,"exclude_text_only",muted);
+  const calibration=
+    label(70,tr("16–256 prompts / expert","每位专家 16–256 条提示"),"#f8fafc",13)+
+    lane(84,63,teal)+
+    label(105,calib?tr("Frozen Base Carrier","冻结基座载体"):tr("Expert-Native Gram Sₑ","专家原生格拉姆矩阵 Sₑ"),teal,13)+
+    label(129,calib?tr("Shared space · Gram cache","共享空间 · 格拉姆矩阵缓存"):tr("Normalized per prompt","按提示归一化"),muted)+
+    (calib?down(150):"")+lane(166,74,calib?violet:muted,!calib)+
+    label(187,tr("General Anchor","通用锚点"),calib?violet:muted,13)+
+    (calib?label(207,"λ_gen · Σ_gen  →  H",violet)+label(226,tr("Target Δ = 0","目标 Δ = 0"),muted):
+      label(218,tr("Not required","无需通用数据"),muted));
+  const solver=calib?
+    label(70,tr("2-Pass · Smooth-tanh IRLS","两轮 · 平滑双曲正切 IRLS"),violet,13)+
+    lane(84,31,blue)+label(104,tr("Pass 1 · Pilot D₀","第一轮 · 试解 D₀"),blue,13)+
+    wire("M190 187h8q10 0 10-10v-52q0-10-10-10h-9m4-4-4 4 4 4",violet)+
+    down(118)+label(148,tr("MAD + smooth_tanh","MAD + 平滑双曲正切"),"#e2e8f0",12)+
+    label(165,tr("Residual reweighting","残差重加权"),muted)+down(170)+
+    lane(187,31,teal)+label(207,tr("Pass 2 · Refined D*","第二轮 · 精解 D*"),teal,13)+
+    label(238,tr("Nullspace mask","零空间掩码"),muted):
+    label(70,tr("1-Pass · Conflict weighting","单轮 · 冲突加权"),teal,13)+
+    [12,23,16,38,28,42,21,10,28,17,8].map((h,i)=>svgRect(35+14*i,131-h,7,h,'rx="2" fill="'+(h>30?violet:teal)+'"')).join("")+
+    label(154,"log(1 + E_other / E_self)",violet,13)+
+    label(174,tr("Spectral protection","谱方向保护"),muted)+down(181)+
+    lane(198,34,teal)+label(220,tr("Closed-form solve D*","闭式求解 D*"),teal,13);
+  const output=
+    label(70,"Θ* = Θ_base + D*","#f8fafc",14)+
+    '<g transform="translate(108 118)">'+
+    '<path d="M0-31 29-16 0 0-29-16Z" fill="#38bdf8" fill-opacity=".23"/>'+
+    wire("M0-31 29-16V16L0 32-29 16V-16Z M-29-16 0 0 29-16M0 0V32",blue)+
+    wire("M-19 2l5 6 8-9",teal)+'</g>'+
+    label(171,tr("One BF16 checkpoint","单个 BF16 检查点"),teal,13)+
+    label(198,tr("✓ safetensors verified","✓ safetensors 文件已核验"),muted)+
+    label(216,tr("✓ Tokenizer contract","✓ 分词器契约已核验"),muted)+
+    label(238,tr("Zero inference overhead","推理零额外开销"),teal);
+  const contents=[inputs,calibration,solver,output];
+  svg.innerHTML=stages.map(({name},i)=>{
+    const x=6+244*i;
+    const link=i?'<g class="viz-link" transform="translate('+(x-28)+' 140)"><path d="M0 0H27m-6-5 6 5-6 5"/><path class="signal" d="M1 0H24"/></g>':"";
+    return link+'<g class="viz-stage" transform="translate('+x+' 0)">'+
+      svgRect(0,10,216,254,'class="viz-shell" rx="12"')+
+      svgText(13,36,"0"+(i+1),'class="viz-number" fill="#a0b3ce" font-family="var(--mono)" font-size="13"')+
+      svgText(38,36,name,'class="viz-title" font-weight="750" font-size="13.5"')+
+      wire("M13 48H203","#27384e")+contents[i]+'</g>';
+  }).join("");
+  svg.setAttribute("aria-label",stages.map(stage=>stage.name+" · "+stage.caption).join(" "));
+  document.querySelectorAll("[data-viz-mode]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.vizMode===vizMode));
+  document.querySelectorAll("[data-viz-step]").forEach((button,i)=>button.setAttribute("aria-label",button.textContent+" · "+stages[i].name));
+  showVizStep(vizStep,false);
+}
+function showVizStep(step,follow=true){
+  vizStep=step;
+  const stage=vizStages()[step];
+  document.querySelectorAll("[data-viz-step]").forEach((button,i)=>button.setAttribute("aria-pressed",i===step));
+  function mark(el,i){
+    el.classList.toggle("active",i===step);
+    el.classList.toggle("done",i<step);
+  }
+  document.querySelectorAll(".viz-stage").forEach(mark);
+  document.querySelectorAll(".viz-link").forEach((link,i)=>mark(link,i+1));
+  $("method-viz-caption").innerHTML="<code>"+esc(stage.badge)+"</code><span>"+esc(stage.caption)+"</span>";
+  const rail=document.querySelector(".viz-scroll");
+  if(follow&&rail.scrollWidth>rail.clientWidth){
+    rail.scrollTo({left:114+244*step-rail.clientWidth/2,behavior:reducedMotion.matches?"instant":"smooth"});
+  }
+}
+function playViz(){
+  clearTimeout(vizTimer);
+  vizStarted=true;
+  function advance(step){
+    showVizStep(step);
+    if(step<3)vizTimer=setTimeout(()=>advance(step+1),1700);
+  }
+  advance(reducedMotion.matches?3:0);
+}
+$("method-visualizer").addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button)return;
+  clearTimeout(vizTimer);
+  vizStarted=true;
+  if(button.dataset.vizMode){
+    vizMode=button.dataset.vizMode;
+    drawMethodViz();
+    animate($("method-viz-svg"));
+  }else if(button.dataset.vizStep!==undefined)showVizStep(Number(button.dataset.vizStep));
+  else playViz();
+});
+
 function commonChart() {
   const svg=$("common-chart"),d=current(),width=430,x=139,yStart=19,step=43;
   let markup="";
@@ -9159,14 +9526,14 @@ function commonChart() {
     markup+=svgText(0,y+15,row[0],'font-size="12" font-weight="650" fill="#cbd5e1"');
     for(const [value,offset,color] of [[row[2],0,"#7387a5"],[row[5],16,"#2dd4bf"]]){
       const w=num(value)*width/100;
-      markup+=svgRect(x,y+offset,w,12,'rx="3" fill="'+color+'"');
-      markup+=svgText(x+w+5,y+offset+10,value,'class="metric" font-size="10.6" font-weight="650" fill="#e2e8f0"');
+      markup+=svgRect(x,y+offset,w,12,'rx="3" data-bar-w="'+w+'" fill="'+color+'"');
+      markup+=svgText(x+w+5,y+offset+10,value,'class="metric" data-bar-x="'+(x+w+5)+'" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
   });
   svg.innerHTML=markup;
   $("common-chart-caption").textContent=d.base.name+" · "+tr("Merged Common-8 average "+d.common[10][5]+" vs "+d.common[10][2]+" Base","融合 Common-8 均值 "+d.common[10][5]+"，基座 "+d.common[10][2]);
   svg.setAttribute("aria-label",selectedScale+tr(" Common-8 scores, Base and merged"," Common-8 基座与融合模型分数"));
-  animate(svg);
+  tweenChartBars(svg);
 }
 function summaryChart() {
   const svg=$("summary-chart"),d=current(),s=summary(d),x=151,w=280;
@@ -9187,8 +9554,8 @@ function summaryChart() {
   bars.forEach(([label,value,color],i)=>{
     const y=34+i*30,ww=num(value)*w/absorptionMax;
     markup+=svgText(0,y+13,label,'font-size="12" font-weight="650" fill="#cbd5e1"');
-    markup+=svgRect(x,y,w,16,'rx="4" fill="rgba(148,163,184,.09)"')+svgRect(x,y,ww,16,'rx="4" fill="'+color+'"');
-    markup+=svgText(x+ww+6,y+12,value,'class="metric" font-size="11" font-weight="750" fill="#5eead4"');
+    markup+=svgRect(x,y,w,16,'rx="4" fill="rgba(148,163,184,.09)"')+svgRect(x,y,ww,16,'rx="4" data-bar-w="'+ww+'" fill="'+color+'"');
+    markup+=svgText(x+ww+6,y+12,value,'class="metric" data-bar-x="'+(x+ww+6)+'" font-size="11" font-weight="750" fill="#5eead4"');
   });
   markup+='<line x1="0" x2="510" y1="'+dividerY+'" y2="'+dividerY+'" stroke="rgba(148,163,184,.16)"/>';
   markup+=svgText(0,dividerY+20,tr("16K THINKING REASONING (%)","16K 思考推理 (%)"),'font-size="10.5" font-weight="750" fill="#a0b3ce"');
@@ -9198,12 +9565,12 @@ function summaryChart() {
     markup+=svgText(0,y+15,dataText(row[0]),'font-size="11.8" font-weight="650" fill="#cbd5e1"');
     for(const [value,offset,color] of [[row[2],0,"#7387a5"],[row[3],15,"#2dd4bf"]]){
       const ww=num(value)*w/100;
-      markup+=svgRect(x,y+offset,ww,11,'rx="3" fill="'+color+'"')+svgText(x+ww+5,y+offset+10,value,'class="metric" font-size="10.6" font-weight="650" fill="#e2e8f0"');
+      markup+=svgRect(x,y+offset,ww,11,'rx="3" data-bar-w="'+ww+'" fill="'+color+'"')+svgText(x+ww+5,y+offset+10,value,'class="metric" data-bar-x="'+(x+ww+5)+'" font-size="10.6" font-weight="650" fill="#e2e8f0"');
     }
   });
   svg.innerHTML=markup;
   svg.setAttribute("aria-label",selectedScale+tr(" specialist absorption and 16K reasoning"," 专家吸收率与 16K 推理分数"));
-  animate(svg);
+  tweenChartBars(svg);
 }
 function makeTable(headers,rows,opts={}) {
   const numeric=new Set(opts.numeric||[]);
@@ -9291,7 +9658,7 @@ function renderRelease() {
   renderSeriesControls();renderModels();commonChart();summaryChart();renderEvaluation();updateQuickStart();
 }
 function renderAll() {
-  applyStaticLanguage();drawFusion();renderKpis();renderFeed();renderRadar();renderInhouse();renderRelease();
+  applyStaticLanguage();drawFusion();renderKpis();renderFeed();renderRadar();renderInhouse();drawMethodViz();renderRelease();
 }
 function selectScale(scale) {
   if(!Object.hasOwn(series().models,scale))return;
@@ -9308,7 +9675,7 @@ document.addEventListener("click",event=>{
   if(button.dataset.scale)selectScale(button.dataset.scale);
   if(button.dataset.inspect){
     event.preventDefault();selectedTab="common";selectScale(button.dataset.inspect);
-    history.replaceState(null,"","#evaluation");$("evaluation").scrollIntoView({behavior:"smooth"});
+    history.replaceState(null,"","#evaluation");$("evaluation").scrollIntoView({behavior:reducedMotion.matches?"instant":"smooth"});
   }
   if(button.dataset.tab){selectedTab=button.dataset.tab;renderEvaluation();}
   if(button.dataset.radarKey){
@@ -9357,7 +9724,110 @@ async function copyCode(button) {
   }
   setTimeout(()=>{button.textContent=tr("Copy","复制");},1800);
 }
+function initScrollReveal(){
+  if(!canObserve||reducedMotion.matches)return ()=>{};
+  const pending=new Set();
+  function reveal(el){
+    el.classList.add("in");
+    observer.unobserve(el);
+    pending.delete(el);
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting)reveal(entry.target);
+    }
+  },{threshold:.05,rootMargin:"0px 0px -30px 0px"});
+  document.querySelectorAll("section:not(.hero) .section-head,.dual-goal-grid,.pipeline-grid,.method-viz,.agent-pillars,.chart-grid,.explorer").forEach(el=>{
+    el.classList.add("reveal-up");
+    if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in");
+    else {
+      pending.add(el);
+      observer.observe(el);
+    }
+  });
+  // Anchor jumps can skip an entire block between observer deliveries.
+  return ()=>{
+    for(const el of pending){
+      if(el.getBoundingClientRect().top>=0)break;
+      reveal(el);
+    }
+  };
+}
+function initScrollNav(){
+  const revealPassed=initScrollReveal();
+  const nav=document.querySelector(".navlinks"),header=document.querySelector(".topbar");
+  const sections=[...document.querySelectorAll("main > section[id]")].map(section=>({
+    section,link:nav.querySelector('a[href="#'+section.id+'"]')
+  })).filter(item=>item.link);
+  let frame=0,currentLink,navWidth=0,navContentWidth=0;
+  function update(){
+    frame=0;
+    revealPassed();
+    const max=document.documentElement.scrollHeight-innerHeight;
+    const progress=Math.max(0,Math.min(1,scrollY/Math.max(1,max)));
+    const boundary=header.offsetHeight+36;
+    const active=max>0&&scrollY>=max-1?sections.at(-1):sections.filter(({section})=>section.getBoundingClientRect().top<=boundary).at(-1);
+    $("scroll-progress").style.transform="scaleX("+progress+")";
+    if(currentLink===active?.link&&navWidth===nav.clientWidth&&navContentWidth===nav.scrollWidth)return;
+    navWidth=nav.clientWidth;
+    navContentWidth=nav.scrollWidth;
+    currentLink?.classList.remove("active");
+    currentLink?.removeAttribute("aria-current");
+    currentLink=active?.link;
+    const behavior=reducedMotion.matches?"instant":"smooth";
+    if(!currentLink){
+      if(nav.scrollLeft)nav.scrollTo({left:0,behavior});
+      return;
+    }
+    currentLink.classList.add("active");
+    currentLink.setAttribute("aria-current","location");
+    if(navContentWidth>navWidth){
+      const outer=nav.getBoundingClientRect(),inner=currentLink.getBoundingClientRect();
+      if(inner.left<outer.left||inner.right>outer.right){
+        nav.scrollBy({left:inner.left-outer.left+(inner.width-outer.width)/2,behavior});
+      }
+    }
+  }
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(update);
+  }
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",schedule,{passive:true});
+  if(typeof ResizeObserver==="function")new ResizeObserver(schedule).observe(document.body);
+  update();
+}
+function initSpotlight(){
+  const fine=matchMedia("(hover: hover) and (pointer: fine)");
+  function move(event){
+    const card=event.target.closest(".goal-card,.pipe-card,.release-card,.method-card,.model-card,.agent-pillars .panel");
+    if(!card)return;
+    const rect=card.getBoundingClientRect();
+    card.style.setProperty("--mx",event.clientX-rect.left+"px");
+    card.style.setProperty("--my",event.clientY-rect.top+"px");
+  }
+  function sync(){
+    if(fine.matches&&!reducedMotion.matches)document.addEventListener("pointermove",move,{passive:true});
+    else document.removeEventListener("pointermove",move);
+  }
+  fine.addEventListener("change",sync);
+  reducedMotion.addEventListener("change",sync);
+  sync();
+}
+reducedMotion.addEventListener("change",()=>{
+  drawFusion();
+  if(!reducedMotion.matches)return;
+  kpisCounted=true;
+  renderKpis();
+  showCharts();
+  playViz();
+  document.querySelectorAll(".reveal-up").forEach(el=>el.classList.add("in"));
+});
 renderAll();
+initScrollNav();
+initSpotlight();
+whenVisible($("hero-kpis"),countKpis);
+whenVisible($("evaluation"),showCharts,.15);
+whenVisible($("method-visualizer"),()=>{if(!vizStarted)playViz();},.3);
 </script>
 </body>
 </html>
