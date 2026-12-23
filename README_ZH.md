@@ -104,9 +104,9 @@ Uni-merge 提供以下核心能力：
 <a id="methods"></a>
 ## 🧠 支持的 17 种融合基线
 
-校准样本数为单个专家的默认预算；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow 的通用锚点样本数与各专家样本数相互独立。
+校准样本数为单个专家的推荐区间/默认预算，可通过 `--samples-per-expert` 灵活调整（参与融合的专家数量不设上限，任意 `K ≥ 2` 个兼容专家均可合并）；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow 的通用锚点样本数与各专家样本数相互独立。
 
-| 后端 | 算法名（`--baseline`） | 别名 | 默认样本数 | 说明 |
+| 后端 | 算法名（`--baseline`） | 别名 | 单专家样本数 | 说明 |
 | :--- | :--- | :--- | ---: | :--- |
 | PMB | `mean` | — | — | 等权重参数平均。 |
 | PMB | `ta` | `task-arithmetic` | — | 基于专家相对基座增量的 Task Arithmetic。 |
@@ -121,9 +121,9 @@ Uni-merge 提供以下核心能力：
 | SMB | `esm` | — | 32 | 基于激活位移的本质子空间融合（ESM）。 |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | 使用已融合前缀的逐块顺序回归（RegMean++）。 |
 | SMB | `modulefit` | `module-fit` | 256 | 线性层、注意力、FFN 与整块分层拟合（FP64 求解）。 |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 256 | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
-| SMB | **`cads-flow-irls`** | `cads-irls` | 256 | 带功能残差重加权的两轮谱流变体。 |
-| SMB | **`calibflow`** | `cads-flow-v2` | 256 | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256（默认 256） | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 |
+| SMB | **`cads-flow-irls`** | `cads-irls` | 16–256（默认 256） | 带功能残差重加权的两轮谱流变体。 |
+| SMB | **`calibflow`** | `cads-flow-v2` | 16–256（默认 256） | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
@@ -214,7 +214,7 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
   2. `gui` = `【HF 仓名或本地路径】`（重点：`【桌面与网页 GUI 元素点击定位】`）
   3. `code` = `【HF 仓名或本地路径】`（重点：`【Python/C++ 算法与代码编程】`）
 - 数据方式：`【Agent 自动找公开 train 集 / 使用我提供的本地 ROLE=/abs/path.jsonl 其余自动补齐】`
-- 算法与硬件：`【calibflow（推荐，λ_gen=1.0）/ cads-flow】`，单专家 `【256】` 条，GPU `【0,1,2,3】`，输出 `【/abs/path/to/output/model】`
+- 算法与硬件：`【calibflow（推荐，λ_gen=1.0）/ cads-flow】`，单专家 `【16-256，默认 256】` 条，GPU `【0,1,2,3】`，输出 `【/abs/path/to/output/model】`
 
 请完成专家画像与上游协议审计，按各专家重点构建严格无答案、防评测泄漏的 `train`-only 校准集（CalibFlow 同步准备 `general_anchor.jsonl`），输出《专家数据选型与防泄漏说明表》，运行 `prepare_calib.py --validate --strict-answer-free` 与 `merge.py --dry-run` 预检后暂停待我确认。
 ```
@@ -249,9 +249,9 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
 ### 示例 1：CADS-Flow *（推荐 · 自研轻量单轮方案，10 合一通用融合）*
 
-> **所需数据**：仅需各专家的**无答案验证 / 校准数据**（默认 **256 条/专家**）。您可以**人工提供**自有领域 JSONL 文件，或直接调用内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 按领域自动检索、收集并校验公开无答案样本。
+> **所需数据**：仅需各专家的**无答案验证 / 校准数据**（**`16–256` 条/专家**，默认 `256`——少量 `16` 条即可快速跑通或适配小数据垂类，多专家大池推荐 `192–256` 条）。您可以**人工提供**自有领域 JSONL 文件，或直接调用内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 按领域自动检索、收集并校验公开无答案样本。
 
-以下 10 专家命令演示了自研轻量方案 **CADS-Flow** 的完整流程。如需复现已发布的 `General-10in1` 权重，请提供对应的共享基座、10 个专家目录、各专家校准集与对应角色名（角色名决定默认采样种子），并传入 `--samples-per-expert 192`（工具箱默认预算已统一设为 `256`，与 `Domain-Mix 16-in-1` 对齐）。
+参与融合的专家数量**不设上限（任意 `K ≥ 2` 个同基座专家均可）**，按需增减 `--expert` / `--dataset` 即可（下方以 10 专家 `General-10in1` 风格为例）。如需复现已发布的 `General-10in1` 权重，请提供对应的共享基座、10 个专家目录、各专家校准集与对应角色名（角色名决定默认采样种子），并传入 `--samples-per-expert 192`。
 
 ```bash
 # Bash：将下方十个角色标签替换为实际专家角色名
@@ -275,7 +275,7 @@ python scripts/merge.py \
 <a id="example-2-calibflow-with-a-general-anchor"></a>
 ### 示例 2：CalibFlow *（推荐旗舰 · 自研完整方案，专家数据 + 通用锚点）*
 
-> **所需数据**：需要各专家的**无答案验证 / 校准数据**（默认 **256 条/专家**）**+ 通用域锚点数据**（`--general-data`，默认 **256 条**）。两者均支持**人工提供**，或通过内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动检索、收集并校验专家数据包与 `general_anchor.jsonl`。
+> **所需数据**：需要各专家的**无答案验证 / 校准数据**（**`16–256` 条/专家**，默认 `256`）**+ 通用域锚点数据**（`--general-data`，`16–256` 条，默认 `256`）；专家数量不限（`K ≥ 2`）。两者均支持**人工提供**，或通过内置 **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` 自动检索、收集并校验专家数据包与 `general_anchor.jsonl`。
 
 ```bash
 python scripts/merge.py \

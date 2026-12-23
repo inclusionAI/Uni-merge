@@ -104,9 +104,9 @@ The retention and absorption columns report relative performance; values above 1
 <a id="methods"></a>
 ## 🧠 Supported Merging Methods (17 Baselines)
 
-Calibration budgets are per expert. A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
+Calibration budgets are per expert and configurable via `--samples-per-expert` (no upper limit on the number of experts, `K ≥ 2`). A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
 
-| Backend | Method (`--baseline`) | Aliases | Default samples | Description |
+| Backend | Method (`--baseline`) | Aliases | Samples / expert | Description |
 | :--- | :--- | :--- | ---: | :--- |
 | PMB | `mean` | — | — | Equal-weight parameter averaging. |
 | PMB | `ta` | `task-arithmetic` | — | Task Arithmetic over expert updates relative to the Base. |
@@ -121,9 +121,9 @@ Calibration budgets are per expert. A dash indicates a data-free method. The opt
 | SMB | `esm` | — | 32 | Essential Subspace Merging using activation displacement. |
 | SMB | `regmean-plusplus` | `regmean++` | 256 | Sequential blockwise regression using the merged prefix. |
 | SMB | `modulefit` | `module-fit` | 256 | Hierarchical linear, attention, FFN, and block fitting with an FP64 linear solve. |
-| SMB | **`cads-flow`** | `cads`, `cads-step1` | 256 | Conflict-aware dual-subspace spectral flow with one solve. |
-| SMB | **`cads-flow-irls`** | `cads-irls` | 256 | Two-pass spectral flow with functional-residual reweighting. |
-| SMB | **`calibflow`** | `cads-flow-v2` | 256 | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
+| SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256 (default 256) | Conflict-aware dual-subspace spectral flow with one solve. |
+| SMB | **`cads-flow-irls`** | `cads-irls` | 16–256 (default 256) | Two-pass spectral flow with functional-residual reweighting. |
+| SMB | **`calibflow`** | `cads-flow-v2` | 16–256 (default 256) | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
@@ -212,7 +212,7 @@ Follow `skills/unimerge-auto-merge/SKILL.md` and `docs/CALIBRATION_DATA.md` in U
   2. `gui` = `[HF repo or /abs/path]` (Focus: `[desktop & web UI element grounding]`)
   3. `code` = `[HF repo or /abs/path]` (Focus: `[Python/C++ coding]`)
 - Data Mode: `[Auto-source public train splits / Use my local ROLE=/abs/path.jsonl + auto-source rest]`
-- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[256]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
+- Method & GPUs: `[calibflow (--lambda-gen 1.0) / cads-flow]`, `[16-256, default 256]` samples/expert, GPUs `[0,1,2,3]`, output `[/abs/path/to/output/model]`
 
 Profile each specialist & audit upstream licenses, source strictly answer-free `train`-only calibration JSONLs matching each expert's focus (plus `general_anchor.jsonl` for CalibFlow), show an Expert Data Selection & Anti-Leakage Table, validate with `--strict-answer-free`, and stop after `scripts/merge.py --dry-run` for review.
 ```
@@ -247,9 +247,9 @@ With `exclude_text_only`, only experts with sampled image inputs contribute to t
 <a id="example-1-cads-flow-10-in-1-general-merge"></a>
 ### Example 1. CADS-Flow *(Recommended · Lightweight Specialist-Only Merge)*
 
-> **Data required**: Answer-free **specialist validation / calibration data** (`256` samples/expert by default). You can either **supply your own domain JSONL files manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically discover, collect, and validate answer-free prompts for each specialist.
+> **Data required**: Answer-free **specialist validation / calibration data** (**`16–256` samples/expert**, default `256` — `16` already works for fast runs or scarce-data domains; `192–256` is recommended for large multi-expert pools). You can either **supply your own domain JSONL files manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically discover, collect, and validate answer-free prompts for each specialist.
 
-This ten-expert command illustrates our lightweight **CADS-Flow** workflow (`General-10in1` style). To reproduce the released `General-10in1` checkpoints, supply the original shared Base, ten specialist checkpoints, calibration sets, corresponding role names (which control the default sampling seed), and `--samples-per-expert 192` (the toolkit default is `256` to match `Domain-Mix 16-in-1`).
+The number of merged experts is **unrestricted (`K ≥ 2`)**—simply add as many `--expert` / `--dataset` pairs as needed (the example below shows 10 experts in the style of `General-10in1`). To reproduce the released `General-10in1` checkpoints, supply the original shared Base, ten specialist checkpoints, calibration sets, corresponding role names (which control the default sampling seed), and `--samples-per-expert 192`.
 
 ```bash
 # Bash: replace these ten labels with the corresponding expert roles.
@@ -273,7 +273,7 @@ python scripts/merge.py \
 <a id="example-2-calibflow-with-a-general-anchor"></a>
 ### Example 2. CalibFlow *(Recommended Flagship · Specialist + General Anchor)*
 
-> **Data required**: Answer-free **specialist validation / calibration data** (`256` samples/expert) **+ general-domain anchor data** (`--general-data`, `256` samples). You can either **supply both manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically collect and validate both specialist packs and `general_anchor.jsonl`.
+> **Data required**: Answer-free **specialist validation / calibration data** (**`16–256` samples/expert**, default `256`) **+ general-domain anchor data** (`--general-data`, `16–256` samples, default `256`). Supports **any number of experts (`K ≥ 2`)**. You can either **supply both manually**, or use our built-in **[Auto-Merge Agent](#agent-auto-merge)** / `scripts/prepare_calib.py` to automatically collect and validate both specialist packs and `general_anchor.jsonl`.
 
 ```bash
 python scripts/merge.py \
