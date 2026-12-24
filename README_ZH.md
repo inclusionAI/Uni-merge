@@ -60,20 +60,102 @@
 <a id="domain-mix-16in1"></a>
 ### 🚀 UniMerge Domain-Mix 16-in-1 系列（旗舰 · 通用 + 垂类）
 
-| 模型 | 基座 | 平均涨点（vs Base） | 通用基准 | LLM 通用专家 | LLM 垂类专家 | MLLM 通用专家 | MLLM 垂类专家 | 16K 深度思考 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | **+7.5** *（19 项涨分）* | **+1.6** *（MMStar +3.0）* | **+21.5** *（GSM8K 69.8→95.4）* | **+4.9** *（AfriMMLU +8.2）* | **+5.2** *（ScreenSpot +5.1, HR-4K +6.0）* | **+4.8** *（EmbSpatial 70.4→81.6）* | **+20.6** *（MATH-500 51.2→81.0）* |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | **+8.0** *（22 项涨分）* | **+6.9** *（MMMU 40.4→56.3）* | **+18.1** *（MMLU 57.0→83.0）* | **+3.5** *（AfriMMLU +5.2, BLUEX +5.0）* | **+3.0** *（ZoomBench +4.4, OCR +3.4）* | **+6.5** *（EmbSpatial +11.0, EcomQA +6.9）* | **+15.7** *（MATH-500 50.4→79.0）* |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | **+11.1** *（21 项涨分）* | **+3.2** *（MMMU 36.0→43.4）* | **+46.1** *（GSM8K 20.7→81.0）* | **+3.7** *（MedMCQA +3.7）* | **+4.7** *（ThaiOCR +14.1）* | **+5.2** *（VQA-RAD +6.6, PathVQA +6.5）* | **+24.8** *（MATH-500 12.0→57.8）* |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">模型</th>
+      <th rowspan="2" align="center">平均涨点<br><sub>（vs Base）</sub></th>
+      <th align="center">通用 Benchmark</th>
+      <th colspan="5" align="center">专家 Benchmark</th>
+    </tr>
+    <tr>
+      <th align="center">Common-8</th>
+      <th align="center">LLM 通用专家</th>
+      <th align="center">LLM 垂类专家</th>
+      <th align="center">MLLM 通用专家</th>
+      <th align="center">MLLM 垂类专家</th>
+      <th align="center">16K 深度思考</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"><strong>UniMerge 9B</strong></a><br><sub>Qwen3.5-9B</sub></td>
+      <td align="center"><strong>+7.5</strong><br><sub>19 项涨分</sub></td>
+      <td align="center"><strong>+1.6</strong><br><sub>MMStar +3.0</sub></td>
+      <td align="center"><strong>+21.5</strong><br><sub>GSM8K 69.8→95.4</sub></td>
+      <td align="center"><strong>+4.9</strong><br><sub>AfriMMLU +8.2</sub></td>
+      <td align="center"><strong>+5.2</strong><br><sub>ScreenSpot +5.1, HR-4K +6.0</sub></td>
+      <td align="center"><strong>+4.8</strong><br><sub>EmbSpatial 70.4→81.6</sub></td>
+      <td align="center"><strong>+20.6</strong><br><sub>MATH-500 51.2→81.0</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1"><strong>UniMerge 4B</strong></a><br><sub>Qwen3.5-4B</sub></td>
+      <td align="center"><strong>+8.0</strong><br><sub>22 项涨分</sub></td>
+      <td align="center"><strong>+6.9</strong><br><sub>MMMU 40.4→56.3</sub></td>
+      <td align="center"><strong>+18.1</strong><br><sub>MMLU 57.0→83.0</sub></td>
+      <td align="center"><strong>+3.5</strong><br><sub>AfriMMLU +5.2, BLUEX +5.0</sub></td>
+      <td align="center"><strong>+3.0</strong><br><sub>ZoomBench +4.4, OCR +3.4</sub></td>
+      <td align="center"><strong>+6.5</strong><br><sub>EmbSpatial +11.0, EcomQA +6.9</sub></td>
+      <td align="center"><strong>+15.7</strong><br><sub>MATH-500 50.4→79.0</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1"><strong>UniMerge 2B</strong></a><br><sub>Qwen3.5-2B</sub></td>
+      <td align="center"><strong>+11.1</strong><br><sub>21 项涨分</sub></td>
+      <td align="center"><strong>+3.2</strong><br><sub>MMMU 36.0→43.4</sub></td>
+      <td align="center"><strong>+46.1</strong><br><sub>GSM8K 20.7→81.0</sub></td>
+      <td align="center"><strong>+3.7</strong><br><sub>MedMCQA +3.7</sub></td>
+      <td align="center"><strong>+4.7</strong><br><sub>ThaiOCR +14.1</sub></td>
+      <td align="center"><strong>+5.2</strong><br><sub>VQA-RAD +6.6, PathVQA +6.5</sub></td>
+      <td align="center"><strong>+24.8</strong><br><sub>MATH-500 12.0→57.8</sub></td>
+    </tr>
+  </tbody>
+</table>
 
 <a id="general-10in1"></a>
 ### ✨ UniMerge General-10in1 系列（推荐 · 纯净通用）
 
-| 模型 | 基座 | 平均涨点（vs Base） | 通用基准 | LLM 通用专家 | MLLM 通用专家 | 16K 深度思考 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | **+8.4** *（18 项涨分）* | **+1.3** *（MMStar 67.5→70.8）* | **+22.8** *（GSM8K 69.8→96.1, MMLU +19.3）* | **+4.2** *（HR-4K +6.9, ScreenSpot +3.9）* | **+23.7** *（MATH-500 51.2→87.4, LiveCode +21.7）* |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | **+10.4** *（16 项涨分）* | **+8.5** *（MMMU 40.4→60.7, BBH +18.5）* | **+19.0** *（MMLU 57.0→80.4, GSM8K +18.9）* | **+3.6** *（ZoomBench +6.4, OCR +4.4）* | **+17.9** *（MATH-500 50.4→80.4）* |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | **+18.7** *（14 项涨分）* | **+4.5** *（MMMU 36.0→48.6）* | **+47.7** *（GSM8K 20.7→79.8, MMLU +36.4）* | **+12.5** *（ThaiOCR +21.4, TurkishOCR +14.0）* | **+34.0** *（MATH-500 12.0→65.8, GPQA +34.3）* |
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">模型</th>
+      <th rowspan="2" align="center">平均涨点<br><sub>（vs Base）</sub></th>
+      <th align="center">通用 Benchmark</th>
+      <th colspan="3" align="center">专家 Benchmark</th>
+    </tr>
+    <tr>
+      <th align="center">Common-8</th>
+      <th align="center">LLM 通用专家</th>
+      <th align="center">MLLM 通用专家</th>
+      <th align="center">16K 深度思考</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1"><strong>UniMerge 9B</strong></a><br><sub>Qwen3.5-9B</sub></td>
+      <td align="center"><strong>+8.4</strong><br><sub>18 项涨分</sub></td>
+      <td align="center"><strong>+1.3</strong><br><sub>MMStar 67.5→70.8</sub></td>
+      <td align="center"><strong>+22.8</strong><br><sub>GSM8K 69.8→96.1, MMLU +19.3</sub></td>
+      <td align="center"><strong>+4.2</strong><br><sub>HR-4K +6.9, ScreenSpot +3.9</sub></td>
+      <td align="center"><strong>+23.7</strong><br><sub>MATH-500 51.2→87.4, LiveCode +21.7</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1"><strong>UniMerge 4B</strong></a><br><sub>Qwen3.5-4B</sub></td>
+      <td align="center"><strong>+10.4</strong><br><sub>16 项涨分</sub></td>
+      <td align="center"><strong>+8.5</strong><br><sub>MMMU 40.4→60.7, BBH +18.5</sub></td>
+      <td align="center"><strong>+19.0</strong><br><sub>MMLU 57.0→80.4, GSM8K +18.9</sub></td>
+      <td align="center"><strong>+3.6</strong><br><sub>ZoomBench +6.4, OCR +4.4</sub></td>
+      <td align="center"><strong>+17.9</strong><br><sub>MATH-500 50.4→80.4</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1"><strong>UniMerge 2B</strong></a><br><sub>Qwen3.5-2B</sub></td>
+      <td align="center"><strong>+18.7</strong><br><sub>14 项涨分</sub></td>
+      <td align="center"><strong>+4.5</strong><br><sub>MMMU 36.0→48.6</sub></td>
+      <td align="center"><strong>+47.7</strong><br><sub>GSM8K 20.7→79.8, MMLU +36.4</sub></td>
+      <td align="center"><strong>+12.5</strong><br><sub>ThaiOCR +21.4, TurkishOCR +14.0</sub></td>
+      <td align="center"><strong>+34.0</strong><br><sub>MATH-500 12.0→65.8, GPQA +34.3</sub></td>
+    </tr>
+  </tbody>
+</table>
 
 > 完整分类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | 较基座涨点`）、参与专家名单与融合算法（Domain-Mix：`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit；General-10in1：CADS-Flow）详见 [项目主页](https://www.inclusion-ai.org/Uni-merge/#models) 与各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge)。
 
