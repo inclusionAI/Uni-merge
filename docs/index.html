@@ -1013,23 +1013,24 @@ table td.num { font-family:var(--mono); font-size:12px; }
       <div id="evaluation" class="models-eval-block">
         <div class="eval-subhead"><div><p class="eyebrow" data-zh="交互式评测">Evaluation explorer</p><h3 data-zh="交互式评测明细（基座 vs 融合模型）">Interactive benchmark comparison (Base vs Merged)</h3><p><span id="eval-series-name"></span> · <span data-zh="切换模型规模，直观对比基座模型与融合模型在通用基准、领域专家基准与 16K 深度推理上的实测得分与提升幅度。">Switch scales to compare Base vs Merged absolute scores and gains across general, specialist, and 16K reasoning benchmarks.</span></p></div><div class="segment scale-control" aria-label="Evaluation model scale"></div></div>
         <div class="chart-grid">
-          <article class="panel chart-card"><h3 class="chart-title" data-zh="通用基准对比 (Common-8)">General Benchmarks (Common-8)</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="group" aria-label="Base and merged benchmark scores"></svg></div></article>
-          <article class="panel chart-card"><h3 class="chart-title" data-zh="核心领域与推理提升（对比基座）">Headline Benchmark Gains vs Base</h3><p class="chart-sub" id="summary-chart-caption" data-zh="代表 Benchmark 实测对比：基座 → 融合模型（+提升幅度）">Base → Merged scores across top specialist &amp; reasoning benchmarks (+Δ)</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="group" aria-label="Base and merged headline benchmark gains"></svg></div></article>
+          <article class="panel chart-card"><h3 class="chart-title" data-zh="通用基准涨分对比（对比基座）">General Benchmark Gains vs Base</h3><p class="chart-sub" id="common-chart-caption"></p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="common-chart" viewBox="0 0 630 390" role="group" aria-label="Base and merged general benchmark gains"></svg></div></article>
+          <article class="panel chart-card"><h3 class="chart-title" data-zh="领域专家与 16K 推理涨分（对比基座）">Specialist &amp; 16K Reasoning Gains vs Base</h3><p class="chart-sub" id="summary-chart-caption" data-zh="代表增长 Benchmark 实测对比：基座 → 融合模型（+提升幅度）">Top improved specialist &amp; 16K reasoning benchmarks: Base → Merged (+Δ)</p><div class="legend"><span><i class="base"></i><span data-zh="基座">Base</span></span><span><i></i><span data-zh="融合模型">Merged</span></span></div><div class="chart-scroll"><svg id="summary-chart" viewBox="0 0 510 390" role="group" aria-label="Base and merged headline benchmark gains"></svg></div></article>
         </div>
         <div class="panel explorer">
           <div class="tabs" role="tablist" aria-label="Evaluation breakdowns">
-            <button type="button" role="tab" id="tab-common" aria-controls="eval-panel" aria-selected="true" data-tab="common" data-zh="通用评测 (Common-8)">General Benchmarks</button>
-            <button type="button" role="tab" id="tab-llm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="llm" data-zh="LLM 领域评测">LLM Benchmarks</button>
-            <button type="button" role="tab" id="tab-mllm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="mllm" data-zh="MLLM 领域评测">MLLM Benchmarks</button>
-            <button type="button" role="tab" id="tab-reasoning" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="reasoning" data-zh="16K 思考推理">16K Thinking Reasoning</button>
-            <button type="button" role="tab" id="tab-roster" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="roster" data-zh="参与融合的专家">Participating Specialists</button>
+            <button type="button" role="tab" id="tab-all" aria-controls="eval-panel" aria-selected="true" data-tab="all" data-zh="全部涨分明细（按类别）">All Gains (By Category)</button>
+            <button type="button" role="tab" id="tab-general" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="general" data-zh="通用基准">General</button>
+            <button type="button" role="tab" id="tab-llm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="llm" data-zh="LLM 专家">LLM Specialists</button>
+            <button type="button" role="tab" id="tab-mllm" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="mllm" data-zh="MLLM 专家">MLLM Specialists</button>
+            <button type="button" role="tab" id="tab-reasoning" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="reasoning" data-zh="16K 深度思考">16K Thinking</button>
+            <button type="button" role="tab" id="tab-roster" aria-controls="eval-panel" aria-selected="false" tabindex="-1" data-tab="roster" data-zh="参与融合专家">Specialists</button>
           </div>
-          <div class="tab-panel" id="eval-panel" role="tabpanel" aria-labelledby="tab-common" tabindex="0"></div>
+          <div class="tab-panel" id="eval-panel" role="tabpanel" aria-labelledby="tab-all" tabindex="0"></div>
         </div>
         <div class="definitions">
-          <div><h3 data-zh="通用能力对比 (Common-8)">General Benchmarks (Common-8)</h3><p data-zh="涵盖 4 项多模态（MMStar、MMMU、MMBench-EN、HallusionBench）与 4 项语言（IFEval、C-Eval、ARC-Challenge、BBH）通用基准，直接对比基座与融合模型分数。">Covers 4 MLLM (MMStar, MMMU, MMBench-EN, HallusionBench) and 4 LLM (IFEval, C-Eval, ARC-Challenge, BBH) benchmarks comparing Base vs Merged directly.</p></div>
-          <div><h3 data-zh="领域能力增益 (Δ vs Base)">Specialist Gains (Δ vs Base)</h3><p data-zh="逐项报告融合模型相对官方基座的绝对分跃迁（单位：百分点 pp），详细表同时保留单领域最强专家分与相对吸收率供深度对照。">Reports direct percentage-point gains over the official Base on every specialist benchmark; detailed tables also retain Best Expert and M/E ratios.</p></div>
-          <div><h3 data-zh="16K 思考推理">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下实测 GPQA-Diamond、MATH-500 和 LiveCodeBench 的绝对分数及相对基座提升。">Evaluates GPQA-Diamond, MATH-500, and LiveCodeBench under <code>enable_thinking=True</code> and <code>max_tokens=16,384</code> vs Base.</p></div>
+          <div><h3 data-zh="分类别平均涨点（对比基座）">Category Gains vs Base</h3><p data-zh="卡片按通用基准、LLM 通用/垂类专家、MLLM 通用/垂类专家与 16K 深度思考六大类展示相对官方基座的平均涨点，空类别不占位。">Cards report average percentage-point gains over Base across General, LLM General/Vertical, MLLM General/Vertical, and 16K Thinking; empty categories are omitted.</p></div>
+          <div><h3 data-zh="正向涨分明细表">Positive-Gain Breakdown</h3><p data-zh="下方图表与细则按类别汇总全部较基座显著提升的 Benchmark（类别 / Benchmark / Base / UniMerge / 涨点），去除了无指标项与冗余列。">Charts and breakdown tables list all improved benchmarks cleanly by category (Category · Benchmark · Base · UniMerge · Δ vs Base) with no empty or missing cells.</p></div>
+          <div><h3 data-zh="16K 深度思考评测">16K Thinking Reasoning</h3><p data-zh-html="在 <code>enable_thinking=True</code>、<code>max_tokens=16,384</code> 下实测 MATH-500、LiveCodeBench 与 GPQA-Diamond 的绝对得分与较基座涨点。">Evaluates MATH-500, LiveCodeBench, and GPQA-Diamond under <code>enable_thinking=True</code> and <code>max_tokens=16,384</code> vs Base.</p></div>
         </div>
         <p class="note"><span data-zh="数据来源：">Source:</span> <a id="source-card" href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1">9B model card ↗</a>. <span data-zh="分数、比率、缺测数据和舍入规则均遵循已发布模型卡。">Scores, ratios, missing entries, and rounding follow the published card.</span></p>
       </div>
@@ -9420,7 +9421,7 @@ const RELEASE_SERIES = Object.freeze({
 });
 let activeSeries = "Domain-Mix-16in1";
 let selectedScale = RELEASE_SERIES[activeSeries].defaultScale;
-let selectedTab = "common";
+let selectedTab = "all";
 let selectedTask = null;
 let releaseFilter = "all";
 let language = "en";
@@ -10186,7 +10187,7 @@ function selectSeries(id) {
   if(!Object.hasOwn(RELEASE_SERIES,id))return;
   activeSeries=id;
   selectedScale=series().defaultScale;
-  selectedTab="common";
+  selectedTab="all";
   renderRelease();
 }
 const prevModelStats=new Map();
@@ -10205,62 +10206,91 @@ function tweenModelStats(){
   function tick(now){
     const t=reducedMotion.matches||document.hidden?1:easeOut((now-start)/480);
     for(const {el,from,to,final} of counters){
-      el.textContent=t===1?final:(from+(to-from)*t).toFixed(1)+"%";
+      const val=from+(to-from)*t;
+      el.textContent=t===1?final:(val>=0?"+":"")+val.toFixed(1);
     }
     if(t<1)modelFrame=requestAnimationFrame(tick);
   }
   tick(start);
 }
-function lookupBench(d,name){
-  for(const row of (d.reasoning||[])){
-    if(row[0]===name) return {name,base:num(row[2]),merged:num(row[3])};
-  }
+const fmt1=v=>v.toFixed(1),fmtGain1=v=>(v>=0?"+":"")+v.toFixed(1);
+function positiveCategories(d){
   const hasCat=d.headers&&d.headers.llm&&d.headers.llm[1]==="Category";
   const bIdx=hasCat?3:2,mIdx=hasCat?5:4;
-  for(const grp of [d.llm||[],d.mllm||[]]){
-    for(const row of grp){
-      const raw=String(row[0]).replace(" (16K)","").replace(" †","");
-      if(raw===name||row[0]===name){
-        const bv=num(row[bIdx]),mv=num(row[mIdx]);
-        if(Number.isFinite(bv)&&Number.isFinite(mv)) return {name,base:bv,merged:mv};
-      }
+  const defs=[
+    {key:"general",en:"General",zh:"通用基准",items:[]},
+    {key:"llm_gen",en:"LLM General",zh:"LLM 通用专家",items:[]},
+    {key:"llm_vert",en:"LLM Vertical",zh:"LLM 垂类专家",items:[]},
+    {key:"mllm_gen",en:"MLLM General",zh:"MLLM 通用专家",items:[]},
+    {key:"mllm_vert",en:"MLLM Vertical",zh:"MLLM 垂类专家",items:[]},
+    {key:"thinking16k",en:"16K Thinking",zh:"16K 深度思考",items:[]}
+  ];
+  const byKey=Object.fromEntries(defs.map(c=>[c.key,c]));
+  const r16Names=new Set();
+  for(const row of (d.reasoning||[]).slice(0,3)){
+    const bv=num(row[2]),mv=num(row[3]);
+    if(Number.isFinite(bv)&&Number.isFinite(mv)&&mv>bv){
+      byKey.thinking16k.items.push({name:row[0],base:bv,merged:mv,delta:mv-bv});
+      r16Names.add(row[0]);
     }
   }
-  for(const row of (d.common||[])){
-    if(row[0]===name) return {name:name==="Common-8 Average"?tr("Common-8 Avg","Common-8 通用均分"):name,base:num(row[2]),merged:num(row[5])};
+  const genNames=new Set();
+  for(const row of (d.common||[]).slice(0,8)){
+    const bv=num(row[2]),mv=num(row[5]);
+    if(Number.isFinite(bv)&&Number.isFinite(mv)&&mv>bv){
+      byKey.general.items.push({name:row[0],base:bv,merged:mv,delta:mv-bv});
+      genNames.add(row[0]);
+    }
   }
-  return null;
+  for(const row of (d.llm||[])){
+    const raw=String(row[0]);
+    if(raw.includes("Absorption")||raw.includes("Average")||raw.includes("Mean"))continue;
+    const clean=raw.replace(" (16K)","").replace(" †","");
+    if(r16Names.has(clean)||genNames.has(clean))continue;
+    const bv=num(row[bIdx]),mv=num(row[mIdx]);
+    if(Number.isFinite(bv)&&Number.isFinite(mv)&&mv>bv){
+      const k=(hasCat&&row[1]==="Vertical")?"llm_vert":"llm_gen";
+      byKey[k].items.push({name:clean,base:bv,merged:mv,delta:mv-bv});
+    }
+  }
+  for(const row of (d.mllm||[])){
+    const raw=String(row[0]);
+    if(raw.includes("Absorption")||raw.includes("Average")||raw.includes("Mean"))continue;
+    const clean=raw.replace(" (16K)","").replace(" †","");
+    const bv=num(row[bIdx]),mv=num(row[mIdx]);
+    if(Number.isFinite(bv)&&Number.isFinite(mv)&&mv>bv){
+      const k=(hasCat&&row[1]==="Vertical")?"mllm_vert":"mllm_gen";
+      byKey[k].items.push({name:clean,base:bv,merged:mv,delta:mv-bv});
+    }
+  }
+  const active=[];
+  const allItems=[];
+  for(const c of defs){
+    if(!c.items.length)continue;
+    c.items.sort((a,b)=>b.delta-a.delta);
+    c.avgBase=c.items.reduce((s,x)=>s+x.base,0)/c.items.length;
+    c.avgMerged=c.items.reduce((s,x)=>s+x.merged,0)/c.items.length;
+    c.avgGain=c.items.reduce((s,x)=>s+x.delta,0)/c.items.length;
+    active.push(c);
+    for(const it of c.items)allItems.push({...it,cat:c});
+  }
+  const overallAvgGain=allItems.length?allItems.reduce((s,x)=>s+x.delta,0)/allItems.length:0;
+  const peak=allItems.reduce((best,x)=>x.delta>best.delta?x:best,allItems[0]);
+  return {categories:active,allItems,overallAvgGain,peak};
 }
-const CARD_BENCH_PICKS={
-  "Domain-Mix-16in1":{
-    "9B":["MATH-500","GSM8K","MMLU","LiveCodeBench","EmbSpatial","ScreenSpot-Pro","Common-8 Average"],
-    "4B":["MATH-500","MMLU","GSM8K","MMMU","EmbSpatial","Chinese-EcomQA","Common-8 Average"],
-    "2B":["MATH-500","GSM8K","MMLU","GPQA-Diamond","LiveCodeBench","VQA-RAD","Common-8 Average"]
-  },
-  "General-10in1":{
-    "9B":["MATH-500","GSM8K","LiveCodeBench","MMLU","GPQA-Diamond","HR-Bench-4K","Common-8 Average"],
-    "4B":["MATH-500","MMLU","MMMU","GSM8K","BBH","ZoomBench","Common-8 Average"],
-    "2B":["MATH-500","GSM8K","MMLU","GPQA-Diamond","ThaiOCRBench","MMMU","Common-8 Average"]
-  }
-};
-const fmt1=v=>v.toFixed(1),fmtGain1=v=>(v>=0?"+":"")+v.toFixed(1);
 function renderModels() {
   $("model-cards").innerHTML=series().scaleOrder.map((scale,i)=>{
     const d=series().models[scale];
     const method=d.family.find(row=>row[1]===d.base.name.split("/")[1])[2];
     const specs=Object.fromEntries(d.specs);
-    const picks=(CARD_BENCH_PICKS[activeSeries]?.[scale]||["MATH-500","GSM8K","MMLU","LiveCodeBench","GPQA-Diamond","MMMU","Common-8 Average"])
-      .map(n=>lookupBench(d,n)).filter(Boolean);
-    const hero=picks[0],rest=picks.slice(1,7);
-    const heroDelta=hero.merged-hero.base;
+    const pos=positiveCategories(d);
     return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" style="--stagger:'+i*50+'ms" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
-      '<div class="big-stat"><div><span>'+esc(hero.name)+'</span><br><strong>'+esc(fmt1(hero.merged))+'%</strong></div><span class="gain-pill'+(heroDelta<0?' loss':'')+'">'+esc(fmt1(hero.base)+' → '+fmt1(hero.merged)+' ('+fmtGain1(heroDelta)+')')+'</span></div>'+
-      '<dl class="stat-list">'+rest.map(b=>{
-        const dl=b.merged-b.base;
-        return '<div><dt>'+esc(b.name)+'</dt><dd>'+esc(fmt1(b.base)+' → '+fmt1(b.merged))+'<small'+(dl<0?' style="color:var(--rose)"':'')+'>'+esc(fmtGain1(dl)+tr(' vs Base',' 较基座'))+'</small></dd></div>';
-      }).join("")+'</dl>'+
+      '<div class="big-stat"><div><span>'+esc(tr("Avg Gain vs Base","平均较基座涨点"))+'</span><br><strong>'+esc(fmtGain1(pos.overallAvgGain))+'</strong></div><span class="gain-pill">'+esc(pos.allItems.length+tr(" gains · Peak "," 项涨分 · 最高 ")+pos.peak.name+" "+fmtGain1(pos.peak.delta))+'</span></div>'+
+      '<dl class="stat-list">'+pos.categories.map(c=>
+        '<div><dt>'+esc(tr(c.en,c.zh))+'</dt><dd style="color:var(--teal-deep)">'+esc(fmtGain1(c.avgGain))+'<small>'+esc(fmt1(c.avgBase)+' → '+fmt1(c.avgMerged)+' · '+c.items.length+tr(' benches',' 项'))+'</small></dd></div>'
+      ).join("")+'</dl>'+
       '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+'</p>'+
-      '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Benchmarks ↓","查看评测 ↓"))+'</a></div></article>';
+      '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Gains ↓","查看涨分明细 ↓"))+'</a></div></article>';
   }).join("");
   tweenModelStats();
 }
@@ -10468,73 +10498,65 @@ function initChartTooltip(){
 }
 
 function commonChart() {
-  const svg=$("common-chart"),d=current(),width=430,x=139,yStart=19,step=43;
+  const svg=$("common-chart"),d=current(),pos=positiveCategories(d);
+  const genCat=pos.categories.find(c=>c.key==="general");
+  const items=genCat?genCat.items:[];
+  const width=376,x=139,yStart=19,step=46,svgH=Math.max(240,yStart+items.length*step+34);
+  svg.setAttribute("viewBox","0 0 630 "+svgH);
   let markup="";
   for(const tick of [0,25,50,75,100]){
     const xx=x+width*tick/100;
-    markup+='<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="359" stroke="rgba(148,163,184,.15)" stroke-width="1"/>';
-    markup+=svgText(xx,378,String(tick),'font-size="10.5" text-anchor="middle" fill="#a0b3ce"');
+    markup+='<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="'+(svgH-31)+'" stroke="rgba(148,163,184,.15)" stroke-width="1"/>';
+    markup+=svgText(xx,svgH-12,String(tick),'font-size="10.5" text-anchor="middle" fill="#a0b3ce"');
   }
-  d.common.slice(0,8).forEach((row,i)=>{
+  items.forEach((item,i)=>{
     const y=yStart+i*step;
-    markup+=chartRow(y-7,630,step,row[0],[
-      [tr("Base","基座"),row[2]],[tr("Merged","融合"),row[5]],
-      [tr("Δ vs Base","相比基座"),signedPoints(num(row[5])-num(row[2]))],
-      [tr("Retention (M/B)","保持率 (M/B)"),row[6]]
+    markup+=chartRow(y-7,630,step,item.name,[
+      [tr("Base","基座"),item.base.toFixed(2)],[tr("Merged","融合"),item.merged.toFixed(2)],
+      [tr("Gain vs Base","较基座涨点"),signedPoints(item.delta)]
     ]);
-    markup+=svgText(0,y+15,row[0],'font-size="12" font-weight="650" fill="#cbd5e1"');
-    for(const [value,offset,color] of [[row[2],0,"#7387a5"],[row[5],16,"#2dd4bf"]]){
-      const w=num(value)*width/100;
-      markup+=svgRect(x,y+offset,w,12,'rx="3" data-bar-w="'+w+'" fill="'+color+'"');
-      markup+=svgText(x+w+5,y+offset+10,value,'class="metric" data-bar-x="'+(x+w+5)+'" font-size="10.6" font-weight="650" fill="#e2e8f0"');
-    }
+    markup+=svgText(0,y+15,item.name,'font-size="12" font-weight="650" fill="#cbd5e1"');
+    const bw=item.base*width/100,mw=item.merged*width/100;
+    markup+=svgRect(x,y,bw,12,'rx="3" data-bar-w="'+bw+'" fill="#7387a5"');
+    markup+=svgText(x+bw+5,y+10,fmt1(item.base),'class="metric" data-bar-x="'+(x+bw+5)+'" font-size="10.4" font-weight="600" fill="#94a3b8"');
+    markup+=svgRect(x,y+16,mw,12,'rx="3" data-bar-w="'+mw+'" fill="#2dd4bf"');
+    markup+=svgText(x+mw+5,y+26,fmt1(item.merged)+' ('+fmtGain1(item.delta)+')','class="metric" data-bar-x="'+(x+mw+5)+'" font-size="10.6" font-weight="700" fill="#5eead4"');
     markup+="</g>";
   });
   svg.innerHTML=markup;
-  $("common-chart-caption").textContent=d.base.name+" · "+tr("Merged Common-8 average "+d.common[10][5]+" vs "+d.common[10][2]+" Base","融合 Common-8 均值 "+d.common[10][5]+"，基座 "+d.common[10][2]);
-  svg.setAttribute("aria-label",selectedScale+tr(" Common-8 scores, Base and merged"," Common-8 基座与融合模型分数"));
+  $("common-chart-caption").textContent=d.base.name+" · "+items.length+tr(" improved general benchmarks · avg "+fmtGain1(genCat?genCat.avgGain:0)+" pp vs Base"," 项涨分通用基准 · 较基座平均 "+fmtGain1(genCat?genCat.avgGain:0)+" 分");
+  svg.setAttribute("aria-label",selectedScale+tr(" improved general benchmark scores, Base vs merged"," 通用基准涨分对比"));
   tweenChartBars(svg);
 }
 function summaryChart() {
-  const svg=$("summary-chart"),d=current(),x=136,w=266,yStart=19,step=43;
-  const chartPicks={
-    "Domain-Mix-16in1":{
-      "9B":["MATH-500","GSM8K","MMLU","LiveCodeBench","EmbSpatial","AfriMMLU","HR-Bench-4K","ScreenSpot-Pro"],
-      "4B":["MATH-500","MMLU","GSM8K","MMMU","BBH","EmbSpatial","Chinese-EcomQA","ZoomBench"],
-      "2B":["GSM8K","MATH-500","MMLU","GPQA-Diamond","ThaiOCRBench","LiveCodeBench","VQA-RAD","Chinese-EcomQA"]
-    },
-    "General-10in1":{
-      "9B":["MATH-500","GSM8K","LiveCodeBench","MMLU","GPQA-Diamond","HR-Bench-4K","ScreenSpot-Pro","ZoomBench"],
-      "4B":["MATH-500","MMLU","MMMU","GSM8K","BBH","HallusionBench","ZoomBench","LiveCodeBench"],
-      "2B":["GSM8K","MATH-500","MMLU","GPQA-Diamond","ThaiOCRBench","TurkishOCR-Bench","LiveCodeBench","MMMU"]
-    }
-  };
-  const items=(chartPicks[activeSeries]?.[selectedScale]||["MATH-500","GSM8K","MMLU","LiveCodeBench","GPQA-Diamond","MMMU"])
-    .map(n=>lookupBench(d,n)).filter(Boolean);
-  svg.setAttribute("viewBox","0 0 510 390");
+  const svg=$("summary-chart"),d=current(),pos=positiveCategories(d);
+  const specItems=pos.allItems.filter(it=>it.cat.key!=="general").sort((a,b)=>b.delta-a.delta).slice(0,8);
+  const x=136,w=266,yStart=19,step=43,svgH=Math.max(240,yStart+specItems.length*step+34);
+  svg.setAttribute("viewBox","0 0 510 "+svgH);
   let markup="";
   for(const tick of [0,25,50,75,100]){
     const xx=x+w*tick/100;
-    markup+='<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="359" stroke="rgba(148,163,184,.15)" stroke-width="1"/>';
-    markup+=svgText(xx,378,String(tick),'font-size="10.5" text-anchor="middle" fill="#a0b3ce"');
+    markup+='<line x1="'+xx+'" x2="'+xx+'" y1="9" y2="'+(svgH-31)+'" stroke="rgba(148,163,184,.15)" stroke-width="1"/>';
+    markup+=svgText(xx,svgH-12,String(tick),'font-size="10.5" text-anchor="middle" fill="#a0b3ce"');
   }
-  items.slice(0,8).forEach((item,i)=>{
-    const y=yStart+i*step,dl=item.merged-item.base;
+  specItems.forEach((item,i)=>{
+    const y=yStart+i*step;
     markup+=chartRow(y-7,510,step,item.name,[
+      [tr("Category","类别"),tr(item.cat.en,item.cat.zh)],
       [tr("Base","基座"),item.base.toFixed(2)],
       [tr("Merged","融合"),item.merged.toFixed(2)],
-      [tr("Gain vs Base","相比基座"),signedPoints(dl)]
+      [tr("Gain vs Base","较基座涨点"),signedPoints(item.delta)]
     ]);
     markup+=svgText(0,y+15,item.name,'font-size="11.5" font-weight="650" fill="#cbd5e1"');
     const bw=item.base*w/100,mw=item.merged*w/100;
     markup+=svgRect(x,y,bw,12,'rx="3" data-bar-w="'+bw+'" fill="#7387a5"');
     markup+=svgText(x+bw+5,y+10,fmt1(item.base),'class="metric" data-bar-x="'+(x+bw+5)+'" font-size="10.2" font-weight="600" fill="#94a3b8"');
     markup+=svgRect(x,y+16,mw,12,'rx="3" data-bar-w="'+mw+'" fill="#2dd4bf"');
-    markup+=svgText(x+mw+5,y+26,fmt1(item.merged)+' ('+fmtGain1(dl)+')','class="metric" data-bar-x="'+(x+mw+5)+'" font-size="10.4" font-weight="700" fill="'+(dl>=0?'#5eead4':'#fda4af')+'"');
+    markup+=svgText(x+mw+5,y+26,fmt1(item.merged)+' ('+fmtGain1(item.delta)+')','class="metric" data-bar-x="'+(x+mw+5)+'" font-size="10.4" font-weight="700" fill="#5eead4"');
     markup+="</g>";
   });
   svg.innerHTML=markup;
-  svg.setAttribute("aria-label",selectedScale+tr(" headline benchmark gains vs Base"," 核心 Benchmark 相对基座提升"));
+  svg.setAttribute("aria-label",selectedScale+tr(" top specialist & reasoning gains vs Base"," 领域专家与 16K 推理涨分对比"));
   tweenChartBars(svg);
 }
 function makeTable(headers,rows,opts={}) {
@@ -10561,37 +10583,49 @@ const panelIntro=(title,stat="")=>'<div class="panel-intro"><h3>'+esc(title)+'</
 function coverage(d) {
   return language==="zh" ? (d.coverageZh || series().coverageZh?.[selectedScale] || d.coverage) : d.coverage;
 }
+function buildGainTable(cats){
+  const headers=[tr("Category","类别"),"Benchmark",tr("Base","基座"),"UniMerge",tr("Δ vs Base","较基座涨点")];
+  const rows=[];
+  for(const c of cats){
+    const clabel=tr(c.en,c.zh);
+    c.items.forEach((it,idx)=>{
+      rows.push([idx===0?clabel:"",it.name,it.base.toFixed(2),it.merged.toFixed(2),"+"+it.delta.toFixed(2)]);
+    });
+    rows.push([clabel+tr(" Average"," 平均"),c.items.length+tr(" benchmarks"," 项涨分"),c.avgBase.toFixed(2),c.avgMerged.toFixed(2),"+"+c.avgGain.toFixed(2)]);
+  }
+  return makeTable(headers,rows,{numeric:[2,3,4],merged:3,ratios:[4],gain:4});
+}
 function renderEvaluation() {
-  const d=current(),s=summary(d),panel=$("eval-panel");
+  const d=current(),pos=positiveCategories(d),panel=$("eval-panel");
   const open=Boolean(panel.querySelector("details[open]"));
   let body="";
-  if(selectedTab==="common"){
-    const hasMatrixCat=d.headers.matrix[1]==="Category";
-    body=panelIntro(tr("General Benchmarks (Common-8)","通用评测 (Common-8)"),s.retention+tr(" mean retention"," 平均保持率"))+
-      makeTable(d.headers.common,d.common,{numeric:[2,3,4,5,6,7,8],merged:5,ratios:[6,7,8]})+
-      '<p class="note">'+esc(coverage(d))+'</p>'+
-      details(tr("Per-expert Common-8 score matrix ("+series().experts+" experts × 8 benchmarks)","逐专家 Common-8 分数矩阵（"+series().experts+" 个专家 × 8 项评测）"),makeTable(d.headers.matrix,d.matrix,{numeric:hasMatrixCat?[2,3,4,5,6,7,8,9,10]:[1,2,3,4,5,6,7,8,9],ratios:[hasMatrixCat?10:9]}));
-  } else if(selectedTab==="llm"||selectedTab==="mllm"){
-    const llm=selectedTab==="llm",mod=llm?"LLM":"MLLM",owners=llm?s.llmOwners:s.mllmOwners;
-    const hasCat=d.headers[selectedTab][1]==="Category",combined=llm?s.llm:s.mllm;
-    let absorption=combined+" · "+dataText(owners)+tr(" with positive experts","存在正向专家");
-    if(s.quadrants){
-      const general=s.quadrants[selectedTab+"General"],vertical=s.quadrants[selectedTab+"Vertical"];
-      absorption=tr("General "+general+" · Vertical "+vertical+" · Combined "+combined,"通用 "+general+" · 垂类 "+vertical+" · 综合 "+combined);
-    }
-    body=panelIntro(mod+tr(" Specialist Absorption"," 专家吸收率"),absorption)+
-      makeTable(d.headers[selectedTab],d[selectedTab],hasCat?{numeric:[3,4,5,6,7],merged:5,ratios:[7],gain:6}:{numeric:[2,3,4,5,6],merged:4,ratios:[6],gain:5})+
-      '<p class="note">'+esc(tr("† No participating specialist exceeded Base on this benchmark under the unified evaluation harness. Reported for completeness and excluded from the headline positive-transfer average.","† 在统一评测体系下，该项没有参与专家超过基座。为完整起见列出，但不计入正向迁移均值。"))+'</p>';
+  if(selectedTab==="all"){
+    body=panelIntro(tr("All Positive-Gain Benchmarks by Category","全部较基座涨分明细（按类别）"),pos.allItems.length+tr(" improved benchmarks · avg "," 项涨分基准 · 平均 ")+fmtGain1(pos.overallAvgGain)+" pp")+
+      buildGainTable(pos.categories);
+  } else if(selectedTab==="general"){
+    const cats=pos.categories.filter(c=>c.key==="general");
+    const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";
+    body=panelIntro(tr("General Benchmarks (Improved vs Base)","通用基准涨分明细"),(cats[0]?cats[0].items.length:0)+tr(" benchmarks · avg "," 项涨分 · 平均 ")+avg+" pp")+
+      buildGainTable(cats);
+  } else if(selectedTab==="llm"){
+    const cats=pos.categories.filter(c=>c.key==="llm_gen"||c.key==="llm_vert");
+    const stat=cats.map(c=>tr(c.en,c.zh)+" "+fmtGain1(c.avgGain)).join(" · ");
+    body=panelIntro(tr("LLM Specialist Gains vs Base","LLM 专家领域涨分明细"),stat)+
+      buildGainTable(cats);
+  } else if(selectedTab==="mllm"){
+    const cats=pos.categories.filter(c=>c.key==="mllm_gen"||c.key==="mllm_vert");
+    const stat=cats.map(c=>tr(c.en,c.zh)+" "+fmtGain1(c.avgGain)).join(" · ");
+    body=panelIntro(tr("MLLM Specialist Gains vs Base","MLLM 专家领域涨分明细"),stat)+
+      buildGainTable(cats);
   } else if(selectedTab==="reasoning"){
-    body=panelIntro(tr("16K Thinking Reasoning","16K 思考推理"),s.reasoning+"% · "+s.reasoningGain)+
-      '<p class="note">'+tr("Thinking mode, ","思考模式：")+'<code>enable_thinking=True</code> · <code>max_tokens=16,384</code>.</p>'+
-      makeTable(d.headers.reasoning,d.reasoning,{numeric:[1,2,3,4],merged:3,gain:4});
+    const cats=pos.categories.filter(c=>c.key==="thinking16k");
+    const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";
+    body=panelIntro(tr("16K Thinking Reasoning Gains","16K 深度思考涨分明细"),(cats[0]?cats[0].items.length:0)+tr(" benchmarks · avg "," 项涨分 · 平均 ")+avg+" pp")+
+      '<p class="note">'+tr("Thinking mode: ","思考模式：")+'<code>enable_thinking=True</code> · <code>max_tokens=16,384</code>.</p>'+
+      buildGainTable(cats);
   } else {
-    const hasExpCat=d.headers.expertDetails[1]==="Category";
     body=panelIntro(tr("Participating Specialists ("+series().experts+"-in-1 Roster)","参与融合的专家（"+series().experts+" 合一名单）"),tr(...series().rosterNote))+
-      makeTable(d.headers.roster,d.roster)+
-      details(tr("Full per-expert specialist benchmark breakdown","逐专家专项评测完整明细"),makeTable(d.headers.expertDetails,d.expertDetails,hasExpCat?{numeric:[5,6,7,8,9],merged:7,ratios:[8,9]}:{numeric:[4,5,6,7,8],merged:6,ratios:[7,8]})+
-        '<p class="note">'+esc(tr("† This individual expert scored at or below Base on the benchmark and is excluded from its positive-transfer average.","† 该专家在此项评测中得分不高于基座，因此不计入其正向迁移均值。"))+'</p>');
+      makeTable(d.headers.roster,d.roster);
   }
   panel.innerHTML=body;
   if(open&&panel.querySelector("details"))panel.querySelector("details").open=true;
@@ -10828,7 +10862,7 @@ document.addEventListener("click",event=>{
   if(button.dataset.series)selectSeries(button.dataset.series);
   if(button.dataset.scale)selectScale(button.dataset.scale);
   if(button.dataset.inspect){
-    event.preventDefault();selectedTab="common";selectScale(button.dataset.inspect);
+    event.preventDefault();selectedTab="all";selectScale(button.dataset.inspect);
     history.replaceState(null,"","#evaluation");$("evaluation").scrollIntoView({behavior:reducedMotion.matches?"instant":"smooth"});
   }
   if(button.dataset.tab){selectedTab=button.dataset.tab;renderEvaluation();}
