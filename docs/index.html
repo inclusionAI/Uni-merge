@@ -10996,10 +10996,11 @@ function renderModels() {
     const specBlock=specCats.length?'<div class="stat-group"><div class="stat-group-head"><span>'+esc(tr("Specialist Benchmarks","专家 Benchmark"))+'</span></div><dl class="stat-list">'+specCats.map(c=>
       '<div><dt>'+esc(tr(c.en,c.zh))+'</dt><dd style="color:var(--teal-deep)">'+esc(fmtGain1(c.avgGain))+'<small>'+esc(fmt1(c.avgBase)+' → '+fmt1(c.avgMerged)+' · '+c.items.length+tr(' benches',' 项'))+'</small></dd></div>'
     ).join("")+'</dl></div>':"";
+    const cardNote=scale==="0.8B"?'<br><span style="color:var(--teal-deep)">'+esc(tr("Note: Base loops in default thinking mode; merging restores </think> closure (89.2% on GSM8K).","注：基座默认思考模式易死循环；融合后恢复 </think> 闭合（GSM8K 89.2%）。"))+'</span>':"";
     return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" style="--stagger:'+i*50+'ms" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
       '<div class="big-stat"><div><span>'+esc(tr("Avg Gain vs Base","平均较基座涨点"))+'</span><br><strong>'+esc(fmtGain1(pos.overallAvgGain))+'</strong></div><span class="gain-pill">'+esc(pos.allItems.length+tr(" gains · Peak "," 项涨分 · 最高 ")+pos.peak.name+" "+fmtGain1(pos.peak.delta))+'</span></div>'+
       genBlock+specBlock+
-      '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+'</p>'+
+      '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+cardNote+'</p>'+
       '<div class="model-actions"><a class="button primary" href="'+esc(modelUrl(d))+'">HuggingFace ↗</a><a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Gains ↓","查看涨分明细 ↓"))+'</a></div></article>';
   }).join("");
   tweenModelStats();
@@ -11320,8 +11321,9 @@ function renderEvaluation() {
   const open=Boolean(panel.querySelector("details[open]"));
   let body="";
   if(selectedTab==="all"){
+    const thinkNote=selectedScale==="0.8B"?'<p class="note">'+esc(tr("Note: Under the unified default thinking protocol (same as 2B/4B/9B), Qwen3.5-0.8B Base loops without closing </think> on thinking benchmarks; merging restores </think> closure to 89.2% on GSM8K.","注：在统一默认思考模式协议下（与 2B/4B/9B 一致），Qwen3.5-0.8B 基座在思考题上易陷入死循环未闭合 </think>；融合后 GSM8K 正常闭合率恢复至 89.2%。"))+"</p>":"";
     body=panelIntro(tr("All Positive-Gain Benchmarks (General vs Specialist)","全部较基座涨分明细（通用 Benchmark vs 专家 Benchmark）"),pos.allItems.length+tr(" improved benchmarks · avg "," 项涨分基准 · 平均 ")+fmtGain1(pos.overallAvgGain)+" pp")+
-      buildGainTable(pos.categories,true);
+      buildGainTable(pos.categories,true)+thinkNote;
   } else if(selectedTab==="general"){
     const cats=pos.categories.filter(c=>c.key==="general");
     const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";

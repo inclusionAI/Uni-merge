@@ -166,7 +166,7 @@
   </tbody>
 </table>
 
-> Interactive category-level breakdowns (`Category | Benchmark | Base | UniMerge | Δ vs Base`), specialist rosters, and merging recipes (`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit for Domain-Mix; `9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0` for General-10in1) are on our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models) and each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge).
+> Interactive category-level breakdowns (`Category | Benchmark | Base | UniMerge | Δ vs Base`), specialist rosters, and merging recipes (`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit for Domain-Mix; `9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0` for General-10in1) are on our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models) and each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge). Under the unified default thinking protocol, `Qwen3.5-0.8B` Base loops without closing `</think>` on thinking benchmarks; merging restores `</think>` closure to 89.2% on GSM8K.
 
 <a id="capabilities"></a>
 <a id="merge-toolkit"></a>

@@ -166,7 +166,7 @@
   </tbody>
 </table>
 
-> 完整分类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | 较基座涨点`）、参与专家名单与融合算法（Domain-Mix：`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit；General-10in1：`9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0`）详见 [项目主页](https://www.inclusion-ai.org/Uni-merge/#models) 与各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge)。
+> 完整分类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | 较基座涨点`）、参与专家名单与融合算法（Domain-Mix：`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit；General-10in1：`9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0`）详见 [项目主页](https://www.inclusion-ai.org/Uni-merge/#models) 与各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge)。注：在统一默认思考模式协议下，`Qwen3.5-0.8B` 基座易陷入思考死循环未闭合 `</think>`，融合后 GSM8K 正常闭合率恢复至 89.2%。
 
 <a id="capabilities"></a>
 <a id="merge-toolkit"></a>
