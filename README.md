@@ -9,7 +9,7 @@
 <h1>Uni-merge</h1>
 
 <p>
-  <strong>Unified Training-Free Model Merging Toolkit &amp; Open-Weight Checkpoints for LLMs and MLLMs</strong>
+  <strong>Standing on the Shoulders of Open Giants — Unified Training-Free Model Merging for LLMs and MLLMs</strong>
 </p>
 
 <p>
@@ -37,7 +37,7 @@
 
 ---
 
-**Uni-merge** is an open-source, training-free model merging toolkit that unifies general and vertical **LLM & MLLM** specialists into a single deployable model — **zero retraining, zero inference overhead**.
+**Standing on the shoulders of open-source giants**, **Uni-merge** is an open-source, training-free model merging toolkit that fuses top general and vertical **LLM & MLLM** specialists into one stronger, deployable model — **zero retraining, zero inference overhead**.
 
 <a id="news"></a>
 ## 🔥 News & Releases
@@ -45,7 +45,7 @@
 > Follow the latest **open-weight models**, **in-house merging algorithms**, **merging benchmarks**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
 
 ### `2026-12`
-- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, **99.33%** absorption at 9B & **101%–111%** retention) & **[General-10in1](#general-10in1)** (`2B/4B/9B`, **102.71%** absorption & **69.73%** 16K reasoning at 9B). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**, `ScreenSpot-Pro` `41.8→46.9` **+5.1**) & **[General-10in1](#general-10in1)** (`2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**, `GPQA-Diamond` `60.1→73.2` **+13.1**; 2B `GSM8K` `20.7→79.8` **+59.1**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
@@ -172,27 +172,28 @@ The launcher retains audit and execution records under `<output-parent>/records/
 ## 📦 Released Checkpoints
 
 > [!TIP]
-> **Which series should I use?** Choose **[Domain-Mix 16-in-1](#domain-mix-16in1)** for broadest General + Vertical coverage (10 general + 6 medical/e-commerce/embodied/multilingual specialists), or **[General-10in1](#general-10in1)** for peak general reasoning (`69.73%` 16K avg at 9B) and general retention (`113.73%` at 4B).
+> **Which series should I use?** Choose **[Domain-Mix 16-in-1](#domain-mix-16in1)** for broadest General + Vertical coverage (10 general + 6 medical/e-commerce/embodied/multilingual specialists — e.g., 9B `MATH-500` **+29.8**, `EmbSpatial` **+11.2**, `ScreenSpot-Pro` **+5.1** vs Base), or **[General-10in1](#general-10in1)** for peak general reasoning & multimodal gains (9B `MATH-500` **87.4 / +36.2**, `LiveCodeBench` **48.6 / +21.7**, `GPQA-Diamond` **73.2 / +13.1**; 4B `MMMU` **60.7 / +20.2** vs Base).
+> All cells below report **`Base → UniMerge (+Gain)`** directly against the official base model.
 
 <a id="domain-mix-16in1"></a>
 ### 🚀 UniMerge Domain-Mix 16-in-1 Series (Flagship · General + Vertical)
 
-| Model | Base | Method | Common-8 Retention | LLM Gen | LLM Vert | MLLM Gen | MLLM Vert | Overall Absorption | 16K Reasoning 3-Bench Avg |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | CalibFlow (λ_gen=1.0, 2-Pass) | 101.15% | 99.73% | 100.19% | 98.76% | 98.92% | 99.33% | 59.63% |
-| [UniMerge 4B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | CADS-Flow | 110.62% | 94.11% | 106.71% | 94.77% | 105.66% | 98.35% | 54.30% |
-| [UniMerge 2B DomainMix-16in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | ModuleFit | 105.48% | 91.52% | 90.37% | 78.18% | 98.90% | 91.47% | 30.91% |
+| Model | Base | `MATH-500` | `GSM8K` | `MMLU` | `LiveCodeBench` | `EmbSpatial` | Key Multimodal / Vertical Gains | `Common-8` Avg |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1) | Qwen3.5-9B | `51.2 → 81.0` (**+29.8**) | `69.8 → 95.4` (**+25.6**) | `67.2 → 84.6` (**+17.4**) | `26.9 → 38.3` (**+11.4**) | `70.4 → 81.6` (**+11.2**) | `HR-4K` `72.6→78.6` (**+6.0**) · `ScreenSpot-Pro` `41.8→46.9` (**+5.1**) · `EcomQA` `74.6→77.5` (**+2.9**) | `74.5 → 75.1` (**+0.6**) |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1) | Qwen3.5-4B | `50.4 → 79.0` (**+28.6**) | `75.4 → 94.0` (**+18.7**) | `57.0 → 83.0` (**+26.0**) | `28.0 → 30.9` (**+2.9**) | `68.6 → 79.6` (**+11.0**) | `MMMU` `40.4→56.3` (**+15.9**) · `EcomQA` `72.3→79.2` (**+6.9**) · `ZoomBench` `46.6→51.0` (**+4.4**) | `69.0 → 74.1` (**+5.1**) |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1) | Qwen3.5-2B | `12.0 → 57.8` (**+45.8**) | `20.7 → 81.0` (**+60.3**) | `33.5 → 65.3` (**+31.9**) | `1.7 → 13.7` (**+12.0**) | `64.7 → 68.5` (**+3.8**) | `GPQA` `4.6→21.2` (**+16.7**) · `MMMU` `36.0→43.4` (**+7.4**) · `VQA-RAD` `49.7→56.3` (**+6.7**) | `60.8 → 63.1` (**+2.3**) |
 
 <a id="general-10in1"></a>
 ### ✨ UniMerge General-10in1 Series (Recommended · General)
 
-| Model | Base | Common-8 Retention | LLM Absorption | MLLM Absorption | Overall Absorption | 16K Reasoning 3-Bench Avg |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | 101.62% | 108.81% | 98.64% | 102.71% | 69.73% |
-| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | 113.73% | 94.92% | 96.03% | 95.47% | 57.06% |
-| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | 104.91% | 94.76% | 90.64% | 93.39% | 40.04% |
+| Model | Base | `MATH-500` | `GSM8K` | `MMLU` | `LiveCodeBench` | `GPQA-Diamond` | Key Multimodal Gains | `Common-8` Avg |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [UniMerge 9B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1) | Qwen3.5-9B | `51.2 → 87.4` (**+36.2**) | `69.8 → 96.1` (**+26.3**) | `67.2 → 86.5` (**+19.3**) | `26.9 → 48.6` (**+21.7**) | `60.1 → 73.2` (**+13.1**) | `HR-4K` `72.6→79.5` (**+6.9**) · `ScreenSpot-Pro` `41.8→45.7` (**+3.9**) · `MMStar` `67.5→70.8` (**+3.3**) | `74.5 → 75.6` (**+1.1**) |
+| [UniMerge 4B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1) | Qwen3.5-4B | `50.4 → 80.4` (**+30.0**) | `75.4 → 94.2` (**+18.9**) | `57.0 → 80.4` (**+23.4**) | `28.0 → 33.7` (**+5.7**) | `61.1 → 57.1` (-4.0) | `MMMU` `40.4→60.7` (**+20.2**) · `Hallusion` `66.1→74.0` (**+7.9**) · `ZoomBench` `46.6→53.0` (**+6.4**) | `69.0 → 75.7` (**+6.7**) |
+| [UniMerge 2B](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1) | Qwen3.5-2B | `12.0 → 65.8` (**+53.8**) | `20.7 → 79.8` (**+59.1**) | `33.5 → 69.8` (**+36.4**) | `1.7 → 15.4` (**+13.7**) | `4.6 → 38.9` (**+34.3**) | `ThaiOCR` `28.3→49.7` (**+21.4**) · `MMMU` `36.0→48.6` (**+12.6**) · `MMBench` `82.3→85.8` (**+3.5**) | `60.8 → 62.2` (**+1.4**) |
 
-> Full benchmark breakdowns, specialist rosters, metric definitions, and upstream license terms (`Apache-2.0` for `9B`/`2B`; `4B` carries upstream Modified OpenRAIL-M restrictions) are detailed on each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge) and our [Project Page](https://www.inclusion-ai.org/Uni-merge/#evaluation).
+> Full 20+ benchmark breakdowns, specialist rosters, merging recipes (`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit for Domain-Mix; CADS-Flow for General-10in1), and upstream license terms are detailed on each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge) and our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models).
 
 <a id="research-benchmark"></a>
 ## 📚 Research & Merging Benchmark
