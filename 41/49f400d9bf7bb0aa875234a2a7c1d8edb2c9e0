@@ -1,0 +1,23 @@
+README.md
+  s_1fcc2533108cfe::t_4a3a6cac6d8d74 12,40,48,175-176,181-185,190-194,196
+README_ZH.md
+  s_1fcc2533108cfe::t_ce53a362521a4c 12,40,48,177-178,183-187,192-196,198
+docs/index.html
+  s_1fcc2533108cfe::t_6e4991cf6bbe58 142,145,148-149,951,961-963,1005-1037,1048,9265,9268-9269,9278,9281-9282,9767,9769-9778,10208,10214-10246,10249,10252-10255,10257-10261,10499-10509,10511-10533,10537
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "4149f400d9bf7bb0aa875234a2a7c1d8edb2c9e0",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
