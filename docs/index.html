@@ -116,16 +116,6 @@ h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.07; letter-spacing: -.0
 .legend i.base { background: #7387a5; }
 .legend i.llm { background: linear-gradient(135deg,#34d399,#a78bfa); }
 .legend i.mllm { background: linear-gradient(135deg,#22d3ee,#38bdf8); }
-.kpis { display:grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap:0; margin-top:36px; background:rgba(11,18,34,.72); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px); overflow:hidden; }
-.kpi { padding:18px 20px; min-width:0; border-right:1px solid var(--line); }
-.kpi:last-child { border-right:none; }
-.kpi-label { display:block; min-height:30px; color: var(--muted); font-size: 11px; font-weight: 720; text-transform: uppercase; letter-spacing: .035em; line-height: 1.35; }
-.kpi-value { font-family:var(--mono); font-variant-numeric:tabular-nums; display:block; color:var(--teal-deep); font-size:clamp(19px,2.05vw,29px); line-height:1.2; letter-spacing:-.04em; font-weight:800; margin-top:6px; white-space:nowrap; }
-.kpi:nth-child(2) .kpi-value { color:#7dd3fc; }
-.kpi:nth-child(3) .kpi-value { color:#c4b5fd; }
-.kpi:nth-child(4) .kpi-value { color:#34d399; }
-.kpi:nth-child(5) .kpi-value { color:#7dd3fc; }
-.kpi-note { font-size: 11px; color: var(--muted); display: block; margin-top: 5px; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
 .section-head h2 { font-size: clamp(27px,3vw,42px); line-height: 1.14; letter-spacing: -.035em; margin: 0; font-weight: 790; }
 .section-head p { margin: 9px 0 0; color: var(--muted); max-width: 78ch; }
@@ -479,7 +469,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .wrap { width: min(100% - 40px,1320px); } .nav { gap: 18px; } .navlinks { gap: 14px; }
   .nav-actions .button { font-size: 11px; } .hero-grid { grid-template-columns: 1fr 1.25fr; gap: 20px; }
   .model-card { padding: 17px; } .model-actions { grid-template-columns: 1fr; }
-  .kpi { padding: 12px; }
 }
 @media (max-width: 900px) {
   .nav { min-height: 58px; flex-wrap: wrap; gap: 8px 16px; padding: 8px 0; }
@@ -487,7 +476,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .nav-actions { margin-left: auto; } html { scroll-padding-top: 108px; }
   .hero { padding-top: 37px; } .hero-grid { grid-template-columns: 1fr; }
   h1 { max-width: 18ch; } .lead { max-width: 70ch; }
-  .kpis { grid-template-columns: repeat(3,minmax(0,1fr)); } .kpi { border-bottom:1px solid var(--line); } .cards { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
   .model-actions { grid-template-columns: 1fr 1fr; } .chart-grid { grid-template-columns: 1fr; }
   .method-grid { grid-template-columns: repeat(2,1fr); } .specialist-grid { grid-template-columns: repeat(2,1fr); }
   .definitions { grid-template-columns: 1fr; } section { padding-block: 48px; }
@@ -499,8 +488,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .navlinks a { font-size: 11px; } .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
   .hero h1 { font-size: 36px; } .hero-meta { gap: 8px; }
   .topology { padding: 11px; } #fusion-svg { min-width: 560px; } .mobile-hint { display: block; }
-  .kpis { grid-template-columns: repeat(2,1fr); } .kpis .kpi:last-child { grid-column: span 2; } .kpi:nth-child(2n) { border-right:none; }
-  .kpi-value { font-size: 23px; } .chart-card, .tab-panel { padding: 12px; }
+  .chart-card, .tab-panel { padding: 12px; }
   .tabs { padding: 0 5px; } .tabs button { padding-inline: 10px; }
   .specialist-grid, .method-grid, .method-list { grid-template-columns: 1fr; }
   .search { width: 100%; margin-left: 0; } .controls { gap: 9px; }
@@ -979,8 +967,6 @@ table td.num { font-family:var(--mono); font-size:12px; }
           <div class="diagram-caption" id="fusion-detail" aria-live="polite"></div>
         </article>
       </div>
-      <div class="panel-head" style="margin-top:26px;margin-bottom:0"><h3 class="stage-label" id="peak-kpi-heading">Peak verified results across primary releases · 2B / 4B / 9B</h3></div>
-      <div class="kpis" id="hero-kpis" aria-live="polite" style="margin-top:10px"></div>
     </div>
   </section>
   <section id="releases">
@@ -9605,35 +9591,6 @@ function initParallax(){
 }
 
 const easeOut=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
-let kpisCounted=false,kpiFrame=0;
-function countKpis(){
-  if(kpisCounted)return;
-  if(reducedMotion.matches){ kpisCounted=true; return; }
-  $("hero-kpis").setAttribute("aria-busy","true");
-  const values=[...$("hero-kpis").querySelectorAll(".kpi-value")].map(el=>{
-    const final=el.textContent;
-    const match=final.match(/^(\D*?)(\d+(?:\.(\d+))?)(.*)$/);
-    if(!match)return ()=>{};
-    const [,prefix,number,fraction="",suffix]=match;
-    return progress=>{
-      el.textContent=progress===1?final:prefix+(Number(number)*progress).toFixed(fraction.length)+suffix;
-    };
-  });
-  const start=performance.now();
-  function tick(now){
-    values.forEach((update,i)=>update(easeOut((now-start-i*70)/1050)));
-    if(now-start<1050+(values.length-1)*70)kpiFrame=requestAnimationFrame(tick);
-    else finishKpis();
-  }
-  tick(start);
-}
-
-function finishKpis(){
-  cancelAnimationFrame(kpiFrame);
-  kpiFrame=0;
-  kpisCounted=true;
-  $("hero-kpis").removeAttribute("aria-busy");
-}
 
 let chartsVisible=false;
 const chartFrames=new WeakMap();
@@ -9761,24 +9718,6 @@ function initFusionParticles(){
     layer.replaceChildren();
     stopFusionParticles=()=>{};
   };
-}
-
-function renderKpis() {
-  if(kpiFrame)finishKpis();
-  $("peak-kpi-heading").textContent=tr("Headline benchmark gains vs Base · 2B / 4B / 9B","核心 Benchmark 实测提升（对比官方基座 · 2B / 4B / 9B）");
-  const kpis=[
-    [tr("MATH-500 (Math Reasoning)","MATH-500 · 数学竞赛推理"),"87.4%",
-      tr("9B: 51.2 → 87.4 (+36.2) · 2B: 12.0 → 65.8 (+53.8) vs Base","9B：51.2 → 87.4（+36.2） · 2B：12.0 → 65.8（+53.8）")],
-    [tr("GSM8K (Math Solving)","GSM8K · 数学求解"),"96.1%",
-      tr("9B: 69.8 → 96.1 (+26.3) · 2B: 20.7 → 81.0 (+60.3) vs Base","9B：69.8 → 96.1（+26.3） · 2B：20.7 → 81.0（+60.3）")],
-    [tr("LiveCodeBench & GPQA","LiveCodeBench & GPQA · 代码/科学"),"48.6%",
-      tr("9B LiveCode: 26.9 → 48.6 (+21.7) · GPQA: 60.1 → 73.2 (+13.1)","9B 代码：26.9 → 48.6（+21.7） · GPQA：60.1 → 73.2（+13.1）")],
-    [tr("MMLU & MMMU","MMLU & MMMU · 通用/多模态学科"),"86.5%",
-      tr("9B MMLU: 67.2 → 86.5 (+19.3) · 4B MMMU: 40.4 → 60.7 (+20.2)","9B MMLU：67.2 → 86.5（+19.3） · 4B MMMU：40.4 → 60.7（+20.2）")],
-    [tr("EmbSpatial · HR-4K · GUI","EmbSpatial / 高清视觉 / GUI"),"81.6%",
-      tr("9B EmbSpatial +11.2 · HR-4K 79.5 (+6.9) · ScreenSpot-Pro 46.9 (+5.1)","9B 具身 +11.2 · HR-4K 79.5（+6.9） · ScreenSpot-Pro 46.9（+5.1）")]
-  ];
-  $("hero-kpis").innerHTML=kpis.map(([label,value,note])=>'<div class="kpi"><span class="kpi-label">'+esc(label)+'</span><strong class="kpi-value">'+esc(value)+'</strong><span class="kpi-note">'+esc(note)+'</span></div>').join("");
 }
 
 const TASKS=[
@@ -10845,7 +10784,7 @@ function renderRelease() {
   syncSegments();
 }
 function renderAll() {
-  applyStaticLanguage();drawFusion();renderKpis();renderReleaseTicker();renderFeed();renderRadar();renderInhouse();renderResearch();drawMethodViz();renderRelease();renderTerminal();renderRecipe();
+  applyStaticLanguage();drawFusion();renderReleaseTicker();renderFeed();renderRadar();renderInhouse();renderResearch();drawMethodViz();renderRelease();renderTerminal();renderRecipe();
   syncSegments();
 }
 function selectScale(scale) {
@@ -11008,8 +10947,6 @@ function initSpotlight(){
 reducedMotion.addEventListener("change",()=>{
   drawFusion();
   if(!reducedMotion.matches)return;
-  kpisCounted=true;
-  renderKpis();
   showCharts();
   showVizStep(3,false);
   document.querySelectorAll(".reveal-up").forEach(el=>el.classList.add("in"));
@@ -11027,7 +10964,6 @@ initAgentTerminal();
 initChartTooltip();
 initScrollNav();
 initSpotlight();
-whenVisible($("hero-kpis"),countKpis);
 whenVisible($("evaluation"),showCharts,.15);
 watchMotion($("method-visualizer"),active=>{
   vizPlaying=active;
