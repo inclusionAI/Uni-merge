@@ -23,6 +23,7 @@
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="Benchmark · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
+  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="Contact · Yan Hong"></a>
 </p>
 
 <p>
@@ -575,6 +576,11 @@ We will add the official BibTeX entry for **ModuleFit** as soon as the paper app
 ## 🙏 Acknowledgements
 
 Uni-merge builds on the model merging literature and the open-source PyTorch, Hugging Face Transformers, Safetensors, and Qwen ecosystems. We thank the authors of the merging methods integrated here. Original method references and implementation provenance are recorded in the backend `UPSTREAM.json` files.
+
+<a id="contact"></a>
+## 📬 Contact
+
+For questions, research collaboration, or new model/benchmark requests, please open a [GitHub Issue](https://github.com/inclusionAI/Uni-merge/issues) or contact **Yan Hong** at [yanhong.sjtu@gmail.com](mailto:yanhong.sjtu@gmail.com).
 
 ## 📄 License
 

@@ -23,6 +23,7 @@
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
+  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
 </p>
 
 <p>
@@ -577,6 +578,11 @@ python scripts/merge.py \
 ## 🙏 致谢
 
 Uni-merge 建立在模型融合领域的前沿研究及开源 PyTorch、Hugging Face Transformers、Safetensors 与 Qwen 生态之上。衷心感谢所有被集成算法与开源专家模型的原作者。各基线的原始论文与上游出处均记录在对应后端的 `UPSTREAM.json` 文件中。
+
+<a id="contact"></a>
+## 📬 联系作者
+
+如有使用问题、学术合作或新模型/基准接入需求，欢迎提交 [GitHub Issue](https://github.com/inclusionAI/Uni-merge/issues) 或联系作者 **Yan Hong**：[yanhong.sjtu@gmail.com](mailto:yanhong.sjtu@gmail.com)。
 
 ## 📄 开源协议
 
