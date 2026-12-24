@@ -21,7 +21,7 @@
   <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
   <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/Paper-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow Technical Report · arXiv:2612.38977"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="Benchmark · MergeBench-VL"></a>
-  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-7%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-8%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
   <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="Contact · Yan Hong"></a>
 </p>
@@ -46,7 +46,7 @@
 > Follow the latest **open-weight models**, **in-house merging algorithms**, **merging benchmarks**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
 
 ### `2026-12`
-- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**, `ScreenSpot-Pro` `41.8→46.9` **+5.1**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**; **0.8B** `GSM8K` `0.0→46.1` **+46.1**, `ARC-C` `43.4→72.3` **+28.8**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**, `ScreenSpot-Pro` `41.8→46.9` **+5.1**; **0.8B** `MMLU` `3.9→52.8` **+49.0**, `GSM8K` `0.0→49.0` **+49.0**, `MATH-500` `0.0→30.6` **+30.6**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**; **0.8B** `GSM8K` `0.0→46.1` **+46.1**, `ARC-C` `43.4→72.3` **+28.8**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
@@ -109,6 +109,16 @@
       <td align="center"><strong>+5.2</strong><br><sub>VQA-RAD +6.6, PathVQA +6.5</sub></td>
       <td align="center"><strong>+24.8</strong><br><sub>MATH-500 12.0→57.8</sub></td>
     </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
+      <td align="center"><strong>+12.1</strong><br><sub>20 gains</sub></td>
+      <td align="center"><strong>+10.5</strong><br><sub>ARC-C 43.4→66.3, IFEval +4.8</sub></td>
+      <td align="center"><strong>+49.0</strong><br><sub>MMLU 3.9→52.8, GSM8K +49.0</sub></td>
+      <td align="center"><strong>+3.5</strong><br><sub>AfriMMLU +5.2, MedQA +3.3</sub></td>
+      <td align="center"><strong>+1.7</strong><br><sub>Jev-Decisions +2.2, ScreenSpot +1.1</sub></td>
+      <td align="center"><strong>+4.9</strong><br><sub>EmbSpatial 57.9→65.5, ThaiOCR +4.9</sub></td>
+      <td align="center"><strong>+13.6</strong><br><sub>MATH-500 0.0→30.6, LiveCode +6.3</sub></td>
+    </tr>
   </tbody>
 </table>
 
@@ -166,7 +176,7 @@
   </tbody>
 </table>
 
-> Interactive category-level breakdowns (`Category | Benchmark | Base | UniMerge | Δ vs Base`), specialist rosters, and merging recipes (`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit for Domain-Mix; `9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0` for General-10in1) are on our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models) and each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge). Under the unified default thinking protocol, `Qwen3.5-0.8B` Base loops without closing `</think>` on thinking benchmarks; merging restores `</think>` closure to 89.2% on GSM8K.
+> Interactive category-level breakdowns (`Category | Benchmark | Base | UniMerge | Δ vs Base`), specialist rosters, and merging recipes (`9B` CalibFlow / `4B` CADS-Flow / `2B & 0.8B` ModuleFit for Domain-Mix; `9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0` for General-10in1) are on our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models) and each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge). Under the unified default thinking protocol, `Qwen3.5-0.8B` Base loops without closing `</think>` on thinking benchmarks; merging restores normal `</think>` termination.
 
 <a id="capabilities"></a>
 <a id="merge-toolkit"></a>

@@ -21,7 +21,7 @@
   <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
   <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/Paper-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow 技术报告 · arXiv:2612.38977"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
-  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-7%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-8%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
   <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
 </p>
@@ -46,7 +46,7 @@
 > 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
-- **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**；**0.8B** `MMLU` `3.9→52.8` **+49.0**、`GSM8K` `0.0→49.0` **+49.0**、`MATH-500` `0.0→30.6` **+30.6**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
@@ -109,6 +109,16 @@
       <td align="center"><strong>+5.2</strong><br><sub>VQA-RAD +6.6, PathVQA +6.5</sub></td>
       <td align="center"><strong>+24.8</strong><br><sub>MATH-500 12.0→57.8</sub></td>
     </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
+      <td align="center"><strong>+12.1</strong><br><sub>20 项涨分</sub></td>
+      <td align="center"><strong>+10.5</strong><br><sub>ARC-C 43.4→66.3, IFEval +4.8</sub></td>
+      <td align="center"><strong>+49.0</strong><br><sub>MMLU 3.9→52.8, GSM8K +49.0</sub></td>
+      <td align="center"><strong>+3.5</strong><br><sub>AfriMMLU +5.2, MedQA +3.3</sub></td>
+      <td align="center"><strong>+1.7</strong><br><sub>Jev-Decisions +2.2, ScreenSpot +1.1</sub></td>
+      <td align="center"><strong>+4.9</strong><br><sub>EmbSpatial 57.9→65.5, ThaiOCR +4.9</sub></td>
+      <td align="center"><strong>+13.6</strong><br><sub>MATH-500 0.0→30.6, LiveCode +6.3</sub></td>
+    </tr>
   </tbody>
 </table>
 
@@ -166,7 +176,7 @@
   </tbody>
 </table>
 
-> 完整分类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | 较基座涨点`）、参与专家名单与融合算法（Domain-Mix：`9B` CalibFlow / `4B` CADS-Flow / `2B` ModuleFit；General-10in1：`9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0`）详见 [项目主页](https://www.inclusion-ai.org/Uni-merge/#models) 与各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge)。注：在统一默认思考模式协议下，`Qwen3.5-0.8B` 基座易陷入思考死循环未闭合 `</think>`，融合后 GSM8K 正常闭合率恢复至 89.2%。
+> 完整分类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | 较基座涨点`）、参与专家名单与融合算法（Domain-Mix：`9B` CalibFlow / `4B` CADS-Flow / `2B & 0.8B` ModuleFit；General-10in1：`9B/4B/2B` CADS-Flow / `0.8B` CalibFlow `λ_gen=1.0`）详见 [项目主页](https://www.inclusion-ai.org/Uni-merge/#models) 与各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge)。注：在统一默认思考模式协议下，`Qwen3.5-0.8B` 基座易陷入思考死循环未闭合 `</think>`，融合后恢复正常思考闭合。
 
 <a id="capabilities"></a>
 <a id="merge-toolkit"></a>
