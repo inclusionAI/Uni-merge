@@ -19,7 +19,7 @@
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
   <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
-  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-Uni--merge%20Research-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="论文 · Uni-merge 自研论文"></a>
+  <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/Paper-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow 技术报告 · arXiv:2612.38977"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
@@ -46,7 +46,7 @@
 
 ### `2026-12`
 - **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B 吸收率 **99.33%**，全系保持率 **101%–111%**）与 **[General-10in1](#general-10in1)**（`2B/4B/9B`，9B 吸收率 **102.71%**、16K 推理 **69.73%**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（CalibFlow 与 ModuleFit [论文](#research-benchmark)将于 arXiv 公开）
+- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
 
@@ -201,12 +201,11 @@ python core/parameter_scope.py \
 
 ### 📄 自研算法论文
 
-<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
 <!-- TODO: ModuleFit arXiv link pending -->
 
 | 论文 / 方法 | 核心贡献 | 工具箱参数（`--baseline`） | 论文 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| **CalibFlow** *（含 CADS-Flow）* | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | *arXiv（即将公开）* | 预印本待公开 |
+| **CalibFlow** *（含 CADS-Flow）*<br><sub>*CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging*</sub> | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | [arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | **已发布（2026-12）** |
 | **ModuleFit** | 对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解 | `modulefit` | *论文（即将公开）* | 撰写中 |
 
 *团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
@@ -460,7 +459,17 @@ python scripts/merge.py \
 <a id="citation"></a>
 ## 📝 引用
 
-如使用 Uni-merge 工具箱或 MergeBench-VL 专家库，请按需引用下列条目。如使用自研融合方法，请在相应[论文](#research-benchmark)公开后同时引用。
+如使用 CalibFlow 算法、Uni-merge 工具箱或 MergeBench-VL 专家库，请按需引用下列条目：
+
+```bibtex
+@article{hong2026calibflow,
+  title   = {{CalibFlow}: Self-Calibrated Spectral Flow for Training-Free Model Merging},
+  author  = {Yan Hong and Ziheng Peng and Yujie Zhou and Zhihao Chen and Jun Lan and Huijia Zhu and Weiqiang Wang and Jianfu Zhang},
+  journal = {arXiv preprint arXiv:2612.38977},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.38977}
+}
+```
 
 ```bibtex
 @misc{unimerge2026,
@@ -478,9 +487,8 @@ python scripts/merge.py \
 }
 ```
 
-**CalibFlow** 和 **ModuleFit** 的论文在 arXiv 公开后，我们将立即补充各自的官方 BibTeX 条目。
+**ModuleFit** 论文在 arXiv 公开后，我们将立即补充其官方 BibTeX 条目。
 
-<!-- TODO: Add official CalibFlow BibTeX upon publication (submit/8569908). -->
 <!-- TODO: Add official ModuleFit BibTeX upon publication. -->
 
 ## 🙏 致谢

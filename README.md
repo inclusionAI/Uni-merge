@@ -19,7 +19,7 @@
 <p>
   <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
   <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
-  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-Uni--merge%20Research-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="Papers · Uni-merge Research"></a>
+  <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/Paper-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow Technical Report · arXiv:2612.38977"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="Benchmark · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-6%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
@@ -46,7 +46,7 @@
 
 ### `2026-12`
 - **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, **99.33%** absorption at 9B & **101%–111%** retention) & **[General-10in1](#general-10in1)** (`2B/4B/9B`, **102.71%** absorption & **69.73%** 16K reasoning at 9B). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([Papers](#research-benchmark) for CalibFlow and ModuleFit · arXiv coming soon)
+- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
 
@@ -199,12 +199,11 @@ The launcher retains audit and execution records under `<output-parent>/records/
 
 ### 📄 Research Papers
 
-<!-- TODO: CalibFlow arXiv pending (submit/8569908): https://arxiv.org/submit/8569908/view -->
 <!-- TODO: ModuleFit arXiv link pending -->
 
 | Paper / Method | Core Contribution | Toolkit Flag (`--baseline`) | Paper | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **CalibFlow** *(incl. CADS-Flow)* | General-anchor spectral flow (`λ_gen`) and two-pass smooth-tanh IRLS with a frozen Base carrier for unified LLM and MLLM merging | `calibflow`, `cads-flow` | *arXiv (Coming Soon)* | Preprint Pending |
+| **CalibFlow** *(incl. CADS-Flow)*<br><sub>*CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging*</sub> | General-anchor spectral flow (`λ_gen`) and two-pass smooth-tanh IRLS with a frozen Base carrier for unified LLM and MLLM merging | `calibflow`, `cads-flow` | [arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | **Published (2026-12)** |
 | **ModuleFit** | Hierarchical activation fitting for linear layers, attention, FFNs, and whole blocks with an FP64 solve | `modulefit` | *Paper (Coming Soon)* | In Preparation |
 
 *All upcoming in-house model merging papers from our team will be listed here and natively integrated into Uni-merge.*
@@ -458,7 +457,17 @@ The `query` field is also accepted for question-style records. If present, image
 <a id="citation"></a>
 ## 📝 Citation
 
-If you use Uni-merge or the MergeBench-VL expert suite, please cite the corresponding resource below. For method-specific research, please also cite the relevant [paper](#research-benchmark) once published.
+If you use CalibFlow, Uni-merge, or the MergeBench-VL expert suite, please cite the corresponding entry below:
+
+```bibtex
+@article{hong2026calibflow,
+  title   = {{CalibFlow}: Self-Calibrated Spectral Flow for Training-Free Model Merging},
+  author  = {Yan Hong and Ziheng Peng and Yujie Zhou and Zhihao Chen and Jun Lan and Huijia Zhu and Weiqiang Wang and Jianfu Zhang},
+  journal = {arXiv preprint arXiv:2612.38977},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.38977}
+}
+```
 
 ```bibtex
 @misc{unimerge2026,
@@ -476,9 +485,8 @@ If you use Uni-merge or the MergeBench-VL expert suite, please cite the correspo
 }
 ```
 
-We will add official BibTeX entries for **CalibFlow** and **ModuleFit** as soon as each paper appears on arXiv.
+We will add the official BibTeX entry for **ModuleFit** as soon as the paper appears on arXiv.
 
-<!-- TODO: Add official CalibFlow BibTeX upon publication (submit/8569908). -->
 <!-- TODO: Add official ModuleFit BibTeX upon publication. -->
 
 ## 🙏 Acknowledgements
