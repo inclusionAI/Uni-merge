@@ -46,7 +46,7 @@
 > 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
-- **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B 端侧全 Apache-2.0** 由 CalibFlow `λ_gen=1.0` 驱动，`GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
@@ -156,7 +156,7 @@
       <td align="center"><strong>+34.0</strong><br><sub>MATH-500 12.0→65.8, GPQA +34.3</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B · 端侧</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
       <td align="center"><strong>+16.1</strong><br><sub>14 项涨分</sub></td>
       <td align="center"><strong>+16.0</strong><br><sub>ARC-C 43.4→72.3, MMBench +18.8</sub></td>
       <td align="center"><strong>+39.9</strong><br><sub>GSM8K 0.0→46.1, MMLU +33.6</sub></td>

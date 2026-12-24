@@ -46,7 +46,7 @@
 > Follow the latest **open-weight models**, **in-house merging algorithms**, **merging benchmarks**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
 
 ### `2026-12`
-- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**, `ScreenSpot-Pro` `41.8→46.9` **+5.1**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**; **0.8B Edge Apache-2.0** via CalibFlow `λ_gen=1.0`, `GSM8K` `0.0→46.1` **+46.1**, `ARC-C` `43.4→72.3` **+28.8**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models** — Released **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**, `ScreenSpot-Pro` `41.8→46.9` **+5.1**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**; **0.8B** `GSM8K` `0.0→46.1` **+46.1**, `ARC-C` `43.4→72.3` **+28.8**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
 - **🧰 Toolkit & Agent** — Launched **Uni-merge Toolkit** (**17 baselines**) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized 6-expert suite (`Grounding / Chart / VQA / OCR / GUI / Embodied`, 18 domain + 7 general evals) for MLLM merging research — **`Qwen3.5-9B`** available now, **`Gemma-4-12B-IT`** coming soon.
@@ -156,7 +156,7 @@
       <td align="center"><strong>+34.0</strong><br><sub>MATH-500 12.0→65.8, GPQA +34.3</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B · Edge</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
       <td align="center"><strong>+16.1</strong><br><sub>14 gains</sub></td>
       <td align="center"><strong>+16.0</strong><br><sub>ARC-C 43.4→72.3, MMBench +18.8</sub></td>
       <td align="center"><strong>+39.9</strong><br><sub>GSM8K 0.0→46.1, MMLU +33.6</sub></td>

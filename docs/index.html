@@ -5068,7 +5068,7 @@ python scripts/merge.py \
     "specs": [
       [
         "Release series",
-        "General-10in1 (General-Domain Primary Release · Edge)"
+        "General-10in1 (General-Domain Primary Release)"
       ],
       [
         "Base model",
@@ -10023,8 +10023,8 @@ const RELEASE_FEED = [
     highlight: ["General-10in1 (0.8B–9B) · MATH-500 +36.2 / 0.8B GSM8K +46.1","General-10in1 (0.8B–9B) · MATH-500 +36.2 / 0.8B 数学 +46.1"],
     title: ["Uni-Merge-Qwen3.5 General-10in1 Series (0.8B / 2B / 4B / 9B)","Uni-Merge-Qwen3.5 General-10in1 系列 (0.8B / 2B / 4B / 9B)"],
     description: [
-      "Our recommended general series fuses 10 top general specialists (5 LLM + 5 MLLM). At 9B vs Base: MATH-500 51.2→87.4 (+36.2), GSM8K 69.8→96.1 (+26.3), LiveCodeBench 26.9→48.6 (+21.7), MMLU 67.2→86.5 (+19.3). At 0.8B Edge (100% Apache-2.0, CalibFlow λ_gen=1.0): GSM8K 0.0→46.1 (+46.1), MMLU 3.9→37.5 (+33.6), ARC-C 43.4→72.3 (+28.8).",
-      "通用主推系列融合 10 个通用专家（5 LLM + 5 MLLM）。9B 相对基座：MATH-500 51.2→87.4（+36.2）、GSM8K 69.8→96.1（+26.3）、LiveCodeBench 26.9→48.6（+21.7）、MMLU 67.2→86.5（+19.3）；0.8B 端侧全 Apache-2.0（CalibFlow λ_gen=1.0）：GSM8K 0.0→46.1（+46.1）、MMLU 3.9→37.5（+33.6）、ARC-C 43.4→72.3（+28.8）。"
+      "Our recommended general series fuses 10 top general specialists (5 LLM + 5 MLLM). At 9B vs Base: MATH-500 51.2→87.4 (+36.2), GSM8K 69.8→96.1 (+26.3), LiveCodeBench 26.9→48.6 (+21.7), MMLU 67.2→86.5 (+19.3). At 0.8B: GSM8K 0.0→46.1 (+46.1), MMLU 3.9→37.5 (+33.6), ARC-C 43.4→72.3 (+28.8).",
+      "通用主推系列融合 10 个通用专家（5 LLM + 5 MLLM）。9B 相对基座：MATH-500 51.2→87.4（+36.2）、GSM8K 69.8→96.1（+26.3）、LiveCodeBench 26.9→48.6（+21.7）、MMLU 67.2→86.5（+19.3）；0.8B：GSM8K 0.0→46.1（+46.1）、MMLU 3.9→37.5（+33.6）、ARC-C 43.4→72.3（+28.8）。"
     ],
     links: [
       {href:"#models",series:"General-10in1",label:["Explore Models ↓","探索模型 ↓"]},
@@ -10122,7 +10122,7 @@ const INHOUSE_METHODS = [
   {
     name: "CalibFlow",
     paper: paperByBaseline["calibflow"],
-    description: ["Full flagship edition combining specialist + general-anchor (λ_gen) calibration, two-pass smooth-tanh IRLS, and a frozen Base carrier with tuned defaults. Powers Domain-Mix-16in1 9B and General-10in1 0.8B (Edge).","完整旗舰版，融合专家与通用锚点（λ_gen）校准数据、两轮平滑 tanh IRLS 与冻结基座载体（核心超参均已内置最优默认），用于生成 Domain-Mix-16in1 9B 与 General-10in1 0.8B（端侧）模型。"],
+    description: ["Full flagship edition combining specialist + general-anchor (λ_gen) calibration, two-pass smooth-tanh IRLS, and a frozen Base carrier with tuned defaults. Powers Domain-Mix-16in1 9B and General-10in1 0.8B.","完整旗舰版，融合专家与通用锚点（λ_gen）校准数据、两轮平滑 tanh IRLS 与冻结基座载体（核心超参均已内置最优默认），用于生成 Domain-Mix-16in1 9B 与 General-10in1 0.8B 模型。"],
     pills: [["Training-Free","免训练"],["General Anchor λ_gen","通用锚点 λ_gen"],["2-Pass Smooth IRLS","两轮平滑 IRLS"]]
   },
   {
@@ -11320,9 +11320,8 @@ function renderEvaluation() {
   const open=Boolean(panel.querySelector("details[open]"));
   let body="";
   if(selectedTab==="all"){
-    const edgeNote=selectedScale==="0.8B"?'<p class="note">'+esc(tr("Edge Scope Note (0.8B · 100% Apache-2.0): Ideal for on-device general QA, multimodal understanding, math, and reasoning. For dense-document OCR (olmOCR-Bench) or strict Python HumanEval+, use our 2B / 4B / 9B checkpoints.","端侧适用边界（0.8B · 全 Apache-2.0）：适用于端侧通用问答、多模态理解、数学与推理；如需高密度文档 OCR（olmOCR-Bench）或严格 Python 代码生成（HumanEval+），推荐使用 2B / 4B / 9B 模型。"))+"</p>":"";
     body=panelIntro(tr("All Positive-Gain Benchmarks (General vs Specialist)","全部较基座涨分明细（通用 Benchmark vs 专家 Benchmark）"),pos.allItems.length+tr(" improved benchmarks · avg "," 项涨分基准 · 平均 ")+fmtGain1(pos.overallAvgGain)+" pp")+
-      buildGainTable(pos.categories,true)+edgeNote;
+      buildGainTable(pos.categories,true);
   } else if(selectedTab==="general"){
     const cats=pos.categories.filter(c=>c.key==="general");
     const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";
