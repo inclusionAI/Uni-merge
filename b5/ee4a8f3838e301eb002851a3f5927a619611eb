@@ -1,0 +1,14 @@
+docs/index.html
+  h_f65be6391f01e7 976,10877,10880,10902-10903,10905,10913-10917,10920,10922-10924,10928-10940,11004-11023
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "b5ee4a8f3838e301eb002851a3f5927a619611eb",
+  "prompts": {},
+  "humans": {
+    "h_f65be6391f01e7": {
+      "author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
