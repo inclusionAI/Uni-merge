@@ -49,7 +49,7 @@
 - **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**；**0.8B** `MMLU` `3.9→52.8` **+49.0**、`GSM8K` `0.0→49.0` **+49.0**、`MATH-500` `0.0→30.6` **+30.6**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
-- **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 6 专家套件（`Grounding / Chart / VQA / OCR / GUI / Embodied`，18 领域榜 + 7 通用榜基线），现已上线 **`Qwen3.5-9B`**，即将上线 **`Gemma-4-12B-IT`**。
+- **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 **12 专家双家族基准**（**`Qwen3.5-9B`** 与 **`Gemma-4-12B-IT`** 均已上线 · 覆盖 `Grounding / Chart / VQA / OCR / GUI / Embodied` 6 大领域），配套**各专家专属验证/校准数据集**（`validation_dataset/`：含 `1k/` 基座错专家对、`3k/` 随机校准池、`qwen_expert_responses_256/` 与 31,771 张共享图像）及 **25 项可复现评测基线**（18 领域 + 7 通用）。
 
 <a id="models"></a>
 ## 📦 已发布模型
@@ -313,16 +313,18 @@ python core/parameter_scope.py \
 *团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
 
 <a id="mergebench-vl"></a>
-### 🧪 MergeBench-VL：面向多模态融合研究的标准专家库
+### 🧪 MergeBench-VL：面向多模态融合研究的双家族标准专家库与配套验证集
 
-针对每种基座，MergeBench-VL 提供从同一基座模型微调得到的 6 个专家权重，分别覆盖 6 个多模态领域。研究者可使用相同的专家，结合 **18 项领域评测与 7 项通用评测**的可复现基线，公平比较不同融合方法的领域能力与通用能力保持情况。
+MergeBench-VL 开源了基于 **Qwen3.5-9B** 与 **Gemma-4-12B-IT** 两大基座微调的 **12 个多模态领域专家**（每家族 6 个领域），同步提供**各专家对应的验证/校准数据集**（`validation_dataset/`）以及 **18 项领域评测 + 7 项通用评测**的可复现基线，帮助研究者在完全统一的专家权重与校准数据下公平比较不同融合方法。
 
 | 基座模型 | 6 个领域专家 | 18 项领域评测均分（`基座 → 专家`） | 状态与链接 |
 | :--- | :--- | ---: | :--- |
-| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `68.89 → 80.85`（`+11.96`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
-| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **即将发布** |
+| **Qwen3.5-9B** | Grounding · Chart · VQA · OCR · GUI · Embodied | `69.22 → 81.48`（`+12.26`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Qwen3.5-9B) · [配套验证集 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
+| **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Gemma-4-12B-IT) · [配套验证集 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
 
-从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 6 个专家权重，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的对比实验。
+- **配套各专家验证/校准数据集**（[`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)）：覆盖 6 大领域、共享 **31,771 张图像**（`image.zip`，约 6.92 GB）——包含 **`1k/`**（每领域 1,024 条 / 共 6,144 条，基座错、专家对样本）、**`3k/`**（每领域 3,000 条 / 共 18,000 条，训练池随机校准样本）与 **`qwen_expert_responses_256/`**（每领域 256 条 / 共 1,536 条，专家生成回复）。
+
+从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 12 个专家权重与配套验证/校准集，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的跨架构对比实验。
 
 <a id="quick-start"></a>
 ## ⚡ 快速开始

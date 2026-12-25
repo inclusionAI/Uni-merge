@@ -1103,14 +1103,15 @@ table td.num { font-family:var(--mono); font-size:12px; }
         <div class="bench-header">
           <h3>MergeBench-VL</h3>
           <span class="tag scale-tag">Apache-2.0</span>
-          <span class="tag mllm" data-zh="6 个领域 · 18 项领域评测 + 7 项通用评测">6 Domains · 18 Domain + 7 General Evals</span>
+          <span class="tag mllm" data-zh="双家族 12 专家 · 配套验证/校准集 · 25 项评测">2 Families · 12 Experts · Validation Data · 25 Evals</span>
           <a class="button" href="https://huggingface.co/inclusionAI/MergeBench-VL" target="_blank" rel="noopener noreferrer" data-zh="HuggingFace 仓库 ↗">HuggingFace Hub ↗</a>
         </div>
-        <h4 data-zh="面向多模态融合研究的标准专家库">Standardized Expert Suite for MLLM Merging Research</h4>
-        <p data-zh="每组 6 个专家均从同一基座微调而来。使用相同的专家权重与可复现的评测基线，公平比较 Uni-merge 的 17 种融合方法。">Each set of six specialists is fine-tuned from a single base model. Use the same checkpoints and reproducible evaluation baselines to compare Uni-merge’s 17 merging methods fairly.</p>
+        <h4 data-zh="面向多模态融合研究的双家族标准专家库与配套验证集">Standardized Cross-Family Expert Suite &amp; Validation Datasets</h4>
+        <p data-zh="开源 Qwen3.5-9B 与 Gemma-4-12B-IT 两大基座的 12 个同源领域专家（每家族 6 领域），同步提供各专家对应的验证/校准数据集（validation_dataset/：1k 基座错专家对、3k 随机校准池、256 专家回复，共享 31,771 张图像）及 18 项领域 + 7 项通用可复现评测基线。">Releases 12 specialist checkpoints across Qwen3.5-9B and Gemma-4-12B-IT (6 domains each), paired with per-expert calibration/validation datasets (validation_dataset/: 1k base-wrong expert-right, 3k random pool, 256 expert responses across 31,771 shared images) and 18 domain + 7 general baselines.</p>
         <div class="bench-domains">
           <span class="tag">Grounding</span><span class="tag">Chart</span><span class="tag">VQA</span>
           <span class="tag">OCR</span><span class="tag">GUI</span><span class="tag">Embodied</span>
+          <a class="tag scale-tag" href="https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md" target="_blank" rel="noopener noreferrer" data-zh="validation_dataset (1k / 3k / 256 · 31.7K 图) ↗">validation_dataset (1k / 3k / 256 · 31.7K imgs) ↗</a>
         </div>
         <div class="research-grid" id="mergebench-backbones"></div>
       </div>
@@ -11048,14 +11049,15 @@ const RELEASE_CATEGORIES = {
 const RELEASE_FEED = [
   {
     category: "benchmark",
-    highlight: ["MergeBench-VL · 6-Expert Suite","MergeBench-VL · 6 专家研究基准"],
-    title: ["MergeBench-VL · Standardized 6-Expert Suite for MLLM Merging Research","MergeBench-VL · 多模态融合研究标准 6 专家库"],
+    highlight: ["MergeBench-VL · Qwen3.5 + Gemma-4 · 12 Experts + Validation Data","MergeBench-VL · Qwen3.5 + Gemma-4 双家族 12 专家 + 配套验证集"],
+    title: ["MergeBench-VL · Cross-Family 12-Expert Suite & Validation Datasets","MergeBench-VL · 双家族 12 专家库与各领域配套验证/校准集全面开源"],
     description: [
-      "Compare merging methods on Grounding / Chart / VQA / OCR / GUI / Embodied with baselines on 18 domain and 7 general benchmarks. The 18-benchmark averages (Base → Expert) are 68.89 → 80.85 for Qwen3.5-9B (available now) and 55.10 → 68.70 for Gemma-4-12B-IT (coming soon).",
-      "覆盖 Grounding / Chart / VQA / OCR / GUI / Embodied，提供 18 项领域评测与 7 项通用评测基线。18 项领域评测均分（基座 → 专家）分别为 Qwen3.5-9B（已发布）68.89 → 80.85，Gemma-4-12B-IT（即将发布）55.10 → 68.70。"
+      "Now includes BOTH Qwen3.5-9B (69.22 → 81.48, +12.26) and Gemma-4-12B-IT (55.10 → 68.70, +13.60) across 6 domains (Grounding / Chart / VQA / OCR / GUI / Embodied), plus per-expert validation/calibration datasets (1k/3k/256, 31,771 shared images) and 18 domain + 7 general eval baselines.",
+      "现已同步上线 Qwen3.5-9B（69.22 → 81.48，+12.26）与 Gemma-4-12B-IT（55.10 → 68.70，+13.60）双家族共 12 个专家（覆盖 Grounding / Chart / VQA / OCR / GUI / Embodied），并配套各专家专属验证/校准数据集（1k / 3k / 256，共享 31,771 张图像）与 25 项可复现评测基线。"
     ],
     links: [
       {href:"#research",label:["Explore Benchmark ↓","查看研究基准 ↓"]},
+      {href:MERGEBENCH_HUB+"/blob/main/validation_dataset/README.md",label:["Validation Data ↗","配套验证集 ↗"]},
       {href:MERGEBENCH_HUB,label:["HuggingFace Hub ↗","HuggingFace 仓库 ↗"]}
     ]
   },
@@ -11177,8 +11179,8 @@ const paperByBaseline = Object.fromEntries(RESEARCH_PAPERS.flatMap(paper =>
   paper.baselines.map(baseline => [baseline,paper])
 ));
 const MERGEBENCH_BACKBONES = [
-  {name:"Qwen3.5-9B", base:68.89, expert:80.85, experts:MERGEBENCH_HUB+"/tree/main/experts/Qwen3.5-9B"},
-  {name:"Gemma-4-12B-IT", base:55.10, expert:68.70, experts:null}
+  {name:"Qwen3.5-9B", base:69.22, expert:81.48, experts:MERGEBENCH_HUB+"/tree/main/experts/Qwen3.5-9B"},
+  {name:"Gemma-4-12B-IT", base:55.10, expert:68.70, experts:MERGEBENCH_HUB+"/tree/main/experts/Gemma-4-12B-IT"}
 ];
 const INHOUSE_METHODS = [
   {
@@ -11924,7 +11926,7 @@ function renderResearch() {
   $("mergebench-backbones").innerHTML=MERGEBENCH_BACKBONES.map(({name,base,expert,experts})=>{
     const status=experts ? tr("Available Now · 6 Experts","已发布 · 6 个专家") : tr("Coming Soon · 6 Experts","即将发布 · 6 个专家");
     const actions=experts
-      ? link(experts,tr("Browse 6 Experts","浏览 6 个专家"))+link(MERGEBENCH_HUB+"/blob/main/results/README.md",tr("Per-Bench CSVs","逐项评测 CSV"))
+      ? link(experts,tr("Browse 6 Experts","浏览 6 个专家"))+link(MERGEBENCH_HUB+"/blob/main/validation_dataset/README.md",tr("Validation Data","配套验证集"))+link(MERGEBENCH_HUB+"/blob/main/results/README.md",tr("Per-Bench CSVs","逐项评测 CSV"))
       : tr("Standardized 6-domain specialist weights in preparation","6 大领域同基座专家权重筹备发布中");
     const delta=expert-base;
     return `<article class="panel research-card">
