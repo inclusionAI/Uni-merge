@@ -169,11 +169,21 @@ def profile_checkpoint(source, role, catalog, offline=False):
                       or re.search(r"vl|vision|vqa|omni", role + " " + Path(source).name, re.I))
         modality = radar.get("modality") or ("MLLM" if multimodal else "LLM")
     model_type, architectures = config.get("model_type"), config.get("architectures") or []
-    mismatch = bool((model_type and model_type != "qwen3_5") or
-                    (architectures and "Qwen3_5ForConditionalGeneration" not in architectures))
+    supported_types = {"qwen3_5", "qwen3_5_moe", "qwen3_vl_moe", "qwen3_moe", "qwen2_moe", "qwen4_moe", "qwen4_exp"}
+    supported_archs = {
+        "Qwen3_5ForConditionalGeneration",
+        "Qwen3_5MoeForConditionalGeneration",
+        "Qwen3VLMoeForConditionalGeneration",
+        "Qwen3MoeForCausalLM",
+        "Qwen2MoeForCausalLM",
+        "Qwen4MoeForConditionalGeneration",
+        "Qwen4ExpForConditionalGeneration",
+    }
+    mismatch = bool((model_type and model_type not in supported_types) or
+                    (architectures and not any(a in supported_archs for a in architectures)))
     if mismatch:
         warnings.append(f"Architecture mismatch for {source}: {model_type} {architectures}. "
-                        "Expected qwen3_5 / Qwen3_5ForConditionalGeneration.")
+                        f"Supported model_types: {sorted(supported_types)}.")
     ready = bool(local and config and complete and keys)
     if not ready:
         warnings.append(guidance or f"Missing local config or safetensors files at {path.resolve()}")

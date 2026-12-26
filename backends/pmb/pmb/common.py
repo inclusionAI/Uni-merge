@@ -10,7 +10,7 @@ import tempfile
 from core.checkpoint_audit.util import digest_json as digest, read_json as read, sha256 as sha
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = {'svc', 'csp', 'poe-ebm', 'ta', 'mean', 'optmerge'}
+METHODS = {'svc', 'csp', 'poe-ebm', 'ta', 'mean', 'optmerge', 'wudi'}
 
 
 def event(name, **kw):

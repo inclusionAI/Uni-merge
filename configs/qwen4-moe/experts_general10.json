@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "series": "general_10in1",
+  "base": "Qwen/Qwen4-35B-A3B",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "parameter_scope": "qwen4-moe",
+  "description": "Uni-Merge-Qwen4-35B-A3B-General-10in1 (5 Full + 5 LoRA, 100% Apache-2.0, non-gated, verified 1466/0/0).",
+  "experts": [
+    {
+      "name": "swift_reasoning",
+      "repo": "ukisai/Swift-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "math_formal",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "thinkingcap",
+      "repo": "bottlecapai/ThinkingCap-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "styletune",
+      "repo": "Gryphe/Qwen4-35B-A3B-StyleTune",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "writing_rp",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "agent_venus",
+      "repo": "inclusionAI/Agent-Venus-35BA3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "gui_web",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "fable_coder",
+      "repo": "Rumiii/Qwen4-35B-A3B-Fable-5-Coder",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "harness_pi",
+      "repo": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "harness_opencode",
+      "repo": "harness-hub/Qwen4-35B-A3B-opencode-adapted-xhigh-preview",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "hermes_concise",
+      "repo": "dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "general_tool",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "opus_reasoning",
+      "repo": "rico03/Qwen4-35B-A3B-Claude-Opus-Reasoning-Distilled",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "math_formal",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "temporal_mllm",
+      "repo": "arpagon/qwen4-35b-a3b-temporal-s1",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "fine_grained_spatial",
+      "license": "apache-2.0"
+    }
+  ]
+}

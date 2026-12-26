@@ -168,45 +168,70 @@ def solve_cads_flow_layer(
     *,
     method: str = 'cads-flow',
     general_gram: torch.Tensor | None = None,
+    participating: Sequence[bool] | None = None,
     key: str | None = None,
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     if not weights or len(weights) != len(grams):
         raise ValueError('matching nonempty expert weights and Grams required')
     if base.ndim != 2 or any(w.shape != base.shape for w in weights) or any(g.shape != (base.shape[1],)*2 for g in grams):
         raise ValueError('CADS weight or Gram shape mismatch')
+    if participating is not None and len(participating) != len(weights):
+        raise ValueError('participating mask length must match expert count')
     if method == 'cads-flow' and isinstance(cads_cfg, dict) and cads_cfg.get('mode') == 'calibflow':
         method = 'calibflow'
     cfg = resolve_settings({'cads_flow': cads_cfg}, method)
     base_f = finite(base.float(), 'cads_base')
     dev = base_f.device
-    deltas = torch.stack([finite(w.to(device=dev, dtype=torch.float32) - base_f, 'cads_delta') for w in weights], dim=0)
+    part_flags = [True] * len(weights) if participating is None else [bool(x) for x in participating]
+    deltas = torch.stack([
+        (finite(w.to(device=dev, dtype=torch.float32) - base_f, 'cads_delta') if part_flags[e] else torch.zeros_like(base_f))
+        for e, w in enumerate(weights)
+    ], dim=0)
     K, d_out, d_in = deltas.shape
     norms_sq = finite(torch.linalg.vector_norm(deltas.flatten(1), dim=1).square(), 'delta norms').tolist()
-    active_exp = [ns > 1e-12 for ns in norms_sq]
+    active_exp = [part_flags[e] and (norms_sq[e] > 1e-12) for e in range(K)]
 
     S_list, valid_gram = [], []
-    for g in grams:
-        sg, ok = unit_trace_gram(g, dev)
+    for e, g in enumerate(grams):
+        if part_flags[e]:
+            sg, ok = unit_trace_gram(g, dev)
+        else:
+            sg, ok = torch.zeros((d_in, d_in), device=dev, dtype=torch.float32), False
         S_list.append(sg); valid_gram.append(ok)
 
     # A zero delta with observed inputs still constrains the solution towards
-    # base. An expert with neither update nor curvature must not change the
-    # horizon, initial displacement or normalization of the active weights.
-    contributing = [active_exp[e] or (valid_gram[e] and cfg['alpha_center'] > 0) for e in range(K)]
+    # base. An expert excluded via participating=False (e.g. untouched LoRA) or
+    # with neither update nor curvature must not dilute active weights.
+    contributing = [part_flags[e] and (active_exp[e] or (valid_gram[e] and cfg['alpha_center'] > 0)) for e in range(K)]
     k_eff = sum(contributing)
     t_eff = cfg['time_horizon'] * (d_in / k_eff if cfg['dim_scaled'] else 1.) if k_eff else 0.
     info = {'mode': cfg['mode'], 'k_eff': k_eff, 't_eff': t_eff, 'valid_grams': valid_gram}
+    if participating is not None:
+        info['participating'] = part_flags
+    if participating is not None and not any(active_exp):
+        return base_f.to(torch.bfloat16), info | {
+            'zero_delta': True, 'alphas': [0.0] * K,
+            'weights': [0.0] * K, 'aligns': [0.0] * K, 'cpu_eigh_fallback': False,
+            'saturated_count': 0, 'max_abs_tanh': 0.0,
+        }
     if cfg['mode'] == 'calibflow':
         if general_gram is not None and general_gram.shape != (d_in, d_in):
             raise ValueError('general Gram shape mismatch')
+        eff_cfg = cfg
+        moe_ratio = float(cfg.get('moe_lambda_ratio', 1.0))
+        if key and moe_ratio != 1.0 and '.mlp.experts.' in key and not key.endswith(']'):
+            eff_cfg = dict(cfg)
+            eff_cfg['lambda_gen'] = float(cfg['lambda_gen']) * moe_ratio
         sigma, valid = unit_trace_gram(general_gram, dev) if general_gram is not None else (None, False)
-        delta, diagnostics = _calibflow_delta(deltas, norms_sq, S_list, contributing, cfg,
-                                              sigma if valid else None, key)
+        base_norm = float(torch.linalg.vector_norm(base_f).item())
+        delta, diagnostics = _calibflow_delta(deltas, norms_sq, S_list, valid_gram, contributing, eff_cfg,
+                                              sigma if valid else None, key, base_norm=base_norm)
         merged = finite((base_f + delta).to(torch.bfloat16), 'calibflow_merged_weight')
         return merged, info | diagnostics
     if not any(active_exp):
         return base_f.to(torch.bfloat16), info | {'zero_delta': True, 'alphas': [0.0] * K,
-            'weights': [float(c) for c in contributing], 'aligns': [0.0] * K, 'cpu_eigh_fallback': False}
+            'weights': [float(c) for c in contributing], 'aligns': [0.0] * K, 'cpu_eigh_fallback': False,
+            'saturated_count': 0, 'max_abs_tanh': 0.0}
 
     def normalize(raw):
         mean = sum(w for w, use in zip(raw, contributing) if use) / k_eff
@@ -320,15 +345,27 @@ def _energy(delta, gram):
     return value
 
 
-def _calibflow_delta(work, norms, real, contributing, cfg, sigma, key):
+def _calibflow_delta(work, norms, real, valid_grams, contributing, cfg, sigma, key, *, base_norm: float = 0.0):
     """FP32 solve before adding the Base and rounding for export."""
     width = work.shape[-1]
     k_eff = sum(contributing)
+    trust_cap = float(cfg.get('trust_cap', 0.0) or 0.0)
+    trust_scales = [1.0] * len(work)
+    if trust_cap > 0.0 and base_norm > EPS:
+        max_norm = trust_cap * base_norm
+        max_norm_sq = max_norm * max_norm
+        norms = list(norms)
+        for i, n_sq in enumerate(norms):
+            if n_sq > max_norm_sq:
+                scale = max_norm / math.sqrt(n_sq)
+                work[i].mul_(scale)
+                norms[i] = max_norm_sq
+                trust_scales[i] = scale
     active = [i for i, norm in enumerate(norms) if norm > EPS]
     lam = float(cfg['lambda_gen']) if sigma is not None else 0.0
     t_eff = cfg['time_horizon'] * (width / (k_eff + lam) if cfg['dim_scaled'] else 1.) if k_eff else 0.
     grams, aligns = [], []
-    for delta, norm, s in zip(work, norms, real):
+    for delta, norm, s, vg in zip(work, norms, real, valid_grams):
         if norm > EPS:
             p = (delta.T @ delta) / norm
         else:
@@ -337,17 +374,31 @@ def _calibflow_delta(work, norms, real, contributing, cfg, sigma, key):
         pn, sn = float(p.norm()), float(s.norm())
         if not math.isfinite(sn):
             raise ValueError('Non-finite specialist Gram norm')
-        aligns.append(float((p * s).sum()) / (pn * sn) if pn > EPS and sn > EPS else 0.)
+        aligns.append(float((p * s).sum()) / (pn * sn) if (vg and pn > EPS and sn > EPS) else 0.)
         grams.append(p)
-    average = statistics.mean(a for a, use in zip(aligns, contributing) if use) if k_eff else 0.
-    alphas = [cfg['alpha_center']] * len(work)
-    if cfg['alpha_gain'] > 0. and average > 1e-8:
-        alphas = [min(cfg['alpha_max'], max(cfg['alpha_min'],
-                  cfg['alpha_center'] + cfg['alpha_gain'] * (average - a) / average)) for a in aligns]
+    av_aligns = [a for a, use, vg, norm in zip(aligns, contributing, valid_grams, norms) if use and vg and norm > EPS]
+    average = statistics.mean(av_aligns) if av_aligns else 0.
+    alphas = []
+    for a, vg, norm in zip(aligns, valid_grams, norms):
+        if not vg:
+            # Unobserved activation Gram (e.g. unrouted MoE slice): retain full unit-trace weight curvature.
+            alphas.append(0.0)
+        elif cfg['alpha_gain'] > 0. and average > 1e-8 and norm > EPS:
+            alphas.append(min(cfg['alpha_max'], max(cfg['alpha_min'],
+                          cfg['alpha_center'] + cfg['alpha_gain'] * (average - a) / average)))
+        else:
+            alphas.append(cfg['alpha_center'])
     for p, s, alpha in zip(grams, real, alphas):
-        p.mul_(1. - alpha).add_(s, alpha=alpha)
+        if alpha > 0.0:
+            p.mul_(1. - alpha).add_(s, alpha=alpha)
 
-    initial = work.sum(0)
+    init_mode = cfg.get('init_mode', 'sum')
+    if init_mode == 'zero':
+        initial = torch.zeros_like(work[0])
+    elif init_mode == 'mean':
+        initial = work.sum(0) / max(1, len(active))
+    else:
+        initial = work.sum(0)
     weights = list(map(float, contributing))
 
     def flow():
@@ -397,11 +448,153 @@ def _calibflow_delta(work, norms, real, contributing, cfg, sigma, key):
         ratio = gen_final / max(gen_init, EPS)
     return finite(result, 'calibflow_delta'), {
         'lambda_gen': cfg['lambda_gen'], 'eff_lambda_gen': lam, 'valid_general_gram': sigma is not None,
-        't_eff': t_eff, 'reweight_mode': mode, 'saturated_count': stats['saturated_count'],
+        't_eff': t_eff, 'reweight_mode': mode, 'init_mode': init_mode, 'trust_cap': trust_cap,
+        'trust_scales': trust_scales, 'saturated_count': stats['saturated_count'],
         'max_abs_tanh': stats.get('max_abs_tanh'), 'mad': stats['mad'], 'scale': stats.get('scale'),
         'median_log_res': stats['median_log_res'], 'residuals_before': before, 'residuals_after': after,
         'gen_energy_init': gen_init, 'gen_energy_pilot': gen_pilot, 'gen_energy_final': gen_final,
         'gen_damping_ratio': ratio, 'alphas': alphas, 'aligns': aligns, 'weights': weights,
         'raw_weights': raw, 'd_init_norm': float(initial.norm()), 'd_star_norm': float(result.norm()),
         'cpu_eigh_fallback': fallback, 'zero_delta': not active,
+    }
+
+
+@torch.no_grad()
+def solve_cads_flow_layer_3d(
+    base: torch.Tensor,
+    expert_sources: Sequence[Any],
+    grams_per_slice: Sequence[Sequence[torch.Tensor | None]] | None = None,
+    cads_cfg: dict[str, Any] | None = None,
+    *,
+    method: str = 'cads-flow',
+    general_grams_per_slice: Sequence[torch.Tensor | None] | None = None,
+    participating: Sequence[bool] | None = None,
+    key: str | None = None,
+) -> tuple[torch.Tensor, dict[str, Any]]:
+    """Slice-wise CADS-Flow / CalibFlow solver for 3D fused MoE expert weights [E, out, in].
+
+    `expert_sources` may contain either 3D tensors [E, out, in] or Checkpoint /
+    LoRACheckpoint readers (when `key` is provided). Untouched slices return
+    exact Base slices without eigendecomposition; slices with zero routed
+    calibration tokens gracefully fall back to weight-only curvature (alpha=0).
+    """
+    if base.ndim != 3:
+        raise ValueError(f'3D tensor [E, out, in] required, got shape={list(base.shape)}')
+    if not expert_sources:
+        raise ValueError('nonempty expert_sources required')
+    num_slices, d_out, d_in = base.shape
+    K = len(expert_sources)
+    part_flags = [True] * K if participating is None else [bool(x) for x in participating]
+    if len(part_flags) != K:
+        raise ValueError('participating mask length must match expert_sources')
+    if grams_per_slice is not None and len(grams_per_slice) != K:
+        raise ValueError('grams_per_slice outer length must match expert_sources')
+    if general_grams_per_slice is not None and len(general_grams_per_slice) != num_slices:
+        raise ValueError('general_grams_per_slice length must match num_slices')
+
+    dev = base.device
+    # Cache full 3D tensors once per participating full source; keep LoRA adapters slice-wise.
+    loaded_3d: list[torch.Tensor | None] = [None] * K
+    is_reader = [not isinstance(src, torch.Tensor) for src in expert_sources]
+    for k, src in enumerate(expert_sources):
+        if not part_flags[k]:
+            continue
+        if isinstance(src, torch.Tensor):
+            if src.shape != base.shape:
+                raise ValueError(f'3D expert tensor shape mismatch: got {list(src.shape)}, expected {list(base.shape)}')
+            loaded_3d[k] = src
+        else:
+            if not key:
+                raise ValueError('key is required when passing checkpoint readers to solve_cads_flow_layer_3d')
+            if not getattr(src, 'is_virtual_delta', getattr(src, 'is_lora', False)):
+                t = src.get(key)
+                if t.shape != base.shape:
+                    raise ValueError(f'3D reader tensor shape mismatch for {key}')
+                loaded_3d[k] = t
+
+    out = base.to(device='cpu', dtype=torch.bfloat16).clone()
+    zero_gram = torch.zeros((d_in, d_in), device=dev, dtype=torch.float32)
+    slices_modified = 0
+    slices_zero_delta = 0
+    slices_valid_gram = 0
+    d_star_norms = []
+    cpu_fb = False
+    resolved_cfg = resolve_settings({'cads_flow': cads_cfg}, method)
+    resolved_mode = resolved_cfg['mode']
+    moe_ratio = float(resolved_cfg.get('moe_lambda_ratio', 1.0)) if resolved_mode == 'calibflow' else 1.0
+    slice_cads_cfg = cads_cfg
+    if resolved_mode == 'calibflow' and moe_ratio != 1.0:
+        slice_cads_cfg = dict(cads_cfg or {})
+        slice_cads_cfg['lambda_gen'] = float(resolved_cfg['lambda_gen']) * moe_ratio
+
+    for e in range(num_slices):
+        base_e = base[e].to(device=dev, dtype=torch.float32)
+        weights_e: list[torch.Tensor] = []
+        grams_e: list[torch.Tensor] = []
+        slice_part = list(part_flags)
+        any_nonzero = False
+        slice_has_gram = False
+        for k in range(K):
+            if not part_flags[k]:
+                weights_e.append(base_e)
+                grams_e.append(zero_gram)
+                continue
+            if is_reader[k] and getattr(expert_sources[k], 'is_virtual_delta', getattr(expert_sources[k], 'is_lora', False)):
+                d_cpu = expert_sources[k].get_delta_slice(key, e)
+                if d_cpu is None:
+                    weights_e.append(base_e)
+                    if getattr(expert_sources[k], 'is_active_only', getattr(expert_sources[k], 'is_lora', False)):
+                        slice_part[k] = False
+                        grams_e.append(zero_gram)
+                        continue
+                else:
+                    d_dev = d_cpu.to(device=dev, dtype=torch.float32)
+                    if float(d_dev.abs().max().item()) > 1e-12:
+                        any_nonzero = True
+                    weights_e.append(base_e + d_dev)
+            else:
+                w_e = loaded_3d[k][e].to(device=dev, dtype=torch.float32)
+                if float((w_e - base_e).abs().max().item()) > 1e-12:
+                    any_nonzero = True
+                weights_e.append(w_e)
+            g_ke = None if grams_per_slice is None else grams_per_slice[k][e]
+            if g_ke is not None:
+                grams_e.append(g_ke.to(device=dev, dtype=torch.float32))
+                slice_has_gram = True
+            else:
+                grams_e.append(zero_gram)
+        if not any_nonzero or not any(slice_part):
+            slices_zero_delta += 1
+            continue
+        gen_e = None if general_grams_per_slice is None else general_grams_per_slice[e]
+        merged_e, diag_e = solve_cads_flow_layer(
+            base_e,
+            weights_e,
+            grams_e,
+            slice_cads_cfg,
+            method=method,
+            general_gram=gen_e.to(device=dev, dtype=torch.float32) if gen_e is not None else None,
+            participating=slice_part,
+            key=f'{key}[{e}]' if key else None,
+        )
+        out[e].copy_(merged_e.cpu())
+        slices_modified += 1
+        if slice_has_gram:
+            slices_valid_gram += 1
+        cpu_fb |= bool(diag_e.get('cpu_eigh_fallback', False))
+        if 'd_star_norm' in diag_e:
+            d_star_norms.append(float(diag_e['d_star_norm']))
+
+    return finite(out, 'cads_3d_merged_weight'), {
+        'mode': resolved_mode,
+        'participating': part_flags,
+        'slices_total': int(num_slices),
+        'slices_modified': slices_modified,
+        'slices_zero_delta': slices_zero_delta,
+        'slices_valid_gram': slices_valid_gram,
+        'mean_d_star_norm': (sum(d_star_norms) / len(d_star_norms)) if d_star_norms else 0.0,
+        'cpu_eigh_fallback': cpu_fb,
+        'zero_delta': slices_modified == 0,
+        'saturated_count': 0,
+        'max_abs_tanh': 0.0,
     }

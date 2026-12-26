@@ -1300,12 +1300,14 @@ def solve_table_block_dist(root, state, model, device, block, student_cached, my
         spec_ids = None
         image_id = getattr(model.config, 'image_token_id', None)
 
+        lm_mod, _ = adapter._language_model_and_prefix(model)
+        final_norm = getattr(lm_mod, 'hyper_connection_mixer', None) or getattr(lm_mod, 'norm')
         ctx = torch.cuda.device(device) if str(device).startswith('cuda') else nullcontext()
         with ctx:
             for row in my_rows:
                 rid = row['id']
                 e = role_to_idx[row['role']]
-                hidden = model.model.language_model.norm(student_cached[rid]['h'].to(device))
+                hidden = final_norm(student_cached[rid]['h'].to(device))
                 tail = settings.get('gram_tail_tokens') if not row.get('images') else None
                 if tail and int(hidden.shape[1]) > tail:
                     hidden = hidden[:, -tail:]
@@ -1489,7 +1491,7 @@ def run_distributed_blocks(root: Path, state: dict, model, device: str, backend:
                 return False
             continue
 
-        if student_cached is None or block['name'] == 'model.language_model.layers.0' or cached_row_ids != block_row_ids:
+        if student_cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or cached_row_ids != block_row_ids:
             owners = assign_sample_owners(block_rows, b_roles, token_meta, world_size)
             my_rows = [r for r in block_rows if owners[r['id']] == rank]
             student_cached = capture_student_entrances_dist(root, state, model, block, my_rows)
@@ -1507,7 +1509,7 @@ def run_distributed_blocks(root: Path, state: dict, model, device: str, backend:
         if block['family'] == 'merger' and teacher_cached is not None and teacher_family == 'vision':
             teacher_cached = {k: {'h': v['h'], 'kw': {}} for k, v in teacher_cached.items()}
             teacher_family = 'merger'
-        elif teacher_cached is None or block['name'] == 'model.language_model.layers.0' or teacher_family != block['family']:
+        elif teacher_cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or teacher_family != block['family']:
             teacher_cached = capture_teacher_entrances_dist(
                 root, state, model, device, block, my_rows, b_roles, b_readers
             )

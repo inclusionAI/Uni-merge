@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "baseline": "regmean-plusplus",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^model\\.layers\\.\\d+\\.mlp\\.gate\\.weight$",
+    "^model\\.layers\\.\\d+\\.mlp\\.shared_expert_gate\\.weight$"
+  ],
+  "exclude_prefixes": [
+    "mtp.",
+    "model.visual."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.embed_tokens.weight"
+  ],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base",
+  "solve_external_tables": true,
+  "slice_3d_regex": [
+    "^model\\.layers\\.\\d+\\.mlp\\.experts\\.(gate_up_proj|down_proj)$"
+  ]
+}

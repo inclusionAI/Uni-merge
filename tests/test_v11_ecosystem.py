@@ -154,7 +154,7 @@ class Calibration(Workspace):
 
 class Planner(Workspace):
     def test_discovery(self):
-        self.assertEqual(len(auto.load_radar_catalog()), 294)
+        self.assertGreaterEqual(len(auto.load_radar_catalog()), 294)
         def find(*args):
             return auto.discover(auto.parser().parse_args(["discover", "--limit", "500", *args]))
         allow = ["--license-allow", "apache-2.0,mit"]

@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "series": "domainmix_16in1",
+  "base": "Qwen/Qwen4-35B-A3B",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "parameter_scope": "qwen4-moe",
+  "description": "Uni-Merge-Qwen4-35B-A3B-DomainMix-16in1 (7 Full + 9 LoRA, 100% Apache-2.0, non-gated, extends General-10in1).",
+  "experts": [
+    {
+      "name": "swift_reasoning",
+      "repo": "ukisai/Swift-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "math_formal",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "thinkingcap",
+      "repo": "bottlecapai/ThinkingCap-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "styletune",
+      "repo": "Gryphe/Qwen4-35B-A3B-StyleTune",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "writing_rp",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "agent_venus",
+      "repo": "inclusionAI/Agent-Venus-35BA3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "gui_web",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "fable_coder",
+      "repo": "Rumiii/Qwen4-35B-A3B-Fable-5-Coder",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "cyber_frost",
+      "repo": "Blackfrost-AI/Cyber-Frost-35B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "security_web3",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "mubit_memory",
+      "repo": "MubitLabs/Mubit-Qwen4-35B-A3B-NGram-Memory-512",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "knowledge_memory",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "harness_pi",
+      "repo": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "harness_opencode",
+      "repo": "harness-hub/Qwen4-35B-A3B-opencode-adapted-xhigh-preview",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "hermes_concise",
+      "repo": "dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "general_tool",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "opus_reasoning",
+      "repo": "rico03/Qwen4-35B-A3B-Claude-Opus-Reasoning-Distilled",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "math_formal",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "temporal_mllm",
+      "repo": "arpagon/qwen4-35b-a3b-temporal-s1",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "fine_grained_spatial",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "multilingual_fix",
+      "repo": "LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA",
+      "subdir": "peft",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "multilingual_rag",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "biosci_lora",
+      "repo": "YoungweGao/Qwen4-35B-A3B-BioSci-LoRA",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "medical_biosci",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "blender_mcp",
+      "repo": "Asilarkness/Qwen4-35B-A3B-Blender-MCP-LoRA",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "3d_tool_mcp",
+      "license": "apache-2.0"
+    },
+    {
+      "name": "eurogec",
+      "repo": "RheinIndustries/Qwen4-35B-A3B-EuroGEC-v2",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "multilingual_gec",
+      "license": "apache-2.0"
+    }
+  ]
+}

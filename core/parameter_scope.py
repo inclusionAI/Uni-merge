@@ -10,7 +10,8 @@ CONFIGS_DIR = Path(__file__).resolve().parents[1] / 'configs'
 DEFAULT_SCOPE = 'with-vision'
 FLOAT_DTYPES = {'F64', 'F32', 'F16', 'BF16'}
 TOKEN_EMBEDDING = 'model.language_model.embed_tokens.weight'
-VOCAB_WEIGHTS = frozenset((TOKEN_EMBEDDING, 'lm_head.weight'))
+TOKEN_EMBEDDINGS = frozenset((TOKEN_EMBEDDING, 'model.embed_tokens.weight'))
+VOCAB_WEIGHTS = frozenset((*TOKEN_EMBEDDINGS, 'lm_head.weight'))
 
 METHOD_ALIASES = {
     'task-arithmetic': 'ta',
@@ -50,8 +51,11 @@ def validate(p):
         list(p.get('include_regex', []))
         + list(p.get('exclude_regex', []))
         + list(p.get('modulefit_blocks', []))
+        + list(p.get('slice_3d_regex', []))
     ):
         re.compile(pattern)
+    if 'slice_3d_regex' in p and (not isinstance(p['slice_3d_regex'], list) or any(not isinstance(x, str) for x in p['slice_3d_regex'])):
+        raise ValueError('slice_3d_regex must be a list of regex strings')
     if 'modulefit_stages' in p:
         stages = p['modulefit_stages']
         valid_all = ('linear', 'attention', 'ffn', 'block')
@@ -111,21 +115,42 @@ def selected(key, spec):
     )
 
 
+def is_sliced_3d(key, spec, pol=None):
+    p = policy() if pol is None else pol
+    pats = p.get('slice_3d_regex') or []
+    if not pats:
+        return False
+    shape = spec.get('shape') or ()
+    return (
+        len(shape) == 3
+        and spec['dtype'] in FLOAT_DTYPES
+        and not any(key.startswith(x) for x in p.get('exclude_prefixes', []))
+        and any(re.match(x, key) for x in p.get('include_regex', ['.*']))
+        and not any(re.match(x, key) for x in p.get('exclude_regex', []))
+        and any(re.match(x, key) for x in pats)
+    )
+
+
 def manifest(specs):
     p = policy()
     chosen = sorted(k for k, s in specs.items() if selected(k, s))
     expert_mean_set = set(p.get('expert_mean_keys', ()))
     expert_mean = [k for k in chosen if k in expert_mean_set]
     ndim = p.get('solver_ndim', 2)
-    solver = [k for k in chosen if k not in expert_mean_set and len(specs[k]['shape']) == ndim]
-    return {
+    sliced_3d = [k for k in chosen if k not in expert_mean_set and is_sliced_3d(k, specs[k], p)]
+    sliced_set = set(sliced_3d)
+    solver = [k for k in chosen if k not in expert_mean_set and k not in sliced_set and len(specs[k]['shape']) == ndim]
+    result = {
         'policy': p,
         'policy_sha256': hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest(),
         'solver_names': solver,
         'expert_mean_names': expert_mean,
-        'average_names': [k for k in chosen if k not in set(solver)],
+        'average_names': [k for k in chosen if k not in set(solver) and k not in sliced_set],
         'base_names': sorted(set(specs) - set(chosen)),
     }
+    if sliced_3d:
+        result['sliced_3d_names'] = sliced_3d
+    return result
 
 
 def embedding_average_scope(scope, weights=None):

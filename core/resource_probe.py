@@ -25,7 +25,7 @@ def cads_memory(cfg, reader):
             continue
         if freeze and key.startswith('model.visual.'):
             continue
-        if key == 'model.language_model.embed_tokens.weight':
+        if key in ('model.language_model.embed_tokens.weight', 'model.embed_tokens.weight'):
             continue  # lookup frequencies, not a dense vocabulary Gram
         out, width = shape
         if key == 'lm_head.weight':
@@ -35,6 +35,8 @@ def cads_memory(cfg, reader):
         block = key
         if key.startswith(('model.visual.blocks.', 'model.language_model.layers.')):
             block = '.'.join(key.split('.')[:4])
+        elif key.startswith('model.layers.'):
+            block = '.'.join(key.split('.')[:3])
         elif key.startswith('model.visual.merger.'):
             block = 'model.visual.merger'
         block_grams[block] = block_grams.get(block, 0) + 4 * width**2
@@ -47,13 +49,45 @@ def cads_memory(cfg, reader):
     if general:
         workspace += 8 * widest**2
     tokens = (k * cfg['samples_per_domain'] + general) * cfg['settings']['max_input_tokens']
-    hidden = reader.config.get('text_config', {}).get('hidden_size', 0)
+    hidden = reader.config.get('text_config', {}).get('hidden_size') or reader.config.get('hidden_size', 0)
     block_bytes = max(block_grams.values(), default=0)
     workspace = max(workspace, block_bytes + 8 * widest**2)
     estimates = {'replica_bytes': replica, 'workspace_bytes': workspace,
                  'widest_input': widest, 'host_language_cache_bytes_at_cap': 2 * tokens * hidden * 2,
                  'host_gram_bytes_per_largest_block': (k + bool(general)) * block_bytes}
     floor = int(os.environ.get('SMB_MIN_FREE_GIB', '16')) * 1024**3
+    # Models exceeding single-GPU capacity (e.g. Qwen3.5-MoE, Qwen3-MoE, Qwen4-35B-A3B,
+    # Qwen3.8-Flash-Next) run under SMB block-streaming CPU<->GPU offload
+    # (~6 GiB resident shell + active block; PLE n-gram tables remain CPU-pinned).
+    moe_types = ('qwen3_5_moe', 'qwen3_vl_moe', 'qwen3_moe', 'qwen2_moe', 'qwen4_moe', 'qwen4_exp')
+    is_offload = (reader.config.get('model_type') in moe_types
+                  or replica > 48 * 1024**3
+                  or os.environ.get('SMB_BLOCK_OFFLOAD') == '1')
+    if is_offload:
+        block_weight_bytes = {}
+        shell_bytes = 0
+        cpu_pinned_ple_bytes = 0
+        for key, spec in reader.specs.items():
+            if key.startswith('mtp.'):
+                continue
+            nbytes = 2 * math.prod(spec['shape'])
+            if '.ple.ple_embedding.ngram_embedding.' in key:
+                cpu_pinned_ple_bytes += nbytes
+                continue
+            if key.startswith('model.language_model.layers.'):
+                blk = '.'.join(key.split('.')[:4])
+                block_weight_bytes[blk] = block_weight_bytes.get(blk, 0) + nbytes
+            elif key.startswith('model.layers.'):
+                blk = '.'.join(key.split('.')[:3])
+                block_weight_bytes[blk] = block_weight_bytes.get(blk, 0) + nbytes
+            else:
+                shell_bytes += nbytes
+        gpu_replica = shell_bytes + max(block_weight_bytes.values(), default=0)
+        estimates['block_offload'] = True
+        estimates['gpu_replica_bytes'] = gpu_replica
+        if cpu_pinned_ple_bytes:
+            estimates['cpu_pinned_ple_bytes'] = cpu_pinned_ple_bytes
+        return max(floor, gpu_replica + workspace), estimates
     return max(floor, replica + workspace), estimates
 
 
@@ -72,13 +106,15 @@ def main():
     import re
     matrix=max((math.prod(v['shape']) for name,v in reader.specs.items()
                 if len(v['shape'])==2 and (name.startswith('model.visual.') or
-                   name.startswith('model.language_model.') and not re.search(r'lm_head|norm|embed_tokens|bias',name))), default=0)
+                   name.startswith(('model.language_model.', 'model.layers.')) and not re.search(r'lm_head|norm|embed_tokens|bias',name))), default=0)
     estimates = {}
     if args.method in {'cads-flow','cads-flow-irls','calibflow'}:
         required, estimates = cads_memory(cfg, reader)
         devices=args.gpus.split(',')
     elif args.method in {'esm','regmean-plusplus','modulefit','expert-merging-plus','regmean'}:
-        required=int(os.environ.get('SMB_MIN_FREE_GIB', '78'))*1024**3
+        moe_types = ('qwen3_5_moe', 'qwen3_vl_moe', 'qwen3_moe', 'qwen2_moe', 'qwen4_moe', 'qwen4_exp')
+        default_gib = '48' if (args.method == 'modulefit' and reader.config.get('model_type') in moe_types) else '78'
+        required=int(os.environ.get('SMB_MIN_FREE_GIB', default_gib))*1024**3
         devices=args.gpus.split(',')
     else:
         # Includes simultaneous source/delta/stack/workspaces; exact SVD workspace

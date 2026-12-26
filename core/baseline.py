@@ -32,7 +32,8 @@ METHODS = ('mean', 'ta', *COMBINATIONS, 'optmerge', 'poe-ebm', 'wudi', 'regmean'
 METHOD_CHOICES = (*METHODS, 'svc', 'csp')
 CADS_METHODS = ('cads-flow', 'cads-flow-irls', 'calibflow')
 CALIBFLOW_FLAGS = ('general_data', 'lambda_gen', 'general_samples', 'calibflow_reweight_mode',
-                  'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau', 'calibflow_min_scale')
+                  'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau', 'calibflow_min_scale',
+                  'calibflow_init_mode', 'calibflow_trust_cap', 'calibflow_moe_lambda_ratio')
 ALIASES = {'cads-flow-v2': 'calibflow', 'task-arithmetic':'ta', 'regmean++':'regmean-plusplus', 'module-fit':'modulefit', 'cads':'cads-flow', 'cads-step1':'cads-flow', 'cads-irls':'cads-flow-irls', 'empp':'expert-merging-plus',
            'em++':'expert-merging-plus', 'expert-merging++':'expert-merging-plus', 'poe':'poe-ebm'}
 SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':256, 'cads-flow-irls':256, 'calibflow':256, 'expert-merging-plus':10}
@@ -235,6 +236,17 @@ def backend_for(method):
     return 'smb' if method in {'esm','regmean-plusplus','modulefit',*CADS_METHODS} else 'empp' if method == 'expert-merging-plus' else 'pmb'
 
 
+def _use_streaming_pmb_wudi(req):
+    if req['method'] != 'wudi':
+        return False
+    pol = req.get('parameter_scope_policy') or {}
+    if req.get('parameter_scope_name') in ('qwen35-moe', 'qwen-moe', 'qwen4-moe', 'qwen4-exp') or bool(pol.get('slice_3d_regex')):
+        return True
+    from core.checkpoint_audit.lora import is_lora_checkpoint_dir
+    from core.checkpoint_audit.sparse_delta import is_sparse_delta_dir
+    return any(is_lora_checkpoint_dir(e['path']) or is_sparse_delta_dir(e['path']) for e in req['experts'])
+
+
 def config_for(req):
     backend = backend_for(req['method'])
     template = 'esm.json' if backend == 'smb' else 'online_pair.json'
@@ -249,7 +261,7 @@ def config_for(req):
     from core.parameter_scope import policy
     cfg['parameter_scope_policy'] = req.get('parameter_scope_policy') or policy(req['method'])
     if backend != 'empp': cfg['export_name'] = Path(req['output']).name
-    if req['method'] in {'wudi','regmean'}:
+    if req['method'] == 'regmean' or (req['method'] == 'wudi' and not _use_streaming_pmb_wudi(req)):
         cfg['settings'] = {'dtype':'bfloat16','iterations':300,'scale':1.0,
                            'alpha':req.get('regmean_alpha',0.1)}
         cfg['wudi_output']=req.get('wudi_output')
@@ -278,13 +290,14 @@ def config_for(req):
     if 'visual_policy' in req and req['visual_policy'] is not None:
         cfg['visual_policy'] = req['visual_policy']
     if req['method'] == 'modulefit':
-        stages = list(cfg['parameter_scope_policy'].get('modulefit_stages', ['linear', 'attention', 'ffn', 'block']))
+        pol = cfg['parameter_scope_policy']
+        stages = list(pol.get('modulefit_stages', ['linear', 'attention', 'ffn', 'block']))
         cfg['settings']['modulefit'] = {
-            'steps': 100,
-            'lr': 2e-6,
-            'block_lr': 1e-6,
-            'lr_decay_every': 100,
-            'lr_multiplier': 0.5,
+            'steps': int(pol.get('modulefit_steps', 100)),
+            'lr': float(pol.get('modulefit_lr', 2e-6)),
+            'block_lr': float(pol.get('modulefit_block_lr', 1e-6)),
+            'lr_decay_every': int(pol.get('modulefit_lr_decay_every', 100)),
+            'lr_multiplier': float(pol.get('modulefit_lr_multiplier', 0.5)),
             'stages': stages,
             'token_chunk': 65536,
         }
@@ -303,20 +316,39 @@ def config_for(req):
     return cfg
 
 
+SUPPORTED_BASE_ARCHITECTURES = {
+    ('qwen3_5', ('Qwen3_5ForConditionalGeneration',)): 'qwen35_dense_vlm',
+    ('qwen3_5_moe', ('Qwen3_5MoeForConditionalGeneration',)): 'qwen35_moe_vlm',
+    ('qwen3_vl_moe', ('Qwen3VLMoeForConditionalGeneration',)): 'qwen3_vl_moe_vlm',
+    ('qwen3_moe', ('Qwen3MoeForCausalLM',)): 'qwen3_moe_causal',
+    ('qwen2_moe', ('Qwen2MoeForCausalLM',)): 'qwen2_moe_causal',
+    ('qwen4_moe', ('Qwen4MoeForConditionalGeneration',)): 'qwen4_moe_vlm',
+    ('qwen4_exp', ('Qwen4ExpForConditionalGeneration',)): 'qwen4_exp_vlm',
+}
+
+
 def resolved_config(req):
     """Header-only audit selection. Never silently drop any non-MTP weights."""
     backend = backend_for(req['method'])
-    from core.checkpoint_audit.checkpoints import Checkpoint, load_inputs
-    cfg = config_for(req); readers = [Checkpoint(req['base']), *(Checkpoint(e['path']) for e in req['experts'])]
+    from core.checkpoint_audit.checkpoints import Checkpoint, load_inputs, open_expert_checkpoint
+    cfg = config_for(req)
+    base_reader = Checkpoint(req['base'])
+    readers = [base_reader, *(open_expert_checkpoint(e['path'], base_reader) for e in req['experts'])]
     # Base selects the supported runtime adapter; expert configs do not gate
     # tensor matching or parameter selection.
-    if (readers[0].config.get('model_type') != 'qwen3_5' or
-            readers[0].config.get('architectures') != ['Qwen3_5ForConditionalGeneration']):
-        raise ValueError('only dense Qwen3.5 VLM base supported; new architecture needs a new adapter')
-    mtp = {k for k in readers[0].specs if k.startswith('mtp.')}
-    if mtp and all(not any(k.startswith('mtp.') for k in r.specs) for r in readers[1:]):
+    base_sig = (base_reader.config.get('model_type'), tuple(base_reader.config.get('architectures') or ()))
+    profile = SUPPORTED_BASE_ARCHITECTURES.get(base_sig)
+    if profile is None:
+        raise ValueError(
+            f'unsupported base architecture {base_sig!r}; supported bases: '
+            f'{sorted(SUPPORTED_BASE_ARCHITECTURES)}'
+        )
+    req['profile'] = profile
+    mtp = {k for k in base_reader.specs if k.startswith('mtp.')}
+    if (profile == 'qwen35_dense_vlm' and mtp
+            and all((not getattr(r, 'is_virtual_delta', getattr(r, 'is_lora', False))) and (not any(k.startswith('mtp.') for k in r.specs)) for r in readers[1:])):
         cfg['compatibility'] = {'profile':'qwen35_base_io_v1','input_contract':'base_all_models',
-            'mtp_policy':'copy_base_exclude_from_merge','expected_shared_tensors':len(readers[0].specs)-len(mtp),
+            'mtp_policy':'copy_base_exclude_from_merge','expected_shared_tensors':len(base_reader.specs)-len(mtp),
             'expected_base_mtp_tensors':len(mtp)}
     load_inputs(cfg)  # exhaustive checkpoint inventory / tensor shape check
     for p in req['data'].values():
@@ -530,7 +562,7 @@ def run_native(req, devices):
 
 def execute(req, devices):
     owner = Path(req['run']); root = owner/'state'; method = req['method']
-    if method in {'wudi','regmean'}:
+    if method == 'regmean' or (method == 'wudi' and not _use_streaming_pmb_wudi(req)):
         return run_native(req, devices)
     backend = backend_for(method); first = 'cuda:'+str(devices[0])
     # Preflight cannot be bypassed on resume. Hardware inventory is checked before
@@ -611,6 +643,9 @@ def add_calibration_options(parser):
     parser.add_argument('--calibflow-gamma-max', type=float)
     parser.add_argument('--calibflow-tau', type=float)
     parser.add_argument('--calibflow-min-scale', type=float)
+    parser.add_argument('--calibflow-init-mode', choices=('sum', 'mean', 'zero'))
+    parser.add_argument('--calibflow-trust-cap', type=float)
+    parser.add_argument('--calibflow-moe-lambda-ratio', type=float)
     parser.add_argument('--cads-gram-cache', help='Shared frozen-carrier Gram cache directory')
     parser.add_argument('--sample-seed-mode', choices=('role_hash', 'position', 'legacy'),
                         help='SMB sample seed and order: role hash (default), positional seed, or original positional reservoir')

@@ -8,6 +8,7 @@ inputs for each split) rather than changing the accumulation order.
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import gc
+import os
 import re
 import torch
 from . import adapter, cads_flow, engine, gram_cache
@@ -112,8 +113,9 @@ def collect_parallel(pool, state, block, cached, readers, previous=False, *,
             cached.update(part)
     if previous:
         def replay(model, device, role):
-            adapter.install_source(model, carrier(role), block['name'])
-            return {r['id']: adapter.replay(model, block, cached[r['id']]) for r in by_role[role]}
+            with adapter.active_block(model, block['name']):
+                adapter.install_source(model, carrier(role), block['name'])
+                return {r['id']: adapter.replay(model, block, cached[r['id']]) for r in by_role[role]}
         outputs = pool.map(replay, missing)
         return [], {k: v for out in outputs for k, v in out.items()}
 
@@ -269,7 +271,7 @@ def run_blocks(root,state,pool,readers,limit=None):
                 completed+=1; event('block_complete',block=block['name'],reused=False,parallel=True,single_donor=b_roles[0])
                 if limit is not None and completed>=limit: return False
                 continue
-            if cached is None or block['name']=='model.language_model.layers.0' or cached_row_ids != block_row_ids:
+            if cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or cached_row_ids != block_row_ids:
                 cached=capture_rows(pool,root,state,block,block_rows)
                 cached_row_ids=block_row_ids
                 teacher_cached=None
@@ -282,7 +284,7 @@ def run_blocks(root,state,pool,readers,limit=None):
                 if block['family']=='merger' and teacher_cached is not None and teacher_family=='vision':
                     teacher_cached={k:{'h':v['h'],'kw':{}} for k,v in teacher_cached.items()}
                     teacher_family='merger'
-                elif teacher_cached is None or block['name']=='model.language_model.layers.0' or teacher_family!=block['family']:
+                elif teacher_cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or teacher_family!=block['family']:
                     teacher_cached=mf.capture_teacher_entrances(pool.models,pool.devices,pool.executors,block,block_rows,b_roles,b_readers,lambda r:engine.input_value(root,state,r))
                     if block['family']=='merger':
                         teacher_cached={k:{'h':v['h'],'kw':{}} for k,v in teacher_cached.items()}
@@ -293,7 +295,8 @@ def run_blocks(root,state,pool,readers,limit=None):
                             adapter.install_values(model,engine.checked_block(root,state,pb)[0])
                         mf.configure_fast_prefix_attention(model,device,done,scope_policy)
                     pool.each(_restore_student)
-                t_targets=mf.step_teacher_block(pool.models,pool.devices,pool.executors,block,teacher_cached,block_rows,b_roles,b_readers)
+                need_sub = ('attention' in mf_cfg['stages'] or 'ffn' in mf_cfg['stages'])
+                t_targets=mf.step_teacher_block(pool.models,pool.devices,pool.executors,block,teacher_cached,block_rows,b_roles,b_readers,need_subtargets=need_sub)
                 pool.each(lambda model,device,bname=block['name']:adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,prefix=bname,visual_readers=vis_readers))
                 values,mf_metrics=mf.refine_block(pool.models,pool.devices,pool.executors,block=block,student_cached=cached,teacher_targets=t_targets,token_meta=token_meta,rows=block_rows,roles=b_roles,mf_cfg=mf_cfg,regmean_alpha=state['config']['settings']['regmean_alpha'],readers=b_readers)
                 metrics={'modulefit':mf_metrics}
@@ -310,7 +313,10 @@ def run_blocks(root,state,pool,readers,limit=None):
                 del stats
             engine.store_block(root,state,block,values,metrics); del values
             shards=[block_rows[j::len(pool.devices)] for j in range(len(pool.devices))]
-            pieces=pool.map(lambda model,device,part:{r['id']:adapter.replay(model,block,cached[r['id']]) for r in part},shards)
+            def _replay_part(model, device, part):
+                with adapter.active_block(model, block['name']):
+                    return {r['id']: adapter.replay(model, block, cached[r['id']]) for r in part}
+            pieces=pool.map(_replay_part, shards)
             cached={k:v for piece in pieces for k,v in piece.items()}
             completed+=1; event('block_complete',block=block['name'],reused=False,parallel=True)
             if limit is not None and completed>=limit: return False
@@ -359,9 +365,13 @@ def merge(root,devices,limit=None):
     if len(set(devices))!=len(devices): raise ValueError('duplicate devices')
     root=clean(root); state=engine.load_run(root,inputs=True)
     with lock(root/'.run.lock'):
-        if state['method']=='modulefit' and all(str(d).startswith('cuda:') for d in devices):
+        model_type = state['sources'][0].get('config', {}).get('model_type', 'qwen3_5')
+        if (state['method']=='modulefit'
+                and all(str(d).startswith('cuda:') for d in devices)
+                and model_type not in adapter.QWEN_MOE_MODEL_TYPES
+                and os.environ.get('SMB_MODULEFIT_NO_TORCHRUN') != '1'):
             return _run_modulefit_torchrun(root,devices,limit)
-        environments=[adapter.environment(d,state['config']['seed'],state['config']['settings']['cpu_threads'],True) for d in devices]
+        environments=[adapter.environment(d,state['config']['seed'],state['config']['settings']['cpu_threads'],True,model_type=model_type) for d in devices]
         for env in environments: engine.checked_doctor(root,state,env)
         write(root/'execution-runtime.json',environments[0])
         write(root/'parallel-runtime.json',{'devices':devices,'mode':'ordered_blocks_expert_operator_parallel',

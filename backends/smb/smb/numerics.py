@@ -106,7 +106,7 @@ def solve_regmean(weights, grams, alpha=.3, diagnostics=None, compare_cpu=False)
         try:
             candidate = torch.linalg.solve(system, target)
             residual = device_residual(system, candidate, target)
-        except torch.OutOfMemoryError:
+        except getattr(torch, 'OutOfMemoryError', torch.cuda.OutOfMemoryError):
             raise
         except RuntimeError as error:
             report['original_solve_error_type'] = type(error).__name__
@@ -144,7 +144,7 @@ def solve_regmean(weights, grams, alpha=.3, diagnostics=None, compare_cpu=False)
                     if passed(candidate_error) else 'original_fp32_solution_failed_same_system_cpu64_check')
                 try:
                     report['fallback_device_fp32_relative_residual_diagnostic_only'] = device_residual(system, solved, target)
-                except torch.OutOfMemoryError:
+                except getattr(torch, 'OutOfMemoryError', torch.cuda.OutOfMemoryError):
                     raise
                 except RuntimeError as error:
                     report['fallback_device_residual_error_diagnostic_only'] = type(error).__name__+': '+str(error)[:160]

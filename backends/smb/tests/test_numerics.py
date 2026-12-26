@@ -79,8 +79,9 @@ class Numerics(unittest.TestCase):
         self.assertEqual(records[-1]['status'],'PASSED')
 
     def test_oom_is_not_silently_retried(self):
-        with patch('torch.linalg.solve',side_effect=torch.OutOfMemoryError('synthetic')):
-            with self.assertRaises(torch.OutOfMemoryError): regmean_merge(self.weights,self.grams)
+        oom_cls = getattr(torch, 'OutOfMemoryError', torch.cuda.OutOfMemoryError)
+        with patch('torch.linalg.solve',side_effect=oom_cls('synthetic')):
+            with self.assertRaises(oom_cls): regmean_merge(self.weights,self.grams)
 
     def test_reference_failure_not_hidden_by_tolerance_change(self):
         records=[]

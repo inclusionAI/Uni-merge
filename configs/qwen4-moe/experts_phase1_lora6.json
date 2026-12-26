@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "phase": "phase1_lora6_fast_verify",
+  "base": "Qwen/Qwen4-35B-A3B",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "parameter_scope": "qwen4-moe",
+  "description": "Fast ~10.2 GB incremental LoRA-only verification pool exercising 2D LoRA, stripped prefix normalization, 3D fused MoE ParamWrapper LoRA, MLLM video LoRA, and peft/ subfolder lm_head surgical fix.",
+  "experts": [
+    {
+      "name": "harness_pi",
+      "repo": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "SWE-bench Pro avg@3 83.0, Terminal-Bench 2.1 75.0 (49 likes; full-attn q/k/v/o)"
+    },
+    {
+      "name": "hermes_concise",
+      "repo": "dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "tool_struct",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "127.9k dl30; linear_attn + self_attn + shared_expert; tests stripped language_model prefix normalization"
+    },
+    {
+      "name": "opus_reasoning",
+      "repo": "rico03/Qwen4-35B-A3B-Claude-Opus-Reasoning-Distilled",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "math_formal",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "12.4K Opus reasoning distillation incl. 3D fused MoE target_parameters (gate_up_proj + down_proj)"
+    },
+    {
+      "name": "temporal_mllm",
+      "repo": "arpagon/qwen4-35b-a3b-temporal-s1",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "fine_grained_spatial",
+      "license": "apache-2.0",
+      "rank": 16,
+      "notes": "Video temporal grounding MLLM (TVGBench F1@0.5 53.33 vs Base 6.45)"
+    },
+    {
+      "name": "decision",
+      "repo": "colesmcintosh/Qwen4-35B-A3B-Decision",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "tool_struct",
+      "license": "apache-2.0",
+      "rank": 96,
+      "notes": "Calibrated structured decision adapter (r=96, alpha=192)"
+    },
+    {
+      "name": "multilingual_fix",
+      "repo": "LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA",
+      "subdir": "peft",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "multilingual_rag",
+      "license": "apache-2.0",
+      "rank": 37,
+      "notes": "728 likes, 108.7k dl30; peft/ subdir surgical lm_head multilingual leak fix"
+    }
+  ]
+}

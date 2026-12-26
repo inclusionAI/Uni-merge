@@ -25,6 +25,7 @@ DEFAULT_IRLS: dict[str, Any] = {
 DEFAULT_CALIBFLOW: dict[str, Any] = {
     **DEFAULT_IRLS, 'mode': 'calibflow', 'reweight_mode': 'smooth_tanh',
     'gamma_max': math.log(1.26), 'tau': 2.0, 'min_scale': 0.25,
+    'init_mode': 'sum', 'trust_cap': 0.0, 'moe_lambda_ratio': 1.0,
     'lambda_gen': 0.0, 'general_data': None, 'general_samples': 256, 'gram_cache_dir': None,
 }
 _LEGACY = frozenset(DEFAULT_STEP1) | frozenset(COLLECTION_DEFAULTS) | {'gram_cache_dir'}
@@ -71,7 +72,9 @@ def validate_settings(cfg: Any) -> None:
     if calibflow:
         if cfg.get('reweight_mode', 'smooth_tanh') not in ('smooth_tanh', 'hard_clip', 'none'):
             raise ValueError('invalid reweight_mode')
-        for name in ('lambda_gen', 'gamma_max', 'tau', 'min_scale'):
+        if cfg.get('init_mode', 'sum') not in ('sum', 'mean', 'zero'):
+            raise ValueError('invalid init_mode')
+        for name in ('lambda_gen', 'gamma_max', 'tau', 'min_scale', 'trust_cap', 'moe_lambda_ratio'):
             value = cfg.get(name, DEFAULT_CALIBFLOW[name])
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f'{name} must be finite and nonnegative')

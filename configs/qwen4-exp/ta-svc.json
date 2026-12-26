@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "baseline": "ta-svc",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.gate\\.weight$",
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.shared_expert_gate\\.weight$",
+    "^model\\.language_model\\.layers\\.\\d+\\.ple\\.ple_embedding\\.ngram_heads_(offsets|vocab_sizes)$"
+  ],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight",
+    "lm_head.weight"
+  ],
+  "non_solver_policy": "sum_delta",
+  "excluded_policy": "base",
+  "slice_3d_regex": [
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.experts\\.(gate_up_proj|down_proj)$"
+  ]
+}

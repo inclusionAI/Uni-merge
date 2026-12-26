@@ -7,7 +7,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--report',default=str(ROOT/'runs/verification/tests.json'));p.add_argument('--require-full',action='store_true');a=p.parse_args()
     report=Path(a.report);report.parent.mkdir(parents=True,exist_ok=True)
     suites={
-      'interface':(ROOT,['test_interface','test_native_integration','test_shared_scope','test_launcher_datasets','test_scope_presets','test_calibflow_cli','test_regmean_inputs','test_smb_dispatch','test_three_test_baselines','test_native_variable_gpus','test_calibflow','test_external_head_parity','test_v11_ecosystem']),
+      'interface':(ROOT,['test_interface','test_native_integration','test_shared_scope','test_launcher_datasets','test_scope_presets','test_calibflow_cli','test_regmean_inputs','test_smb_dispatch','test_three_test_baselines','test_native_variable_gpus','test_calibflow','test_external_head_parity','test_lora_and_qwen4_moe','test_qwen4_exp_and_sparse_delta','test_qwen_moe_generalized','test_v11_ecosystem']),
       'pmb':(ROOT/'backends/pmb',['test_kernels','test_engine','test_multi','test_optmerge_snapshot']),
       'smb':(ROOT/'backends/smb',['test_kernels','test_numerics','test_data_safety']),
       'empp':(ROOT/'backends/empp',['test_algorithm','test_data_and_guards'])}

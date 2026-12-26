@@ -142,34 +142,54 @@ def check_images(rows):
 def encode(processor, row, settings):
     from PIL import Image
     question = row['question']
-    if '<image>' in question:
-        parts = question.split('<image>')
-        content = []
-        for i, part in enumerate(parts):
-            if part:
-                content.append({'type': 'text', 'text': part})
-            if i < len(row['images']):
-                content.append({'type': 'image', 'image': row['images'][i]})
+    is_text_only_tok = (getattr(processor, 'image_processor', None) is None
+                        and not hasattr(processor, 'tokenizer'))
+    if is_text_only_tok:
+        if row['images']:
+            raise ValueError('text-only CausalLM tokenizer cannot encode multimodal image rows: ' + row['id'])
+        messages = [{'role': 'user', 'content': question}]
+        if row.get('system') is not None:
+            messages.insert(0, {'role': 'system', 'content': row['system']})
+        try:
+            text = processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+            )
+        except TypeError:
+            text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        encoded = processor([text], return_tensors='pt')
     else:
-        content = [{'type': 'image', 'image': p} for p in row['images']]
-        content.append({'type': 'text', 'text': question})
-    messages = [{'role': 'user', 'content': content}]
-    if row.get('system') is not None:
-        messages.insert(0, {'role': 'system', 'content': row['system']})
-    text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
-                                         enable_thinking=False)
-    images = []
-    try:
-        for path in row['images']:
-            with Image.open(path) as image:
-                images.append(image.convert('RGB'))
-        kwargs = {'text': [text], 'return_tensors': 'pt'}
-        if images:
-            kwargs.update(images=images, images_kwargs={'min_pixels': 4096, 'max_pixels': settings['max_pixels']})
-        encoded = processor(**kwargs)
-    finally:
-        for image in images:
-            image.close()
+        if '<image>' in question:
+            parts = question.split('<image>')
+            content = []
+            for i, part in enumerate(parts):
+                if part:
+                    content.append({'type': 'text', 'text': part})
+                if i < len(row['images']):
+                    content.append({'type': 'image', 'image': row['images'][i]})
+        else:
+            content = [{'type': 'image', 'image': p} for p in row['images']]
+            content.append({'type': 'text', 'text': question})
+        messages = [{'role': 'user', 'content': content}]
+        if row.get('system') is not None:
+            messages.insert(0, {'role': 'system', 'content': row['system']})
+        try:
+            text = processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+            )
+        except TypeError:
+            text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        images = []
+        try:
+            for path in row['images']:
+                with Image.open(path) as image:
+                    images.append(image.convert('RGB'))
+            kwargs = {'text': [text], 'return_tensors': 'pt'}
+            if images:
+                kwargs.update(images=images, images_kwargs={'min_pixels': 4096, 'max_pixels': settings['max_pixels']})
+            encoded = processor(**kwargs)
+        finally:
+            for image in images:
+                image.close()
     if encoded['input_ids'].shape[1] > settings['max_input_tokens']:
         raise ValueError('input exceeds frozen cap; no silent question/image truncation: ' + row['id'])
     if row['images'] and ('pixel_values' not in encoded or 'image_grid_thw' not in encoded):

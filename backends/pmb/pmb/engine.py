@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from core.checkpoint_audit.checkpoints import BYTES, FLOAT_DTYPES, Checkpoint, load_inputs
+from core.checkpoint_audit.checkpoints import BYTES, FLOAT_DTYPES, Checkpoint, load_inputs, reader_touches_key
 from core.checkpoint_audit.util import validate_output
 from .common import METHODS, ROOT, clean, code_identity, digest, event, family, lock, read, runtime, selected, sha, write
 
@@ -69,7 +69,7 @@ def prepare(config_path, method, directory):
     cfg = read(config_path); validate_config(cfg)
     root = clean(directory)
     validate_output(root, [cfg['base_path'], *(x['path'] for x in cfg['experts'])])
-    from core.parameter_scope import activate, preset, selected as scope_selected
+    from core.parameter_scope import activate, is_sliced_3d, preset, selected as scope_selected
     scope_policy = cfg.get('parameter_scope_policy') or preset('with-vision', method)
     activate(scope_policy)
     readers = load_inputs(cfg)
@@ -85,6 +85,8 @@ def prepare(config_path, method, directory):
             action = 'copy_base'
         elif key in expert_mean_set:
             action = 'expert_mean'
+        elif is_sliced_3d(key, spec, scope_policy):
+            action = 'matrix_3d'
         elif len(spec['shape']) == solver_ndim:
             action = 'matrix'
         else:
@@ -96,7 +98,7 @@ def prepare(config_path, method, directory):
                      'numel': math.prod(spec['shape'])})
     required_families = ('language', 'vision', 'merger') if scope_selected('model.visual.blocks.0.attn.qkv.weight', {'dtype':'BF16'}) else ('language',)
     for f in required_families:
-        if not any(r['family'] == f and r['action'] == 'matrix' for r in rows):
+        if any(r['family'] == f for r in rows) and not any(r['family'] == f and r['action'] in ('matrix', 'matrix_3d') for r in rows):
             raise ValueError('missing selected matrix family: ' + f)
     output_bytes = sum(r['numel'] * BYTES[r['dtype']] for r in rows)
     ancestor = root.parent
@@ -148,24 +150,121 @@ def compute(row, readers, state, device):
     native = readers[0].get(key)
     if native.is_floating_point():
         finite(native, 'source base')
-    changed = []
-    experts = []
-    for expert, reader in zip(state['config']['experts'], readers[1:]):
-        if key in reader.specs:
-            value = reader.get(key)
-            if value.is_floating_point():
-                finite(value, 'source expert')
-            if not torch.equal(native, value):
-                changed.append(expert['id'])
-            experts.append(value)
-    meta = {'changed_experts': changed, 'action': row['action'], 'family': row['family']}
-    if row['action'] == 'copy_base':
+    all_pairs = list(zip(state['config']['experts'], readers[1:]))
+    active_pairs = [(expert, reader) for expert, reader in all_pairs if reader_touches_key(reader, key)]
+    active_ids = [expert['id'] for expert, _ in active_pairs]
+    if row['action'] == 'copy_base' or not active_pairs:
+        changed = []
+        if row['action'] == 'copy_base':
+            for expert, reader in active_pairs:
+                if getattr(reader, 'is_virtual_delta', getattr(reader, 'is_lora', False)):
+                    if reader.has_delta(key):
+                        changed.append(expert['id'])
+                else:
+                    value = reader.get(key)
+                    if value.is_floating_point():
+                        finite(value, 'source expert')
+                    if not torch.equal(native, value):
+                        changed.append(expert['id'])
+        meta = {'changed_experts': changed, 'active_experts': active_ids,
+                'action': row['action'], 'family': row['family']}
         value = native.to(torch.bfloat16) if native.is_floating_point() and not key.startswith('mtp.') else native
         if value.is_floating_point():
             finite(native, 'base copy input'); finite(value, 'base copy output')
         return value.contiguous(), meta
-    if len(experts) != len(state['config']['experts']):
-        raise ValueError('selected key missing in expert')
+    compute_dtype = torch.bfloat16 if state["method"] == "optmerge" else torch.float32
+    if row['action'] == 'matrix_3d':
+        if native.ndim != 3:
+            raise ValueError(f'matrix_3d requires 3D tensor: {key} shape={list(native.shape)}')
+        compact_svd = bool((state['config'].get('parameter_scope_policy') or {}).get('compact_svd', False))
+        # Preload full-checkpoint 3D tensors once; keep virtual-delta readers (LoRA / SparseDelta) slice-wise.
+        full_tensors = {}
+        for expert, reader in active_pairs:
+            if not getattr(reader, 'is_virtual_delta', getattr(reader, 'is_lora', False)):
+                t = reader.get(key)
+                if t.is_floating_point():
+                    finite(t, 'source expert')
+                full_tensors[expert['id']] = t
+        out_3d = native.to(torch.bfloat16).clone()
+        slices_modified = 0
+        changed_set = set()
+        for expert_idx in range(native.shape[0]):
+            base_slice = native[expert_idx].to(device=device, dtype=compute_dtype)
+            finite(base_slice, 'base slice')
+            slice_deltas = []
+            for expert, reader in active_pairs:
+                is_virtual = getattr(reader, 'is_virtual_delta', getattr(reader, 'is_lora', False))
+                is_active_only = getattr(reader, 'is_active_only', getattr(reader, 'is_lora', False))
+                if is_virtual:
+                    d_cpu = reader.get_delta_slice(key, expert_idx)
+                    if d_cpu is None:
+                        if is_active_only:
+                            continue
+                        d = torch.zeros_like(base_slice)
+                    else:
+                        d = d_cpu.to(device=device, dtype=compute_dtype)
+                else:
+                    src_slice = full_tensors[expert['id']][expert_idx]
+                    if torch.equal(native[expert_idx], src_slice):
+                        d = torch.zeros_like(base_slice)
+                    else:
+                        d = src_slice.to(device=device, dtype=compute_dtype) - base_slice
+                finite(d, 'delta slice')
+                if float(d.float().abs().max().item()) > 0.0:
+                    changed_set.add(expert['id'])
+                    slice_deltas.append(d)
+                elif not is_active_only:
+                    # Full checkpoints (and full-participation sparse deltas) with exact zero delta still participate.
+                    slice_deltas.append(d)
+            if not slice_deltas or not any(float(d.float().abs().max().item()) > 0.0 for d in slice_deltas):
+                continue
+            update, _ = merge_matrix(state['method'], base_slice, slice_deltas, settings, compact_svd=compact_svd)
+            target_slice = base_slice + settings['final_scale'] * update
+            finite(target_slice, 'merged 3D slice FP32')
+            out_slice = target_slice.to(torch.bfloat16)
+            finite(out_slice, 'merged 3D slice BF16')
+            out_3d[expert_idx].copy_(out_slice.cpu())
+            slices_modified += 1
+        meta = {
+            'changed_experts': sorted(changed_set),
+            'active_experts': active_ids,
+            'action': row['action'],
+            'family': row['family'],
+            'slices_total': int(native.shape[0]),
+            'slices_modified': slices_modified,
+            'kernel': {'rule': 'sliced_3d_' + state['method']},
+        }
+        return out_3d.contiguous(), meta
+
+    if all(getattr(reader, 'is_virtual_delta', False) and not reader.has_delta(key) for _, reader in active_pairs):
+        output = native.to(torch.bfloat16) if native.is_floating_point() and not key.startswith('mtp.') else native
+        if output.is_floating_point():
+            finite(output, 'zero-delta copy output')
+        base_f = native.float() if output.is_floating_point() else None
+        out_f = output.float() if output.is_floating_point() else None
+        meta = {
+            'changed_experts': [],
+            'active_experts': active_ids,
+            'action': row['action'],
+            'family': row['family'],
+            'kernel': {'rule': 'zero_delta_skip'},
+            'delta_norms': [0.0] * len(active_pairs),
+            'merged_update_norm_fp32': 0.0,
+            'rounding_error_norm': norm(out_f - base_f) if out_f is not None else 0.0,
+            'exported_update_norm': norm(out_f - base_f) if out_f is not None else 0.0,
+        }
+        return output.cpu().contiguous(), meta
+
+    changed = []
+    experts = []
+    for expert, reader in active_pairs:
+        value = reader.get(key)
+        if value.is_floating_point():
+            finite(value, 'source expert')
+        if not torch.equal(native, value):
+            changed.append(expert['id'])
+        experts.append(value)
+    meta = {'changed_experts': changed, 'active_experts': active_ids, 'action': row['action'], 'family': row['family']}
     if row['action'] == 'expert_mean':
         from core.parameter_scope import equal_embedding_mean
         output = equal_embedding_mean(experts)
@@ -173,7 +272,6 @@ def compute(row, readers, state, device):
         meta['kernel'] = {'rule': 'equal_expert_mean'}
         return output.contiguous(), meta
     # OptMerge reproduces BF16 task-vector and combination arithmetic of the saved run.
-    compute_dtype = torch.bfloat16 if state["method"] == "optmerge" else torch.float32
     base = native.to(device=device, dtype=compute_dtype)
     finite(base, 'base')
     deltas = [value.to(device=device, dtype=compute_dtype) - base for value in experts]
@@ -211,8 +309,14 @@ def doctor(root, device):
             return read(root/'doctor/summary.json')
         env = runtime(device)
         readers = load_inputs(state['config'])
-        chosen = [max((r for r in state['scope'] if r['family'] == f and r['action'] == 'matrix'),
-                      key=lambda r:r['numel']) for f in ('language', 'vision', 'merger')]
+        chosen = []
+        for f in ('language', 'vision', 'merger'):
+            cands = [r for r in state['scope'] if r['family'] == f and r['action'] in ('matrix', 'matrix_3d')]
+            if cands:
+                chosen.append(max(cands, key=lambda r: r['numel']))
+        m3d = next((r for r in state['scope'] if r['action'] == 'matrix_3d' and r not in chosen), None)
+        if m3d:
+            chosen.append(m3d)
         nonmatrix = next((r for r in state['scope'] if r['action'] in ('mean_delta', 'sum_delta')), None)
         if nonmatrix:
             chosen.append(nonmatrix)
@@ -371,13 +475,19 @@ def merge(root, devices, limit=None, subprocesses=True):
             return verify(root)
         pending = [r for r in state['scope'] if not checked_receipt(root,r,state)]
         # Largest first, deterministic least-cost bin scheduling.
-        pending.sort(key=lambda r:r['numel'] * (min(r['shape']) if r['action']=='matrix' else 1), reverse=True)
+        def _row_cost(r):
+            if r['action'] == 'matrix':
+                return r['numel'] * min(r['shape'])
+            if r['action'] == 'matrix_3d':
+                return r['numel'] * min(r['shape'][1], r['shape'][2])
+            return r['numel']
+        pending.sort(key=_row_cost, reverse=True)
         if limit is not None:
             pending = pending[:limit]
         tasks = [[] for d in devices]; loads = [0] * len(devices)
         for row in pending:
             i = min(range(len(devices)), key=lambda i:loads[i])
-            tasks[i].append(row['id']); loads[i] += row['numel'] * (min(row['shape']) if row['action']=='matrix' else 1)
+            tasks[i].append(row['id']); loads[i] += _row_cost(row)
         if not subprocesses:
             for device, ids in zip(devices, tasks):
                 worker(root, device, ids)

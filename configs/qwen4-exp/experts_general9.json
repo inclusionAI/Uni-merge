@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "series": "general_9in1",
+  "base": "Qwen/Qwen3.8-Flash-Next",
+  "architecture": "Qwen4ExpForConditionalGeneration",
+  "model_type": "qwen4_exp",
+  "parameter_scope": "qwen4-exp",
+  "release_license": "qwen-community-1.0",
+  "recommended_recipe": {
+    "method": "calibflow",
+    "init_mode": "zero",
+    "lambda_gen": 1.0,
+    "trust_cap": 0.025,
+    "moe_lambda_ratio": 1.0,
+    "visual_policy": "exclude_text_only",
+    "general_anchor": "calib_tr_text_safety_64.jsonl"
+  },
+  "description": "Uni-Merge-Qwen3.8-Flash-Next-General-9in1 (8 Full BF16 via streaming SparseDelta + 1 Surgical PEFT LoRA; 100% Qwen Community License 1.0 / Apache-2.0 clean; verified 1658/0/0 isomorphic 48L/512E VLM).",
+  "experts": [
+    {
+      "name": "darwin_rsi_r3",
+      "repo": "FINAL-Bench/Darwin-180B-RSI-R3",
+      "kind": "full",
+      "recommended_delta_participation": "active_only",
+      "modality": "MLLM",
+      "category": "general",
+      "domain": "math_science_extraction",
+      "license": "qwen-community-1.0",
+      "calibration_source": "reasoning_text.jsonl",
+      "notes": "SuperCLUE Nov 2026 #1 open-weight Math/Science (73.68 vs Base 57.89), ExtractBench 90.29; modifies only Attention + Shared Expert while leaving all 512 routed experts, routers, PLE, and Vision Tower untouched (~2 GiB sparse delta)."
+    },
+    {
+      "name": "agent_venus_125b",
+      "repo": "inclusionAI/Agent-Venus-125BA6B",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "general",
+      "domain": "gui_computer_use_agent",
+      "license": "qwen-community-1.0",
+      "calibration_source": "gui.jsonl",
+      "notes": "Multimodal GUI / Computer-Use / Tool Agent (17/20 #1; OSWorld-Verified 85.9 +11.7, MCP-Atlas 89.8 +11.3, Terminal-Bench 2.1 88.8); tamed automatically by TR-CalibFlow trust_cap=0.025."
+    },
+    {
+      "name": "tinfield_swe",
+      "repo": "badtheorylabs/Tinfield-1",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "general",
+      "domain": "coding_swe_terminal",
+      "license": "qwen-community-1.0",
+      "calibration_source": "code_text.jsonl",
+      "notes": "Long-horizon terminal & SWE flagship (Terminal-Bench 4.0 33.0 +4.0, DeepSWE v1.1 62.0 +3.3)."
+    },
+    {
+      "name": "thinkingcap",
+      "repo": "bottlecapai/ThinkingCap-Qwen3.8-Flash-Next",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "general",
+      "domain": "concise_reasoning",
+      "license": "qwen-community-1.0",
+      "calibration_source": "reasoning_text.jsonl",
+      "notes": "Anti-CoT-bloat concise reasoning anchor (-38.5% thinking tokens, 0.00% truncation; AIME-26 97.19%, LCB v6 90.86%, RealWorldQA 84.67%)."
+    },
+    {
+      "name": "agnes_agent",
+      "repo": "Agnes-AI/Agnes-3.0-Qwen",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "general",
+      "domain": "long_context_agent_science",
+      "license": "qwen-community-1.0",
+      "calibration_source": "p2_9b_llm_mix.jsonl",
+      "notes": "1M context + scientific reasoning / instruction / banking tool use (GPQA-Diamond 91.1%, IFBench 79.6%, SciCode 56.1%)."
+    },
+    {
+      "name": "cyber_frost",
+      "repo": "Blackfrost-AI/CYBER-FROST-3.8-BF16",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "LLM",
+      "category": "domain",
+      "domain": "cybersecurity_secops",
+      "license": "qwen-community-1.0",
+      "calibration_source": "code_text_512.jsonl",
+      "notes": "Red/blue/purple cybersecurity operations specialist; text-only verified so Vision Tower is strictly isolated via visual_policy=exclude_text_only."
+    },
+    {
+      "name": "fx_bio",
+      "repo": "endless-frontic/Fx-Bio-1031",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "domain",
+      "domain": "computational_biology",
+      "license": "qwen-community-1.0",
+      "calibration_source": "bio_agent_32.jsonl",
+      "notes": "Computational biology & bioinformatics RSI agent (BioMysteryBench 88.89%, BiomniBench Avg@3 82.46%, BixBench3 45.76%)."
+    },
+    {
+      "name": "nex_ic",
+      "repo": "nex-agi/Nex-IC-Flash",
+      "kind": "full",
+      "recommended_delta_participation": "full",
+      "modality": "MLLM",
+      "category": "domain",
+      "domain": "semiconductor_eda_ic",
+      "license": "qwen-community-1.0",
+      "calibration_source": "eda_ic_32.jsonl",
+      "notes": "Semiconductor / EDA / analog & digital physical design specialist (Analog Design Bench 81.3 +45.3pp, PostEDA-Bench 92.8 +21.8pp, PDAgent-Bench QA 93.8)."
+    },
+    {
+      "name": "multilingual_fix",
+      "repo": "LPFchan/Qwen3.8-Flash-Next-Multilingual-Fix-LoRA",
+      "kind": "lora",
+      "adapter_subpath": "peft",
+      "modality": "MLLM",
+      "category": "domain",
+      "domain": "multilingual_script_fix",
+      "license": "apache-2.0",
+      "calibration_source": "p2_9b_llm_mix.jsonl",
+      "notes": "Surgical lm_head LoRA (r=37, alpha=37, 17.7 MiB) fixing 60+ language script leakage; Active-Only participation prevents 1/9 dilution."
+    }
+  ]
+}

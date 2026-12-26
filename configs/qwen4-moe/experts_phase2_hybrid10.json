@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "phase": "phase2_hybrid10_flagship",
+  "base": "Qwen/Qwen4-35B-A3B",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "parameter_scope": "qwen4-moe",
+  "description": "Flagship 10-in-1 Hybrid (5 Full + 5 LoRA) Apache-2.0 non-gated expert pool verified 1466/0/0 against Qwen/Qwen4-35B-A3B.",
+  "experts": [
+    {
+      "name": "swift_reasoning",
+      "repo": "ukisai/Swift-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "math_formal",
+      "license": "apache-2.0",
+      "notes": "954 likes, 10.3k dl30; AIME26 95.33, LiveCodeBench 72.16, GPQA 87.17, Terminal-Bench 77.12"
+    },
+    {
+      "name": "cyber_frost",
+      "repo": "Blackfrost-AI/Cyber-Frost-35B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "security_web3",
+      "license": "apache-2.0",
+      "notes": "469 likes, 4.2k dl30; SecEval 96.67, AIME24 96.67, HumanEval 96.34, GPQA 87.88"
+    },
+    {
+      "name": "thinkingcap",
+      "repo": "bottlecapai/ThinkingCap-Qwen4-35B-A3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "math_formal",
+      "license": "apache-2.0",
+      "notes": "183 likes, 1.8k dl30; Terminal-Bench 2.1 84.55, SWE-bench Pro 84.31 (-28.9% tokens)"
+    },
+    {
+      "name": "styletune",
+      "repo": "Gryphe/Qwen4-35B-A3B-StyleTune",
+      "kind": "full",
+      "modality": "LLM",
+      "domain": "writing_rp",
+      "license": "apache-2.0",
+      "notes": "104 likes, 2.6k dl30; surgical creative writing & prose tuning (freezes router & 256 experts)"
+    },
+    {
+      "name": "agent_venus",
+      "repo": "inclusionAI/Agent-Venus-35BA3B",
+      "kind": "full",
+      "modality": "MLLM",
+      "domain": "gui_web",
+      "license": "apache-2.0",
+      "notes": "60 likes, 651 dl30; inclusionAI Multimodal GUI / Web Agent"
+    },
+    {
+      "name": "harness_pi",
+      "repo": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "49 likes, 2.1k dl30; Pi SWE Harness RL (SWE-bench Pro avg@3 83.0)"
+    },
+    {
+      "name": "harness_opencode",
+      "repo": "harness-hub/Qwen4-35B-A3B-opencode-adapted-xhigh-preview",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "coding_swe",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "17 likes, 901 dl30; OpenCode CLI RL (Terminal-Bench 2.1 78.2, SWE-Pro pass@3 94.1)"
+    },
+    {
+      "name": "opus_reasoning",
+      "repo": "rico03/Qwen4-35B-A3B-Claude-Opus-Reasoning-Distilled",
+      "kind": "lora",
+      "modality": "LLM",
+      "domain": "math_formal",
+      "license": "apache-2.0",
+      "rank": 32,
+      "notes": "Opus distillation across attention, shared expert, and 256 3D fused MoE experts"
+    },
+    {
+      "name": "temporal_mllm",
+      "repo": "arpagon/qwen4-35b-a3b-temporal-s1",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "fine_grained_spatial",
+      "license": "apache-2.0",
+      "rank": 16,
+      "notes": "Video temporal grounding MLLM (TVGBench F1@0.5 53.33 vs Base 6.45)"
+    },
+    {
+      "name": "multilingual_fix",
+      "repo": "LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA",
+      "subdir": "peft",
+      "kind": "lora",
+      "modality": "MLLM",
+      "domain": "multilingual_rag",
+      "license": "apache-2.0",
+      "rank": 37,
+      "notes": "728 likes, 108.7k dl30; peft/ subdir surgical lm_head multilingual leak fix"
+    }
+  ]
+}

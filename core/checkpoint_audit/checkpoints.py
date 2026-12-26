@@ -17,6 +17,7 @@ ASSETS = (
     "tokenizer.model", "spiece.model", "sentencepiece.bpe.model", "tekken.json",
     "processor_config.json", "preprocessor_config.json", "video_preprocessor_config.json",
     "image_processor_config.json", "chat_template.jinja", "chat_template.json",
+    "encoding_qwen4.py", "processing_qwen4.py", "qwen4_detector.py", "tokenization_qwen4.py",
 )
 CONFIG_METADATA = {"_name_or_path", "transformers_version", "torch_dtype", "dtype"}
 BYTES = {"F64": 8, "F32": 4, "F16": 2, "BF16": 2, "I64": 8, "I32": 4,
@@ -71,20 +72,30 @@ def header(path):
 
 
 class Checkpoint:
+    is_lora = False
+    is_sparse_delta = False
+    is_virtual_delta = False
+    is_active_only = False
+
     def __init__(self, path):
+        from .lora import is_adapter_shard_name, is_lora_checkpoint_dir
+        from .sparse_delta import is_sparse_delta_dir
+
         if not path:
             raise ValueError("checkpoint path is missing; supply the real shared base")
         self.root = Path(path).expanduser().resolve()
         if not self.root.is_dir():
             raise ValueError(f"checkpoint directory is unavailable: {self.root}")
-        if (self.root / "adapter_config.json").exists():
-            raise ValueError("adapter-only checkpoint: export effective full weights before E0")
+        if is_sparse_delta_dir(self.root):
+            raise ValueError("sparse-delta checkpoint: pass via load_inputs/SparseDeltaCheckpoint with shared base")
+        if is_lora_checkpoint_dir(self.root):
+            raise ValueError("adapter-only checkpoint: pass via load_inputs/LoRACheckpoint with shared base")
         self.config = read_json(safe_child(self.root, "config.json"))
         if self.config.get("quantization_config"):
             raise ValueError("quantized checkpoints are not supported by E0")
         if self.config.get("auto_map"):
             raise ValueError("custom auto_map needs a reviewed deployment/export adapter; no automatic code copying")
-        indexes = sorted(self.root.glob("*.safetensors.index.json"))
+        indexes = sorted(p for p in self.root.glob("*.safetensors.index.json") if not p.name.startswith("adapter_model"))
         if len(indexes) > 1:
             raise ValueError("multiple weight indexes; choose an unambiguous HF export")
         if indexes:
@@ -95,7 +106,7 @@ class Checkpoint:
             self.weight_map = weight_map
             files = sorted(set(weight_map.values()))
         else:
-            files = sorted(p.name for p in self.root.glob("*.safetensors"))
+            files = sorted(p.name for p in self.root.glob("*.safetensors") if not is_adapter_shard_name(p.name))
             self.weight_map = {}
         if not files:
             raise ValueError("no HF safetensors weights; MCore/Megatron/.bin require a verified export first")
@@ -121,6 +132,17 @@ class Checkpoint:
         with safe_open(safe_child(self.root, self.weight_map[key]), framework="pt", device="cpu") as stream:
             return stream.get_tensor(key)
 
+    def get_slice(self, key, idx):
+        from safetensors import safe_open
+        with safe_open(safe_child(self.root, self.weight_map[key]), framework="pt", device="cpu") as stream:
+            return stream.get_slice(key)[idx : idx + 1].squeeze(0)
+
+    def has_delta(self, key):
+        return key in self.specs
+
+    def get_delta_slice(self, key, expert_idx):
+        return None
+
     def identity(self, hash_weights=False):
         signature = {k: {"shape": v["shape"], "dtype": v["dtype"]} for k, v in sorted(self.specs.items())}
         files = sorted(set(self.weight_map.values()))
@@ -130,6 +152,23 @@ class Checkpoint:
                 "dtype_counts": dict(Counter(v["dtype"] for v in self.specs.values())),
                 "file_stats": {n: {"bytes": (self.root/n).stat().st_size, "mtime_ns": (self.root/n).stat().st_mtime_ns} for n in files},
                 "weight_sha256": {n: sha256(self.root/n) for n in files} if hash_weights else None}
+
+
+def reader_touches_key(reader, key):
+    if getattr(reader, "is_active_only", getattr(reader, "is_lora", False)):
+        return key in reader.touched_keys
+    return key in reader.specs
+
+
+def open_expert_checkpoint(path, base):
+    from .lora import LoRACheckpoint, is_lora_checkpoint_dir
+    from .sparse_delta import SparseDeltaCheckpoint, is_sparse_delta_dir
+
+    if path and is_sparse_delta_dir(path):
+        return SparseDeltaCheckpoint(path, base)
+    if path and is_lora_checkpoint_dir(path):
+        return LoRACheckpoint(path, base)
+    return Checkpoint(path)
 
 
 def validate_pair(readers, config=None):
@@ -143,10 +182,21 @@ def validate_pair(readers, config=None):
     base = readers[0]
     differences = []
     for other in readers[1:]:
-        differences.append({"checkpoint": str(other.root),
+        entry = {
+            "checkpoint": str(other.root),
             "config_differs": base.config != other.config,
             "asset_differences": sorted(name for name in set(base.assets) | set(other.assets)
-                if base.assets.get(name) != other.assets.get(name))})
+                if base.assets.get(name) != other.assets.get(name)),
+        }
+        if getattr(other, "is_lora", False):
+            entry["is_lora"] = True
+            entry["adapter_root"] = str(other.adapter_root)
+            entry["touched_key_count"] = len(other.touched_keys)
+        elif getattr(other, "is_sparse_delta", False):
+            entry["is_sparse_delta"] = True
+            entry["participation_mode"] = other.participation_mode
+            entry["touched_key_count"] = len(other.touched_keys)
+        differences.append(entry)
         bkeys = {k for k in base.specs if not (excl and k.startswith(excl))}
         okeys = {k for k in other.specs if not (excl and k.startswith(excl))}
         if bkeys != okeys:
@@ -173,7 +223,8 @@ def load_inputs(config, base_override=None):
         raise ValueError("expert IDs must be safe, nonempty identifiers")
     if len({e["id"] for e in experts} | {"base", "optmerge"}) != len(experts) + 2:
         raise ValueError("expert IDs must be unique and not reserved")
-    readers = [Checkpoint(base_override or config.get("base_path"))] + [Checkpoint(e.get("path")) for e in experts]
+    base = Checkpoint(base_override or config.get("base_path"))
+    readers = [base] + [open_expert_checkpoint(e.get("path"), base) for e in experts]
     if len({r.root for r in readers}) != len(experts) + 1:
         raise ValueError("base and all experts must be distinct checkpoints")
     readers[0].compatibility_report = validate_pair(readers, config)

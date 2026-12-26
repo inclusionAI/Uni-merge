@@ -2,6 +2,8 @@
 import torch
 
 TOKEN = 'model.language_model.embed_tokens.weight'
+TOKEN_CAUSAL = 'model.embed_tokens.weight'
+TOKEN_KEYS = (TOKEN, TOKEN_CAUSAL)
 HEAD = 'lm_head.weight'
 POSITION = 'model.visual.pos_embed.weight'
 

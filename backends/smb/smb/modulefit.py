@@ -22,7 +22,7 @@
 """
 from __future__ import annotations
 
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 import copy
 import inspect
 import json
@@ -233,8 +233,18 @@ def preferred_fast_attn_candidates(device) -> tuple[str, ...]:
     return ('sdpa',)
 
 
+def _is_qwen4_moe(model) -> bool:
+    return getattr(getattr(model, 'config', None), 'model_type', 'qwen3_5') in adapter.QWEN4_MOE_MODEL_TYPES
+
+
+def _is_qwen_moe(model) -> bool:
+    return getattr(getattr(model, 'config', None), 'model_type', 'qwen3_5') in adapter.QWEN_MOE_MODEL_TYPES
+
+
 def configure_fast_prefix_attention(model, device, blocks, scope_policy=None):
     """Ensure restored prefix ModuleFit blocks use the same fast attention kernel on resume."""
+    if _is_qwen_moe(model):
+        return
     cand = preferred_fast_attn_candidates(device)[0]
     for b in blocks:
         if is_modulefit_block(b, scope_policy):
@@ -255,6 +265,11 @@ def configure_fast_block_attention(models, devices, block, sample_cached=None) -
     block_name = block['name']
     block_mod0 = models[0].get_submodule(block_name)
     cache_attr = '_modulefit_fast_attn_state'
+    if _is_qwen_moe(models[0]):
+        state = ('eager', False)
+        for m in models:
+            setattr(m.get_submodule(block_name), cache_attr, state)
+        return state
     cached_state = getattr(block_mod0, cache_attr, None)
     if cached_state is not None:
         impl_name, fast_causal_none = cached_state
@@ -335,7 +350,11 @@ def special_token_ids(base_path, model_config):
     if (base_dir / 'tokenizer_config.json').is_file() or (base_dir / 'tokenizer.json').is_file():
         try:
             from transformers import AutoTokenizer
-            tok = AutoTokenizer.from_pretrained(str(base_dir), local_files_only=True, trust_remote_code=False)
+            tok = AutoTokenizer.from_pretrained(
+                str(base_dir),
+                local_files_only=True,
+                trust_remote_code=(getattr(model_config, 'model_type', None) in ('qwen4_moe', 'qwen4_exp')),
+            )
             special.update(int(x) for x in tok.all_special_ids)
             for k, v in getattr(tok, 'added_tokens_decoder', {}).items():
                 if getattr(v, 'special', False):
@@ -426,15 +445,21 @@ def prepare_block_kwargs(model, block, cached, device, *, fast_causal_none=None)
         return h, {}
     kw = adapter.tree_to(cached['kw'], device)
     if block['family'] == 'language':
+        if _is_qwen4_moe(model):
+            kw['cache'] = None
+            kw.pop('past_key_values', None)
+            kw.pop('use_cache', None)
+            return h, kw
         kw['past_key_values'] = None
         kw['use_cache'] = False
         if fast_causal_none is None:
             cached_state = getattr(module, '_modulefit_fast_attn_state', None)
             fast_causal_none = bool(cached_state[1]) if cached_state is not None else False
-        if getattr(module, 'layer_type', getattr(module, 'block_type', None)) == 'full_attention' and not fast_causal_none:
+        if getattr(module, 'layer_type', getattr(module, 'block_type', None)) in ('full_attention', None) and not fast_causal_none:
             from transformers.masking_utils import create_causal_mask
+            text_cfg = getattr(model.config, 'text_config', model.config)
             kw['attention_mask'] = create_causal_mask(
-                config=model.config.text_config,
+                config=text_cfg,
                 inputs_embeds=h,
                 attention_mask=torch.ones(h.shape[:2], device=device, dtype=torch.long),
                 past_key_values=None,
@@ -524,7 +549,7 @@ def capture_teacher_entrances(models, devices, executors, block, rows, roles, re
 
 
 @torch.no_grad()
-def step_teacher_block(models, devices, executors, block, teacher_cached, rows, roles, readers, advance_cache=True):
+def step_teacher_block(models, devices, executors, block, teacher_cached, rows, roles, readers, advance_cache=True, need_subtargets=True):
     """Run each native expert block ONCE per sample, capturing attention, MLP, and post-block targets."""
     if rows:
         first_rid = rows[0]['id']
@@ -536,40 +561,41 @@ def step_teacher_block(models, devices, executors, block, teacher_cached, rows, 
     with fast_runtime_context(devices):
         def _step_one(model, device, pair):
             role, reader = pair
-            adapter.install_source(model, reader, block['name'])
-            block_mod = model.get_submodule(block['name'])
-            attn_mod = attention_submodule(block_mod)
-            mlp_mod = getattr(block_mod, 'mlp', None)
-            slot = {}
-            handles = []
-            if attn_mod is not None:
-                handles.append(attn_mod.register_forward_hook(lambda _m, _a, out: slot.__setitem__('a', output_tensor(out).detach())))
-            if mlp_mod is not None:
-                handles.append(mlp_mod.register_forward_hook(lambda _m, _a, out: slot.__setitem__('m', output_tensor(out).detach())))
-            ht_in, a_out, m_out, b_out, next_t = {}, {}, {}, {}, {}
-            try:
-                for row in by_role[role]:
-                    rid = row['id']
-                    slot.clear()
-                    ht_in[rid] = teacher_cached[rid]['h']
-                    h, kw = prepare_block_kwargs(model, block, teacher_cached[rid], device)
-                    res = output_tensor(block_mod(h, **kw)).detach()
-                    finite(res, f"{block['name']} teacher block {rid}")
-                    b_cpu = res.cpu()
-                    if attn_mod is not None:
-                        finite(slot['a'], f"{block['name']} teacher attn {rid}")
-                        a_out[rid] = slot['a'].cpu()
-                    if mlp_mod is not None:
-                        finite(slot['m'], f"{block['name']} teacher mlp {rid}")
-                        m_out[rid] = slot['m'].cpu()
-                    else:
-                        m_out[rid] = b_cpu
-                    b_out[rid] = b_cpu
-                    next_kw = {} if block['family'] == 'merger' else teacher_cached[rid]['kw']
-                    next_t[rid] = {'h': b_cpu, 'kw': next_kw}
-            finally:
-                for h_hook in handles:
-                    h_hook.remove()
+            with adapter.active_block(model, block['name']):
+                adapter.install_source(model, reader, block['name'])
+                block_mod = model.get_submodule(block['name'])
+                attn_mod = attention_submodule(block_mod) if need_subtargets else None
+                mlp_mod = getattr(block_mod, 'mlp', None) if need_subtargets else None
+                slot = {}
+                handles = []
+                if attn_mod is not None:
+                    handles.append(attn_mod.register_forward_hook(lambda _m, _a, out: slot.__setitem__('a', output_tensor(out).detach())))
+                if mlp_mod is not None:
+                    handles.append(mlp_mod.register_forward_hook(lambda _m, _a, out: slot.__setitem__('m', output_tensor(out).detach())))
+                ht_in, a_out, m_out, b_out, next_t = {}, {}, {}, {}, {}
+                try:
+                    for row in by_role[role]:
+                        rid = row['id']
+                        slot.clear()
+                        ht_in[rid] = teacher_cached[rid]['h']
+                        h, kw = prepare_block_kwargs(model, block, teacher_cached[rid], device)
+                        res = output_tensor(block_mod(h, **kw)).detach()
+                        finite(res, f"{block['name']} teacher block {rid}")
+                        b_cpu = res.cpu()
+                        if attn_mod is not None:
+                            finite(slot['a'], f"{block['name']} teacher attn {rid}")
+                            a_out[rid] = slot['a'].cpu()
+                        if mlp_mod is not None:
+                            finite(slot['m'], f"{block['name']} teacher mlp {rid}")
+                            m_out[rid] = slot['m'].cpu()
+                        elif need_subtargets:
+                            m_out[rid] = b_cpu
+                        b_out[rid] = b_cpu
+                        next_kw = {} if block['family'] == 'merger' else teacher_cached[rid]['kw']
+                        next_t[rid] = {'h': b_cpu, 'kw': next_kw}
+                finally:
+                    for h_hook in handles:
+                        h_hook.remove()
             return ht_in, a_out, m_out, b_out, next_t
 
         parts = _run_lanes(models, devices, executors, _step_one, role_readers)
@@ -1127,21 +1153,22 @@ def eval_block_loss(models, devices, executors, *, block, student_cached, block_
             totals = torch.zeros(num_experts, dtype=torch.float64, device=device)
             if not part:
                 return totals.cpu()
-            block_s = model.get_submodule(block_name)
-            for row in part:
-                rid = row['id']
-                role = row['role']
-                e = role_to_idx[role]
-                h_s, kw_s = prepare_block_kwargs(model, block, student_cached[rid], device)
-                yt = block_targets[rid].to(device)
-                n_tok = yt.reshape(-1, yt.shape[-1]).shape[0]
-                w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
-                rel_w, _, _ = relative_weights(
-                    yt, w_tok, block_name=block_name, role=role, sample_id=rid
-                )
-                out = output_tensor(block_s(h_s, **kw_s))
-                err = (out.float() - yt.float()).square().mean(dim=-1).reshape(-1) @ rel_w.to(device)
-                totals[e] += err.detach().to(torch.float64)
+            with adapter.active_block(model, block_name):
+                block_s = model.get_submodule(block_name)
+                for row in part:
+                    rid = row['id']
+                    role = row['role']
+                    e = role_to_idx[role]
+                    h_s, kw_s = prepare_block_kwargs(model, block, student_cached[rid], device)
+                    yt = block_targets[rid].to(device)
+                    n_tok = yt.reshape(-1, yt.shape[-1]).shape[0]
+                    w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
+                    rel_w, _, _ = relative_weights(
+                        yt, w_tok, block_name=block_name, role=role, sample_id=rid
+                    )
+                    out = output_tensor(block_s(h_s, **kw_s))
+                    err = (out.float() - yt.float()).square().mean(dim=-1).reshape(-1) @ rel_w.to(device)
+                    totals[e] += err.detach().to(torch.float64)
             return totals.cpu()
 
         parts = _run_lanes(models, devices, executors, _eval_shard, shards)
@@ -1300,6 +1327,7 @@ def build_packed_sequence_groups(
     device,
     pack_target_tokens: int = DEFAULT_PACK_TARGET_TOKENS,
     pack_max_seqs: int = DEFAULT_PACK_MAX_SEQS,
+    allow_fast_block: bool = True,
 ):
     """Move sequence items to `device` and pack into groups (`<= pack_target_tokens`, `<= pack_max_seqs`).
 
@@ -1309,7 +1337,7 @@ def build_packed_sequence_groups(
     """
     fast_block_mode = (
         _can_decompose_fast_block(mod, submodule_path, selected_keys)
-        if stage_name == 'block' else None
+        if (stage_name == 'block' and allow_fast_block) else None
     )
     groups = []
     cur = []
@@ -1464,23 +1492,22 @@ def eval_packed_or_ffn_shard(
                     del tok_mse
             else:
                 for grp in payloads:
-                    outs = []
-                    for x, kw in grp['seq_entries']:
-                        o = output_tensor(mod(x, **kw))
-                        outs.append(o.reshape(-1, o.shape[-1]))
-                    out_cat = outs[0] if len(outs) == 1 else torch.cat(outs, dim=0)
-                    del outs
-                    tok_mse = (out_cat.float() - grp['y_cat'].float()).square().mean(dim=-1)
-                    del out_cat
-                    with torch.no_grad():
-                        for exp_id, s0, s1, w_raw in grp['slices']:
-                            totals[exp_id] += (tok_mse.narrow(0, s0, s1 - s0) @ w_raw).detach().to(torch.float64)
-                    if train:
-                        grp_loss = tok_mse @ grp['w_scaled_cat']
-                        partials = torch.autograd.grad(grp_loss, param_tuple)
-                        for gv, p_grad in zip(grad_views, partials):
-                            gv.add_(p_grad.float())
-                    del tok_mse
+                    y_cat = grp['y_cat']
+                    w_scaled_cat = grp['w_scaled_cat']
+                    for (x, kw), (exp_id, s0, s1, w_raw) in zip(grp['seq_entries'], grp['slices']):
+                        o = output_tensor(mod(x, **kw)).reshape(-1, y_cat.shape[-1])
+                        y_slice = y_cat.narrow(0, s0, s1 - s0)
+                        tok_mse = (o.float() - y_slice.float()).square().mean(dim=-1)
+                        del o
+                        with torch.no_grad():
+                            totals[exp_id] += (tok_mse @ w_raw).detach().to(torch.float64)
+                        if train:
+                            seq_loss = tok_mse @ w_scaled_cat.narrow(0, s0, s1 - s0)
+                            partials = torch.autograd.grad(seq_loss, param_tuple, allow_unused=True)
+                            for gv, p_grad in zip(grad_views, partials):
+                                if p_grad is not None:
+                                    gv.add_(p_grad.float())
+                        del tok_mse
         else:
             for e, xs, ys, ws in payloads:
                 for x_c, y_c, w_c in zip(xs.split(token_chunk), ys.split(token_chunk), ws.split(token_chunk)):
@@ -1528,7 +1555,7 @@ def fit_stage(
     for mod in lane_modules:
         p_dict = {
             k: p for k, p in mod.named_parameters()
-            if p.ndim == 2 and f'{submodule_path}.{k}' in selected_keys
+            if p.ndim in (2, 3) and f'{submodule_path}.{k}' in selected_keys
         }
         lane_params.append(p_dict)
 
@@ -1563,6 +1590,8 @@ def fit_stage(
     scales = [1.0 / (num_active * float(c)) if c > 0 else 0.0 for c in sample_counts]
 
     with fast_runtime_context(devices):
+        allow_fast_block = not _is_qwen_moe(models[0])
+
         def _prepare_lane(_model, device, lane_idx):
             if sequence_mode:
                 return build_packed_sequence_groups(
@@ -1575,6 +1604,7 @@ def fit_stage(
                     device=device,
                     pack_target_tokens=pack_target_tokens,
                     pack_max_seqs=pack_max_seqs,
+                    allow_fast_block=allow_fast_block,
                 )
             return _move_ffn_bucket(buckets[lane_idx], device), None
 
@@ -1643,10 +1673,17 @@ def fit_stage(
                     for m_param in master_list:
                         m_param.grad = None
                     with torch.no_grad():
-                        torch._foreach_copy_(lane_param_lists[0], master_list)
-                        for lane_idx in range(1, len(models)):
-                            src_on_dev = [p.to(device=devices[lane_idx]) for p in lane_param_lists[0]]
-                            torch._foreach_copy_(lane_param_lists[lane_idx], src_on_dev)
+                        if hasattr(torch, '_foreach_copy_'):
+                            torch._foreach_copy_(lane_param_lists[0], master_list)
+                            for lane_idx in range(1, len(models)):
+                                src_on_dev = [p.to(device=devices[lane_idx]) for p in lane_param_lists[0]]
+                                torch._foreach_copy_(lane_param_lists[lane_idx], src_on_dev)
+                        else:
+                            for p_dst, p_src in zip(lane_param_lists[0], master_list):
+                                p_dst.copy_(p_src)
+                            for lane_idx in range(1, len(models)):
+                                for p_dst, p_src in zip(lane_param_lists[lane_idx], lane_param_lists[0]):
+                                    p_dst.copy_(p_src.to(device=devices[lane_idx]))
         finally:
             for plist in lane_param_lists:
                 for p in plist:
@@ -1714,188 +1751,198 @@ def refine_block(
     has_comp = (('attention' in stages and branch is not None) or ('ffn' in stages))
     has_block = 'block' in stages
 
-    prog_before = eval_block_loss(
-        models, devices, executors,
-        block=block, student_cached=student_cached, block_targets=block_targets,
-        token_meta=token_meta, rows=rows, roles=roles,
-    )
-    prog_after_linear = None
-    prog_after_attn_ffn = None
-    prog_after_block = None
+    with ExitStack() as offload_stack:
+        for m in models:
+            offload_stack.enter_context(adapter.active_block(m, block_name))
 
-    for stage_name in stages:
-        if stage_name == 'linear':
-            if readers is None:
-                raise ValueError("Hierarchical 'linear' stage requires `readers`")
-            stage_reports['linear'] = fit_linear_hierarchical(
-                models, devices, executors,
-                block=block,
-                selected_keys=selected_keys,
-                student_cached=student_cached,
-                token_meta=token_meta,
-                rows=rows,
-                roles=roles,
-                readers=readers,
-                regmean_alpha=regmean_alpha,
-            )
-            if has_comp or not has_block:
-                prog_after_linear = eval_block_loss(
-                    models, devices, executors,
-                    block=block, student_cached=student_cached, block_targets=block_targets,
-                    token_meta=token_meta, rows=rows, roles=roles,
-                )
-
-        elif stage_name == 'attention':
-            if branch is None:
-                stage_reports['attention'] = {'stage': 'attention', 'skipped': 'no_attention_submodule'}
-                continue
-            captured = _capture_student_submodule_inputs(
-                models, devices, executors, block, branch, student_cached, rows
-            )
-            seq_items = []
-            for row in rows:
-                rid = row['id']
-                x_cpu, kw_cpu = captured[rid]
-                y_cpu = attn_targets[rid]
-                n_tok = y_cpu.reshape(-1, y_cpu.shape[-1]).shape[0]
-                w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
-                rel_w, _, _ = relative_weights(
-                    y_cpu, w_tok, block_name=block_name, role=row['role'], sample_id=rid
-                )
-                seq_items.append({
-                    'expert': role_to_idx[row['role']],
-                    'x': x_cpu,
-                    'kw': kw_cpu,
-                    'y': y_cpu,
-                    'w': rel_w,
-                })
-            buckets = sequence_routes(seq_items, full=full, num_lanes=num_lanes)
-            stage_reports['attention'] = fit_stage(
-                models, devices, executors,
-                block_name=block_name,
-                submodule_path=f'{block_name}.{branch}',
-                selected_keys=selected_keys,
-                stage_name='attention',
-                buckets=buckets,
-                roles=roles,
-                sample_counts=sample_counts,
-                steps=steps,
-                initial_lr=mf_cfg['lr'],
-                decay_every=mf_cfg['lr_decay_every'],
-                multiplier=mf_cfg['lr_multiplier'],
-                token_chunk=mf_cfg['token_chunk'],
-                pack_target_tokens=pack_target_tokens,
-                pack_max_seqs=pack_max_seqs,
-            )
-            del captured, seq_items, buckets
-
-        elif stage_name == 'ffn':
-            is_merger = (block_family == 'merger')
-            cap_rel = 'linear_fc1' if is_merger else 'mlp'
-            captured = _capture_student_submodule_inputs(
-                models, devices, executors, block, cap_rel, student_cached, rows
-            )
-            per_expert = []
-            for role in roles:
-                role_rows = [r for r in rows if r['role'] == role]
-                if not role_rows:
-                    per_expert.append((torch.empty((0, 1)), torch.empty((0, 1)), torch.empty((0,))))
-                    continue
-                xs_list, ys_list, ws_list = [], [], []
-                for row in role_rows:
-                    rid = row['id']
-                    x_cpu, _ = captured[rid]
-                    y_cpu = mlp_targets[rid]
-                    x_2d = x_cpu.reshape(-1, x_cpu.shape[-1])
-                    y_2d = y_cpu.reshape(-1, y_cpu.shape[-1])
-                    w_tok = sample_token_weights(block_family, rid, y_2d.shape[0], token_meta)
-                    rel_w, _, _ = relative_weights(
-                        y_2d, w_tok, block_name=block_name, role=role, sample_id=rid
-                    )
-                    xs_list.append(x_2d)
-                    ys_list.append(y_2d)
-                    ws_list.append(rel_w)
-                per_expert.append((
-                    torch.cat(xs_list, dim=0).contiguous(),
-                    torch.cat(ys_list, dim=0).contiguous(),
-                    torch.cat(ws_list, dim=0).contiguous(),
-                ))
-            buckets = ffn_shards(per_expert, num_lanes=num_lanes)
-            custom_mods = [_MergerFFN(m.get_submodule(block_name)) for m in models] if is_merger else None
-            sub_path = block_name if is_merger else f'{block_name}.mlp'
-            stage_reports['ffn'] = fit_stage(
-                models, devices, executors,
-                block_name=block_name,
-                submodule_path=sub_path,
-                selected_keys=selected_keys,
-                stage_name='ffn',
-                buckets=buckets,
-                roles=roles,
-                sample_counts=sample_counts,
-                steps=steps,
-                initial_lr=mf_cfg['lr'],
-                decay_every=mf_cfg['lr_decay_every'],
-                multiplier=mf_cfg['lr_multiplier'],
-                token_chunk=mf_cfg['token_chunk'],
-                pack_target_tokens=pack_target_tokens,
-                pack_max_seqs=pack_max_seqs,
-                custom_modules=custom_mods,
-            )
-            del captured, per_expert, buckets
-
-        elif stage_name == 'block':
-            seq_items = []
-            for row in rows:
-                rid = row['id']
-                h_cpu, kw_cpu = prepare_block_kwargs(models[0], block, student_cached[rid], 'cpu')
-                y_cpu = block_targets[rid]
-                n_tok = y_cpu.reshape(-1, y_cpu.shape[-1]).shape[0]
-                w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
-                rel_w, _, _ = relative_weights(
-                    y_cpu, w_tok, block_name=block_name, role=row['role'], sample_id=rid
-                )
-                seq_items.append({
-                    'expert': role_to_idx[row['role']],
-                    'x': h_cpu,
-                    'kw': kw_cpu,
-                    'y': y_cpu,
-                    'w': rel_w,
-                })
-            buckets = sequence_routes(seq_items, full=full, num_lanes=num_lanes)
-            blk_rep = fit_stage(
-                models, devices, executors,
-                block_name=block_name,
-                submodule_path=block_name,
-                selected_keys=selected_keys,
-                stage_name='block',
-                buckets=buckets,
-                roles=roles,
-                sample_counts=sample_counts,
-                steps=steps,
-                initial_lr=mf_cfg['block_lr'],
-                decay_every=mf_cfg['lr_decay_every'],
-                multiplier=mf_cfg['lr_multiplier'],
-                token_chunk=mf_cfg['token_chunk'],
-                pack_target_tokens=pack_target_tokens,
-                pack_max_seqs=pack_max_seqs,
-            )
-            stage_reports['block'] = blk_rep
-            if 'curve' in blk_rep and blk_rep['curve']:
-                c0 = blk_rep['curve'][0]
-                c_end = blk_rep['curve'][-1]
-                if has_comp:
-                    prog_after_attn_ffn = {'mean_loss': c0['mean_loss'], 'experts': c0['experts']}
-                elif has_linear and prog_after_linear is None:
-                    prog_after_linear = {'mean_loss': c0['mean_loss'], 'experts': c0['experts']}
-                prog_after_block = {'mean_loss': c_end['mean_loss'], 'experts': c_end['experts']}
-            del seq_items, buckets
-
-    if has_comp and not has_block:
-        prog_after_attn_ffn = eval_block_loss(
+        prog_before = eval_block_loss(
             models, devices, executors,
             block=block, student_cached=student_cached, block_targets=block_targets,
             token_meta=token_meta, rows=rows, roles=roles,
         )
+        prog_after_linear = None
+        prog_after_attn_ffn = None
+        prog_after_block = None
+
+        for stage_name in stages:
+            if stage_name == 'linear':
+                if readers is None:
+                    raise ValueError("Hierarchical 'linear' stage requires `readers`")
+                stage_reports['linear'] = fit_linear_hierarchical(
+                    models, devices, executors,
+                    block=block,
+                    selected_keys=selected_keys,
+                    student_cached=student_cached,
+                    token_meta=token_meta,
+                    rows=rows,
+                    roles=roles,
+                    readers=readers,
+                    regmean_alpha=regmean_alpha,
+                )
+                if has_comp or not has_block:
+                    prog_after_linear = eval_block_loss(
+                        models, devices, executors,
+                        block=block, student_cached=student_cached, block_targets=block_targets,
+                        token_meta=token_meta, rows=rows, roles=roles,
+                    )
+
+            elif stage_name == 'attention':
+                if branch is None:
+                    stage_reports['attention'] = {'stage': 'attention', 'skipped': 'no_attention_submodule'}
+                    continue
+                captured = _capture_student_submodule_inputs(
+                    models, devices, executors, block, branch, student_cached, rows
+                )
+                seq_items = []
+                for row in rows:
+                    rid = row['id']
+                    x_cpu, kw_cpu = captured[rid]
+                    y_cpu = attn_targets[rid]
+                    n_tok = y_cpu.reshape(-1, y_cpu.shape[-1]).shape[0]
+                    w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
+                    rel_w, _, _ = relative_weights(
+                        y_cpu, w_tok, block_name=block_name, role=row['role'], sample_id=rid
+                    )
+                    seq_items.append({
+                        'expert': role_to_idx[row['role']],
+                        'x': x_cpu,
+                        'kw': kw_cpu,
+                        'y': y_cpu,
+                        'w': rel_w,
+                    })
+                buckets = sequence_routes(seq_items, full=full, num_lanes=num_lanes)
+                stage_reports['attention'] = fit_stage(
+                    models, devices, executors,
+                    block_name=block_name,
+                    submodule_path=f'{block_name}.{branch}',
+                    selected_keys=selected_keys,
+                    stage_name='attention',
+                    buckets=buckets,
+                    roles=roles,
+                    sample_counts=sample_counts,
+                    steps=steps,
+                    initial_lr=mf_cfg['lr'],
+                    decay_every=mf_cfg['lr_decay_every'],
+                    multiplier=mf_cfg['lr_multiplier'],
+                    token_chunk=mf_cfg['token_chunk'],
+                    pack_target_tokens=pack_target_tokens,
+                    pack_max_seqs=pack_max_seqs,
+                )
+                del captured, seq_items, buckets
+
+            elif stage_name == 'ffn':
+                is_merger = (block_family == 'merger')
+                cap_rel = 'linear_fc1' if is_merger else 'mlp'
+                captured = _capture_student_submodule_inputs(
+                    models, devices, executors, block, cap_rel, student_cached, rows
+                )
+                per_expert = []
+                for role in roles:
+                    role_rows = [r for r in rows if r['role'] == role]
+                    if not role_rows:
+                        per_expert.append((torch.empty((0, 1)), torch.empty((0, 1)), torch.empty((0,))))
+                        continue
+                    xs_list, ys_list, ws_list = [], [], []
+                    for row in role_rows:
+                        rid = row['id']
+                        x_cpu, _ = captured[rid]
+                        y_cpu = mlp_targets[rid]
+                        x_2d = x_cpu.reshape(-1, x_cpu.shape[-1])
+                        y_2d = y_cpu.reshape(-1, y_cpu.shape[-1])
+                        w_tok = sample_token_weights(block_family, rid, y_2d.shape[0], token_meta)
+                        rel_w, _, _ = relative_weights(
+                            y_2d, w_tok, block_name=block_name, role=role, sample_id=rid
+                        )
+                        xs_list.append(x_2d)
+                        ys_list.append(y_2d)
+                        ws_list.append(rel_w)
+                    per_expert.append((
+                        torch.cat(xs_list, dim=0).contiguous(),
+                        torch.cat(ys_list, dim=0).contiguous(),
+                        torch.cat(ws_list, dim=0).contiguous(),
+                    ))
+                buckets = ffn_shards(per_expert, num_lanes=num_lanes)
+                custom_mods = [_MergerFFN(m.get_submodule(block_name)) for m in models] if is_merger else None
+                sub_path = block_name if is_merger else f'{block_name}.mlp'
+                stage_reports['ffn'] = fit_stage(
+                    models, devices, executors,
+                    block_name=block_name,
+                    submodule_path=sub_path,
+                    selected_keys=selected_keys,
+                    stage_name='ffn',
+                    buckets=buckets,
+                    roles=roles,
+                    sample_counts=sample_counts,
+                    steps=steps,
+                    initial_lr=mf_cfg['lr'],
+                    decay_every=mf_cfg['lr_decay_every'],
+                    multiplier=mf_cfg['lr_multiplier'],
+                    token_chunk=mf_cfg['token_chunk'],
+                    pack_target_tokens=pack_target_tokens,
+                    pack_max_seqs=pack_max_seqs,
+                    custom_modules=custom_mods,
+                )
+                del captured, per_expert, buckets
+
+            elif stage_name == 'block':
+                seq_items = []
+                for row in rows:
+                    rid = row['id']
+                    h_cpu, kw_cpu = prepare_block_kwargs(models[0], block, student_cached[rid], 'cpu')
+                    y_cpu = block_targets[rid]
+                    n_tok = y_cpu.reshape(-1, y_cpu.shape[-1]).shape[0]
+                    w_tok = sample_token_weights(block_family, rid, n_tok, token_meta)
+                    rel_w, _, _ = relative_weights(
+                        y_cpu, w_tok, block_name=block_name, role=row['role'], sample_id=rid
+                    )
+                    seq_items.append({
+                        'expert': role_to_idx[row['role']],
+                        'x': h_cpu,
+                        'kw': kw_cpu,
+                        'y': y_cpu,
+                        'w': rel_w,
+                    })
+                buckets = sequence_routes(seq_items, full=full, num_lanes=num_lanes)
+                blk_rep = fit_stage(
+                    models, devices, executors,
+                    block_name=block_name,
+                    submodule_path=block_name,
+                    selected_keys=selected_keys,
+                    stage_name='block',
+                    buckets=buckets,
+                    roles=roles,
+                    sample_counts=sample_counts,
+                    steps=steps,
+                    initial_lr=mf_cfg['block_lr'],
+                    decay_every=mf_cfg['lr_decay_every'],
+                    multiplier=mf_cfg['lr_multiplier'],
+                    token_chunk=mf_cfg['token_chunk'],
+                    pack_target_tokens=pack_target_tokens,
+                    pack_max_seqs=pack_max_seqs,
+                )
+                stage_reports['block'] = blk_rep
+                if 'curve' in blk_rep and blk_rep['curve']:
+                    c0 = blk_rep['curve'][0]
+                    c_end = blk_rep['curve'][-1]
+                    if has_comp:
+                        prog_after_attn_ffn = {'mean_loss': c0['mean_loss'], 'experts': c0['experts']}
+                    elif has_linear and prog_after_linear is None:
+                        prog_after_linear = {'mean_loss': c0['mean_loss'], 'experts': c0['experts']}
+                    prog_after_block = {'mean_loss': c_end['mean_loss'], 'experts': c_end['experts']}
+                del seq_items, buckets
+
+        if has_comp and not has_block:
+            prog_after_attn_ffn = eval_block_loss(
+                models, devices, executors,
+                block=block, student_cached=student_cached, block_targets=block_targets,
+                token_meta=token_meta, rows=rows, roles=roles,
+            )
+
+        final_params = dict(models[0].named_parameters())
+        final_values = {
+            key: finite(final_params[key].detach().to(device='cpu', dtype=torch.bfloat16).contiguous(), key)
+            for key in block['linear_keys']
+        }
 
     checkpoints = [p['mean_loss'] for p in (prog_before, prog_after_linear, prog_after_attn_ffn, prog_after_block) if p is not None]
     monotonic_down = all(b <= a for a, b in zip(checkpoints, checkpoints[1:]))
@@ -1916,11 +1963,6 @@ def refine_block(
         monotonic_down=monotonic_down,
     )
 
-    final_params = dict(models[0].named_parameters())
-    final_values = {
-        key: finite(final_params[key].detach().to(device='cpu', dtype=torch.bfloat16).contiguous(), key)
-        for key in block['linear_keys']
-    }
     return final_values, stage_reports
 
 

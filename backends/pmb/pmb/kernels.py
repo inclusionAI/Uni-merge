@@ -166,6 +166,51 @@ def merge_matrix(method, base, deltas, cfg, *, compact_svd=False, test_scope=Non
                                            'rank': min(base.shape) // (settings.rank_divisor or len(deltas)),
                                            'steps': settings.steps}
         return merge_matrices(deltas, settings)
+    if method == 'wudi':
+        matrices([base, *deltas])
+        if len(deltas) == 1:
+            return deltas[0].clone(), {'variant': 'streaming_wudi_single_expert', 'steps': 0, 'lr': 1e-5, 'active_experts': 1}
+        rows, cols = base.shape
+        if cols <= 4096:
+            # Exact algebraic reduction of WUDI objective:
+            # L(M) = sum_i ||(M - D_i) D_i^T||_F^2 / ||D_i||_F^2
+            # grad(M) = 2 * (M @ G_sum - B_sum) where G_sum = sum_i (D_i^T D_i)/||D_i||^2, B_sum = sum_i D_i (D_i^T D_i)/||D_i||^2.
+            g_sum = torch.zeros((cols, cols), dtype=torch.float32, device=base.device)
+            b_sum = torch.zeros((rows, cols), dtype=torch.float32, device=base.device)
+            mean_init = torch.zeros((rows, cols), dtype=torch.float32, device=base.device)
+            active_terms = 0
+            for d in deltas:
+                d_f = d.float()
+                mean_init.add_(d_f)
+                n_sq = d_f.square().sum()
+                if float(n_sq.item()) <= 0.0:
+                    continue
+                inv_n = 1.0 / n_sq
+                gram_i = (d_f.T @ d_f) * inv_n
+                g_sum.add_(gram_i)
+                b_sum.add_(d_f @ gram_i)
+                active_terms += 1
+            mean_init.div_(len(deltas))
+            if active_terms == 0:
+                return torch.zeros_like(base), {'variant': 'streaming_wudi_zero', 'steps': 0, 'lr': 1e-5, 'active_experts': 0}
+            with torch.enable_grad():
+                merged = torch.nn.Parameter(mean_init.clone())
+                optimizer = torch.optim.Adam([merged], lr=1e-5)
+                for step in range(300):
+                    optimizer.zero_grad(set_to_none=True)
+                    grad = 2.0 * (merged.detach() @ g_sum - b_sum)
+                    if not bool(torch.isfinite(grad).all()):
+                        raise FloatingPointError(f'wudi non-finite gradient at step {step}')
+                    merged.grad = grad
+                    optimizer.step()
+            update = merged.detach().to(device=base.device, dtype=base.dtype)
+            finite(update, 'WUDI result')
+            return update, {'variant': 'streaming_wudi_gram_adam', 'steps': 300, 'lr': 1e-5, 'active_experts': active_terms}
+        from .blocked_objective import solve
+        update = solve(deltas, 'wudi', steps=300, lr=1e-5, device=base.device)
+        update = update.to(device=base.device, dtype=base.dtype)
+        finite(update, 'WUDI result')
+        return update, {'variant': 'streaming_wudi_adam', 'steps': 300, 'lr': 1e-5, 'active_experts': len(deltas)}
     matrices([base, *deltas])
     if method == 'poe-ebm':
         return poe(deltas, **cfg['poe'])

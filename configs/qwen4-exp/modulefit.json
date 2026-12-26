@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "baseline": "modulefit",
+  "include_regex": [
+    ".*"
+  ],
+  "exclude_regex": [
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.gate\\.weight$",
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.shared_expert_gate\\.weight$",
+    "^model\\.language_model\\.layers\\.\\d+\\.ple\\.ple_embedding\\.ngram_heads_(offsets|vocab_sizes)$"
+  ],
+  "exclude_prefixes": [
+    "mtp."
+  ],
+  "solver_ndim": 2,
+  "expert_mean_keys": [
+    "model.language_model.embed_tokens.weight"
+  ],
+  "non_solver_policy": "mean_delta",
+  "excluded_policy": "base",
+  "solve_external_tables": true,
+  "modulefit_blocks": [
+    "model.visual.blocks.*",
+    "model.visual.merger",
+    "model.language_model.layers.*"
+  ],
+  "modulefit_stages": [
+    "block"
+  ],
+  "modulefit_steps": 40,
+  "modulefit_block_lr": 3e-07,
+  "modulefit_lr_decay_every": 20,
+  "slice_3d_regex": [
+    "^model\\.language_model\\.layers\\.\\d+\\.mlp\\.experts\\.(gate_up_proj|down_proj)$"
+  ]
+}

@@ -98,7 +98,7 @@ def identity():
 def family(key):
     if key.startswith('mtp.'): return 'mtp'
     if key.startswith('model.visual.'): return 'merger' if '.merger.' in key else 'vision'
-    if key.startswith(('model.language_model.', 'lm_head.')): return 'language'
+    if key.startswith(('model.language_model.', 'model.layers.', 'model.embed_tokens.', 'model.norm.', 'lm_head.')): return 'language'
     raise ValueError('unknown parameter family: ' + key)
 
 

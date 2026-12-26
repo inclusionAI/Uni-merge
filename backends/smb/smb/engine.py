@@ -5,9 +5,10 @@ import hashlib
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import torch
-from core.checkpoint_audit.checkpoints import BYTES, Checkpoint, load_inputs, validate_pair
+from core.checkpoint_audit.checkpoints import BYTES, Checkpoint, load_inputs, reader_touches_key, validate_pair
 from core.checkpoint_audit.util import validate_output
 from . import adapter, cads_flow as cf, gram_cache
 from .cads_settings import GENERAL_ROLE
@@ -234,11 +235,12 @@ def prepare(config_path, method, root, fixture=None):
             raise ValueError('run overlaps Gram cache')
     validate_output(root,[cfg['base_path'],*[e['path'] for e in cfg['experts']],*cfg['training_sources'].values(),
                           *[path for path in (anchor, general, options.get('gram_cache_dir')) if path]])
-    adapter.environment('cpu',cfg['seed'],cfg['settings']['cpu_threads'])
+    readers=load_inputs(cfg)
+    model_type = readers[0].config.get('model_type', 'qwen3_5')
+    adapter.environment('cpu',cfg['seed'],cfg['settings']['cpu_threads'],model_type=model_type)
     from core.parameter_scope import activate, policy
     scope_policy = cfg.get('parameter_scope_policy') or policy(method)
     cfg['parameter_scope_policy'] = scope_policy
-    readers=load_inputs(cfg)
     solve_tables = bool(scope_policy.get('solve_external_tables', False))
     expert_mean_set = set(scope_policy.get('expert_mean_keys', ()))
     # Scope selection uses the shared environment-backed selector during inventory.
@@ -263,8 +265,16 @@ def prepare(config_path, method, root, fixture=None):
     sources=source_snapshots(cfg,readers,True)
     rows=[]; data_sources={}; values={}
     if fixture is None:
-        from transformers import AutoProcessor
-        processor=AutoProcessor.from_pretrained(cfg['base_path'],local_files_only=True,trust_remote_code=False)
+        if model_type in adapter.QWEN_TEXT_MOE_MODEL_TYPES:
+            from transformers import AutoTokenizer
+            processor = AutoTokenizer.from_pretrained(cfg['base_path'], local_files_only=True, trust_remote_code=False)
+        else:
+            from transformers import AutoProcessor
+            processor = AutoProcessor.from_pretrained(
+                cfg['base_path'],
+                local_files_only=True,
+                trust_remote_code=(model_type in adapter.QWEN4_MOE_MODEL_TYPES),
+            )
         for i,role in enumerate(tuple(e['role'] for e in cfg['experts'])):
             pool,info=sample_source(
                 cfg['training_sources'][role], role, cfg['sampling_pool_per_domain'],
@@ -399,41 +409,104 @@ def gram_activations(x, sequence_tokens, tail_tokens):
 def collect(model, block, cached, rows, reader, base, method, expert_count=2, keep_outputs=True,
             gram_tail_tokens=None, settings=None, anchor=None):
     """Replay the activation carrier. Only expert readers provide solve weights."""
-    adapter.install_source(model,anchor if anchor is not None else reader,block['name'])
+    import torch.nn.functional as F
+
     options = cf.resolve_settings(settings, method) if method in cf.METHODS else {}
-    device=next(model.parameters()).device
+    device=adapter.compute_device(model)
     stats={}; deltas={}; modes={}; handles=[]; outputs={}
+    moe_stats = {}
+    moe_groups = defaultdict(list)
     observed = set()
     sequence_tokens, tail_tokens = 0, None
-    for key in block['linear_keys']:
-        shape=reader.specs[key]['shape']
-        if method=='esm':
-            delta=finite(reader.get(key).to(device,dtype=torch.float32)-base.get(key).to(device,dtype=torch.float32),'delta')
-            deltas[key]=delta; modes[key]='input' if shape[1]<=shape[0] else 'output'
-            size=min(shape)
-        else: size=shape[1]
-        stats[key]=Moments(size,device,options.get('gram_mode', 'pooled_all_token'),
-                           options.get('max_positions_per_prompt', 32))
-        def hook(module,args, key=key):
-            observed.add(key)
-            x=args[0]
-            if method=='esm' and modes[key]=='output': x=x.float()@deltas[key].T
-            stats[key].add(gram_activations(x, sequence_tokens, tail_tokens))
-        handles.append(model.get_submodule(key[:-7]).register_forward_pre_hook(hook))
-    try:
-        for i,row in enumerate(rows):
-            inputs = cached[row['id']]
-            if gram_tail_tokens and method in ('regmean-plusplus', 'modulefit') and block['family'] == 'language' and not row.get('images'):
-                hidden = inputs['h']
-                sequence_tokens = hidden.numel() // hidden.shape[-1]
-                tail_tokens = gram_tail_tokens
-            else:
-                tail_tokens = None
-            output=adapter.replay(model,block,inputs)
-            if keep_outputs: outputs[row['id']]=output
-            if (i+1)%32==0 or i+1==len(rows): event('block_inputs_collected',block=block['name'],role=row['role'],done=i+1,total=len(rows))
-    finally:
-        for h in handles: h.remove()
+    gram_mode = options.get('gram_mode', 'pooled_all_token')
+    max_pos = options.get('max_positions_per_prompt', 32)
+    with adapter.active_block(model, block['name']):
+        adapter.install_source(model,anchor if anchor is not None else reader,block['name'])
+        for key in block['linear_keys']:
+            shape=reader.specs[key]['shape']
+            if len(shape) == 3:
+                num_e, d_out, d_in = shape
+                moe_stats[key] = [Moments(d_in, device, gram_mode, max_pos) for _ in range(num_e)]
+                parent_mod_name, param_leaf = key.rsplit('.', 1)
+                moe_groups[parent_mod_name].append((key, param_leaf))
+                continue
+            if method=='esm':
+                delta=finite(reader.get(key).to(device,dtype=torch.float32)-base.get(key).to(device,dtype=torch.float32),'delta')
+                deltas[key]=delta; modes[key]='input' if shape[1]<=shape[0] else 'output'
+                size=min(shape)
+            else: size=shape[1]
+            stats[key]=Moments(size,device,gram_mode,max_pos)
+            def hook(module,args, key=key):
+                observed.add(key)
+                x=args[0]
+                if method=='esm' and modes[key]=='output': x=x.float()@deltas[key].T
+                stats[key].add(gram_activations(x, sequence_tokens, tail_tokens))
+            handles.append(model.get_submodule(key[:-7]).register_forward_pre_hook(hook))
+
+        for parent_mod_name, entries in moe_groups.items():
+            def moe_hook(module, args, kwargs=None, entries=entries):
+                kwargs = kwargs or {}
+                if not args:
+                    return
+                hidden_states = args[0]
+                top_k_index = args[1] if len(args) > 1 else kwargs.get('top_k_index')
+                if top_k_index is None:
+                    top_k_index = kwargs.get('selected_experts')
+                if top_k_index is None:
+                    top_k_index = kwargs.get('router_indices')
+                flat_x = hidden_states.reshape(-1, hidden_states.shape[-1])
+                gate_up_param = getattr(module, 'gate_up_proj', None)
+                act_fn = getattr(module, 'act_fn', F.silu)
+                for key, leaf in entries:
+                    observed.add(key)
+                if top_k_index is None:
+                    # Fallback if custom module does not pass routing indices: shared input for gate_up_proj.
+                    for key, leaf in entries:
+                        if leaf == 'gate_up_proj':
+                            for m_e in moe_stats[key]:
+                                m_e.add(flat_x)
+                    return
+                flat_idx = top_k_index.reshape(flat_x.shape[0], -1)
+                active_experts = torch.unique(flat_idx).tolist()
+                num_e_ref = len(moe_stats[entries[0][0]])
+                for e_idx in active_experts:
+                    e_int = int(e_idx)
+                    if not (0 <= e_int < num_e_ref):
+                        continue
+                    tok_mask = (flat_idx == e_int).any(dim=-1)
+                    if not bool(tok_mask.any()):
+                        continue
+                    x_e = flat_x[tok_mask]
+                    for key, leaf in entries:
+                        if leaf == 'gate_up_proj':
+                            moe_stats[key][e_int].add(x_e)
+                        elif leaf == 'down_proj' and gate_up_param is not None:
+                            w_gu = gate_up_param[e_int].float()
+                            if w_gu.shape[-1] == x_e.shape[-1]:
+                                proj = F.linear(x_e.float(), w_gu)
+                            elif w_gu.shape[0] == x_e.shape[-1]:
+                                proj = x_e.float() @ w_gu
+                            else:
+                                raise ValueError(f'incompatible 3D gate_up_proj shape {tuple(w_gu.shape)} for input dim {x_e.shape[-1]}')
+                            gate_part, up_part = proj.chunk(2, dim=-1)
+                            act_e = act_fn(gate_part) * up_part
+                            moe_stats[key][e_int].add(act_e)
+            handles.append(model.get_submodule(parent_mod_name).register_forward_pre_hook(moe_hook, with_kwargs=True))
+
+        try:
+            for i,row in enumerate(rows):
+                inputs = cached[row['id']]
+                if gram_tail_tokens and method in ('regmean-plusplus', 'modulefit') and block['family'] == 'language' and not row.get('images'):
+                    hidden = inputs['h']
+                    sequence_tokens = hidden.numel() // hidden.shape[-1]
+                    tail_tokens = gram_tail_tokens
+                else:
+                    tail_tokens = None
+                output=adapter.replay(model,block,inputs)
+                if keep_outputs: outputs[row['id']]=output
+                if (i+1)%32==0 or i+1==len(rows): event('block_inputs_collected',block=block['name'],role=row['role'],done=i+1,total=len(rows))
+        finally:
+            for h in handles: h.remove()
     results={}
     for key,m in stats.items():
         if method=='esm':
@@ -444,14 +517,32 @@ def collect(model, block, cached, rows, reader, base, method, expert_count=2, ke
         else:
             gram = m.mean() if m.count else m.sum
             # A fired hook with only zero-energy general prompts is a valid
-            # observation of zero curvature. A missing hook is still an error.
+            # observation of zero curvature. Unrouted unpacked 2D sparse MoE
+            # experts (e.g. Qwen3-MoE/Qwen2-MoE mlp.experts.<idx>.*) may also
+            # receive zero routed tokens on small calibration pools and safely
+            # fall back to weight-only curvature (valid_gram=False -> alpha=0).
             empty_general = rows and rows[0]['role'] == GENERAL_ROLE and key in observed
+            unrouted_2d_moe = (not m.count) and bool(re.search(r'\.mlp\.experts\.\d+\.', key))
             if method in cf.METHODS and rows and block['family'] in VISUAL and not m.prompt_count and not empty_general:
                 raise RuntimeError(f'no visual calibration activations for {rows[0]["role"]}: {key}')
-            if not m.count and (block['family'] == 'language' or rows) and not empty_general:
+            if not m.count and (block['family'] == 'language' or rows) and not empty_general and not unrouted_2d_moe:
                 raise ValueError('expected calibration activations: ' + key)
-            results[key]={'gram':gram.cpu(),'tokens':m.count,'prompts':m.prompt_count}
-    del stats,deltas; gc.collect()
+            rec = {'gram':gram.cpu(),'tokens':m.count,'prompts':m.prompt_count}
+            if unrouted_2d_moe:
+                rec['unrouted_moe_expert'] = True
+            results[key] = rec
+    for key, slice_list in moe_stats.items():
+        if rows and key not in observed:
+            raise ValueError('expected MoE calibration hook firing: ' + key)
+        grams_per_slice = [m_e.mean().cpu() if m_e.count else None for m_e in slice_list]
+        total_toks = sum(m_e.count for m_e in slice_list)
+        results[key] = {
+            'grams_per_slice': grams_per_slice,
+            'tokens': total_toks,
+            'prompts': len(rows),
+            'active_routed_slices': sum(1 for m_e in slice_list if m_e.count > 0),
+        }
+    del stats,deltas,moe_stats; gc.collect()
     return results,outputs
 
 
@@ -459,26 +550,113 @@ def collect(model, block, cached, rows, reader, base, method, expert_count=2, ke
 def combine(block, stats, readers, method, settings, device, diagnostic_reference=False, *, gen_stats=None):
     values={}; metrics={}
     for key in block['linear_keys']:
+        participating = [reader_touches_key(r, key) for r in readers[1:]]
+        if not any(participating):
+            base_val = readers[0].get(key).to(device='cpu', dtype=torch.bfloat16).contiguous()
+            values[key] = finite(base_val, key)
+            metrics[key] = {
+                'rule': 'no_active_experts_copy_base',
+                'token_counts': [s[key]['tokens'] for s in stats],
+                'prompt_counts': [s[key]['prompts'] for s in stats],
+                'norm': float(torch.linalg.vector_norm(base_val.float())),
+            }
+            event('operator_complete', key=key, method=method, **metrics[key])
+            continue
+        is_3d = len(readers[0].specs[key]['shape']) == 3
+        if is_3d:
+            base = readers[0].get(key).to(device, dtype=torch.float32)
+            if method in cf.METHODS:
+                value, cads_info = cf.solve_cads_flow_layer_3d(
+                    base,
+                    readers[1:],
+                    [s[key].get('grams_per_slice') for s in stats],
+                    settings.get('cads_flow'),
+                    method=method,
+                    key=key,
+                    general_grams_per_slice=gen_stats[key].get('grams_per_slice') if gen_stats else None,
+                    participating=participating,
+                )
+                values[key] = finite(value, key).cpu()
+                metrics[key] = {
+                    'token_counts': [s[key]['tokens'] for s in stats],
+                    'prompt_counts': [s[key]['prompts'] for s in stats],
+                    'norm': float(torch.linalg.vector_norm(value.float())),
+                    'cads_flow': cads_info,
+                }
+                if gen_stats:
+                    metrics[key]['general_prompts'] = gen_stats[key]['prompts']
+                    metrics[key]['general_tokens'] = gen_stats[key]['tokens']
+            else:
+                active_idx = [i for i, p in enumerate(participating) if p]
+                out_3d = base.to(device='cpu', dtype=torch.bfloat16).clone()
+                loaded = {i: (None if getattr(readers[i + 1], 'is_virtual_delta', getattr(readers[i + 1], 'is_lora', False)) else readers[i + 1].get(key)) for i in active_idx}
+                for e in range(base.shape[0]):
+                    b_e = base[e]
+                    w_list, g_list = [], []
+                    has_all_grams = True
+                    for i in active_idx:
+                        r = readers[i + 1]
+                        if getattr(r, 'is_virtual_delta', getattr(r, 'is_lora', False)):
+                            d_cpu = r.get_delta_slice(key, e)
+                            if d_cpu is None and getattr(r, 'is_active_only', getattr(r, 'is_lora', False)):
+                                continue
+                            w_e = b_e if d_cpu is None else (b_e + d_cpu.to(device=device, dtype=torch.float32))
+                        else:
+                            w_e = loaded[i][e].to(device=device, dtype=torch.float32)
+                        w_list.append(w_e)
+                        g_ie = (stats[i][key].get('grams_per_slice') or [None] * base.shape[0])[e]
+                        if g_ie is None:
+                            has_all_grams = False
+                        else:
+                            g_list.append(g_ie.to(device=device, dtype=torch.float32))
+                    if not w_list:
+                        continue
+                    if len(w_list) == 1:
+                        merged_e = w_list[0].to(torch.bfloat16)
+                    elif has_all_grams and len(g_list) == len(w_list):
+                        merged_e = regmean_merge(w_list, g_list, settings['regmean_alpha']).to(torch.bfloat16)
+                    else:
+                        merged_e = (sum(w_list) / len(w_list)).to(torch.bfloat16)
+                    out_3d[e].copy_(merged_e.cpu())
+                values[key] = finite(out_3d, key)
+                metrics[key] = {
+                    'token_counts': [s[key]['tokens'] for s in stats],
+                    'prompt_counts': [s[key]['prompts'] for s in stats],
+                    'norm': float(torch.linalg.vector_norm(out_3d.float())),
+                    'rule': 'sliced_3d_' + method,
+                }
+            event('operator_complete', key=key, method=method, **metrics[key])
+            continue
+
         weights=[r.get(key).to(device,dtype=torch.float32) for r in readers[1:]]
         numerical=[]
         cads_info=None
         if method=='esm':
+            active_idx = [i for i, p in enumerate(participating) if p]
             base=readers[0].get(key).to(device,dtype=torch.float32)
-            deltas=[w-base for w in weights]
-            value=esm_merge(deltas,[s[key]['basis'].to(device) for s in stats],
-                            [s[key]['eigenvalues'].to(device) for s in stats])
+            deltas=[weights[i]-base for i in active_idx]
+            value=esm_merge(deltas,[stats[i][key]['basis'].to(device) for i in active_idx],
+                            [stats[i][key]['eigenvalues'].to(device) for i in active_idx])
         elif method in cf.METHODS:
             base=readers[0].get(key).to(device,dtype=torch.float32)
+            part_arg = None if all(participating) else participating
             value,cads_info=cf.solve_cads_flow_layer(base,weights,[s[key]['gram'] for s in stats],
                                                      settings.get('cads_flow'),method=method,key=key,
-                                                     general_gram=gen_stats[key]['gram'] if gen_stats else None)
+                                                     general_gram=gen_stats[key]['gram'] if gen_stats else None,
+                                                     participating=part_arg)
         else:
+            active_idx = [i for i, p in enumerate(participating) if p]
             def diagnostic(report):
                 numerical.append(report)
                 event('regmean_numerics',block=block['name'],key=key,
-                      token_counts=[s[key]['tokens'] for s in stats],**report)
-            value=regmean_merge(weights,[s[key]['gram'].to(device) for s in stats],settings['regmean_alpha'],
-                                diagnostics=diagnostic,compare_cpu=diagnostic_reference).to(torch.bfloat16)
+                      token_counts=[stats[i][key]['tokens'] for i in active_idx],**report)
+            if len(active_idx) == 1:
+                value = weights[active_idx[0]].to(torch.bfloat16)
+                numerical.append({'rule': 'single_active_expert_copy'})
+            else:
+                value=regmean_merge([weights[i] for i in active_idx],[stats[i][key]['gram'].to(device) for i in active_idx],
+                                    settings['regmean_alpha'],
+                                    diagnostics=diagnostic,compare_cpu=diagnostic_reference).to(torch.bfloat16)
         values[key]=finite(value,key).cpu()
         metrics[key]={'token_counts':[s[key]['tokens'] for s in stats],
                       'norm':float(torch.linalg.vector_norm(value.float()))}
@@ -518,8 +696,11 @@ def table_block(root,state,model,block,rows,readers,cached=None,*,anchor=None,ca
     roles, sources = block_sources(state, block, readers)
     if len(block['linear_keys']) == 1 and block['linear_keys'][0] in expert_mean_set:
         key = block['linear_keys'][0]
-        ordered = sorted(zip(roles, sources[1:]))
-        return {key: equal_embedding_mean(r.get(key) for _, r in ordered)}, {key: {'rule': 'equal_expert_mean'}}
+        ordered = sorted((role, r) for role, r in zip(roles, sources[1:]) if reader_touches_key(r, key))
+        if not ordered:
+            base_val = finite(sources[0].get(key), 'base ' + key).to(device='cpu', dtype=torch.bfloat16).contiguous()
+            return {key: base_val}, {key: {'rule': 'no_active_experts_copy_base'}}
+        return {key: equal_embedding_mean(r.get(key) for _, r in ordered)}, {key: {'rule': 'equal_expert_mean', 'active_roles': [role for role, _ in ordered]}}
     if state['method']=='esm':
         from .esm_tables import run as esm_run
         groups=[[row for row in rows if row['role']==role] for role in roles]
@@ -531,7 +712,8 @@ def table_block(root,state,model,block,rows,readers,cached=None,*,anchor=None,ca
 def doctor(root,device):
     root=clean(root); state=load_run(root,inputs=True)
     with lock(root/'.run.lock'):
-        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True)
+        model_type = state['sources'][0].get('config', {}).get('model_type', 'qwen3_5')
+        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True,model_type=model_type)
         if (root/'doctor/_SUCCESS.json').exists():
             checked_doctor(root,state,env); return read(root/'doctor/summary.json')
         model=adapter.load_model(state['config'],device); readers=load_inputs(state['config'])
@@ -570,7 +752,8 @@ def doctor(root,device):
                     t_cache=mf.capture_teacher_entrances([model],[device],None,block,rows,roles,sources,lambda r:input_value(root,state,r))
                     if block['family']=='merger':
                         t_cache={k:{'h':v['h'],'kw':{}} for k,v in t_cache.items()}
-                    t_targets=mf.step_teacher_block([model],[device],None,block,t_cache,rows,roles,sources,advance_cache=False)
+                    need_sub = ('attention' in mf_cfg['stages'] or 'ffn' in mf_cfg['stages'])
+                    t_targets=mf.step_teacher_block([model],[device],None,block,t_cache,rows,roles,sources,advance_cache=False,need_subtargets=need_sub)
                     adapter.install_source(model,readers[0])
                     adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers)
                     tok_meta=mf.build_token_metadata(rows,lambda r:input_value(root,state,r),state['config']['base_path'],model.config)
@@ -685,7 +868,7 @@ def run_blocks(root,state,model,readers,device,limit=None):
                 completed+=1; event('block_complete',block=block['name'],reused=False,single_donor=b_roles[0])
                 if limit is not None and completed>=limit: return False
                 continue
-            if cached is None or block['name']=='model.language_model.layers.0' or cached_row_ids != block_row_ids:
+            if cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or cached_row_ids != block_row_ids:
                 cached=captured_rows(root,state,model,block,block_rows)
                 cached_row_ids=block_row_ids
                 teacher_cached=None
@@ -698,7 +881,7 @@ def run_blocks(root,state,model,readers,device,limit=None):
                 if block['family']=='merger' and teacher_cached is not None and teacher_family=='vision':
                     teacher_cached={k:{'h':v['h'],'kw':{}} for k,v in teacher_cached.items()}
                     teacher_family='merger'
-                elif teacher_cached is None or block['name']=='model.language_model.layers.0' or teacher_family!=block['family']:
+                elif teacher_cached is None or block['name'] in ('model.language_model.layers.0', 'model.layers.0') or teacher_family!=block['family']:
                     teacher_cached=mf.capture_teacher_entrances([model],[device],None,block,block_rows,b_roles,b_readers,lambda r:input_value(root,state,r))
                     if block['family']=='merger':
                         teacher_cached={k:{'h':v['h'],'kw':{}} for k,v in teacher_cached.items()}
@@ -707,7 +890,8 @@ def run_blocks(root,state,model,readers,device,limit=None):
                     for pb in state['blocks'][:i]:
                         adapter.install_values(model,checked_block(root,state,pb)[0])
                     mf.configure_fast_prefix_attention(model,device,state['blocks'][:i],scope_policy)
-                t_targets=mf.step_teacher_block([model],[device],None,block,teacher_cached,block_rows,b_roles,b_readers)
+                need_sub = ('attention' in mf_cfg['stages'] or 'ffn' in mf_cfg['stages'])
+                t_targets=mf.step_teacher_block([model],[device],None,block,teacher_cached,block_rows,b_roles,b_readers,need_subtargets=need_sub)
                 adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,prefix=block['name'],visual_readers=vis_readers)
                 values,mf_metrics=mf.refine_block([model],[device],None,block=block,student_cached=cached,teacher_targets=t_targets,token_meta=token_meta,rows=block_rows,roles=b_roles,mf_cfg=mf_cfg,regmean_alpha=settings['regmean_alpha'],readers=b_readers)
                 metrics={'modulefit':mf_metrics}
@@ -724,7 +908,8 @@ def run_blocks(root,state,model,readers,device,limit=None):
                 adapter.install_values(model,values)
                 del stats
             store_block(root,state,block,values,metrics); del values
-            cached={r['id']:adapter.replay(model,block,cached[r['id']]) for r in block_rows}
+            with adapter.active_block(model, block['name']):
+                cached={r['id']:adapter.replay(model,block,cached[r['id']]) for r in block_rows}
             completed+=1; event('block_complete',block=block['name'],reused=False)
             if limit is not None and completed>=limit: return False
     return True
@@ -733,7 +918,8 @@ def run_blocks(root,state,model,readers,device,limit=None):
 def merge(root,device,limit=None):
     root=clean(root); state=load_run(root,inputs=True)
     with lock(root/'.run.lock'):
-        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True)
+        model_type = state['sources'][0].get('config', {}).get('model_type', 'qwen3_5')
+        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True,model_type=model_type)
         checked_doctor(root,state,env); write(root/'execution-runtime.json',env)
         if (model_path(root)/'_SUCCESS.json').exists(): return verify(root)
         readers=load_inputs(state['config'])
@@ -799,8 +985,8 @@ def calibration_manifest(state, records):
             diagnostics = [m['cads_flow'] for m in operators.values() if 'cads_flow' in m]
             summary = {k: options[k] for k in ('lambda_gen', 'general_data', 'general_samples', 'reweight_mode')}
             summary.update(cache_counts, num_calibflow_operators=len(diagnostics),
-                           total_saturated_count=sum(d['saturated_count'] for d in diagnostics),
-                           max_abs_tanh_overall=max((d['max_abs_tanh'] or 0. for d in diagnostics), default=0.))
+                           total_saturated_count=sum(d.get('saturated_count', 0) for d in diagnostics),
+                           max_abs_tanh_overall=max((d.get('max_abs_tanh') or 0. for d in diagnostics), default=0.))
             if summary['reweight_mode'] == 'smooth_tanh' and summary['total_saturated_count']:
                 raise ValueError('CalibFlow smooth IRLS saturated')
             extra['calibflow_summary'] = summary
@@ -933,7 +1119,8 @@ def verify(root,require_success=True):
 def smoke(root,device):
     root=clean(root); state=load_run(root,inputs=True); verify(root)
     with lock(root/'.run.lock'):
-        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True)
+        model_type = state['sources'][0].get('config', {}).get('model_type', 'qwen3_5')
+        env=adapter.environment(device,state['config']['seed'],state['config']['settings']['cpu_threads'],True,model_type=model_type)
         checked_doctor(root,state,env)
         if (root/'DELIVERY.json').exists():
             delivery=read(root/'DELIVERY.json')
@@ -942,11 +1129,12 @@ def smoke(root,device):
             return delivery
         cfg=dict(state['config']); cfg['base_path']=str(model_path(root))
         model=adapter.load_model(cfg,device); cases=[]
-        with torch.no_grad():
+        dev = adapter.compute_device(model)
+        with torch.no_grad(), adapter.prefix_offload_hooks(model):
             for role in tuple(e['role'] for e in state['config']['experts']):
                 row=next(r for r in state['samples'] if r['role']==role)
                 model.model.rope_deltas=None
-                result=model(**adapter.gpu_inputs(input_value(root,state,row),device),use_cache=False,
+                result=model(**adapter.gpu_inputs(input_value(root,state,row),dev),use_cache=False,
                              logits_to_keep=1,return_dict=True)
                 finite(result.logits,'export multimodal logits')
                 cases.append({'sample_id':row['id'],'logit_shape':list(result.logits.shape),'finite':True})
