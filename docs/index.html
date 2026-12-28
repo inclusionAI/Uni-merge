@@ -10656,21 +10656,21 @@ python scripts/merge.py \
       "matrix": [],
       "llm": [
         "Benchmark",
-        "Primary Specialist",
+        "Best Single Expert",
         "Base",
-        "CADS-Flow",
+        "Best Expert",
         "Merged",
         "Δ vs Base",
-        "vs CADS-Flow"
+        "Absorption (M/E)"
       ],
       "mllm": [
         "Benchmark",
-        "Primary Specialist",
+        "Best Single Expert",
         "Base",
-        "Single Expert",
+        "Best Expert",
         "Merged",
         "Δ vs Base",
-        "vs Expert"
+        "Absorption (M/E)"
       ],
       "expertDetails": [],
       "reasoning": [
@@ -10687,16 +10687,22 @@ python scripts/merge.py \
     },
     "highlights": [
       [
-        "General-9 Average (5 Text + 4 Vision)",
+        "General Retention (General-9 · M/B Mean)",
         "77.75",
         "79.98",
-        "102.87% (+2.24 pp)"
+        "103.59% (+2.24 pp)"
       ],
       [
-        "Domain-10 Specialist Average",
-        "72.78",
-        "75.53",
-        "+2.76 pp"
+        "Strict Specialist Absorption (Exp>Base · 9 bench)",
+        "—",
+        "—",
+        "99.09% (LLM 99.65% · MLLM 97.13%)"
+      ],
+      [
+        "Positive-Gain Specialist Absorption (8 bench)",
+        "—",
+        "—",
+        "101.95% (LLM 102.66% · MLLM 97.03%)"
       ],
       [
         "Vision-4 Multimodal Retention",
@@ -10709,12 +10715,6 @@ python scripts/merge.py \
         "75.13",
         "77.64",
         "+2.51 pp"
-      ],
-      [
-        "3-Bench Thinking Reasoning Avg",
-        "67.95",
-        "69.54",
-        "+1.59 pp"
       ]
     ],
     "family": [
@@ -10941,34 +10941,58 @@ python scripts/merge.py \
           "url": "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"
         },
         "60.60",
-        "80.60",
+        "76.20",
         "78.00",
         "+17.40 pp",
-        "-2.60 pp"
+        "102.36%"
       ],
       [
         "CTI-MCQ",
         {
-          "name": "Agent-Venus-35BA3B",
-          "url": "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"
+          "name": "Swift-Qwen4-35B-A3B",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B"
         },
         "63.00",
-        "72.40",
+        "71.40",
         "74.40",
         "+11.40 pp",
-        "+2.00 pp"
+        "104.20%"
+      ],
+      [
+        "MATH-500",
+        {
+          "name": "Swift-Qwen4-35B-A3B",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B"
+        },
+        "79.60",
+        "80.80",
+        "83.00",
+        "+3.40 pp",
+        "102.72%"
       ],
       [
         "HumanEval+",
         {
-          "name": "Fable-5-Coder",
-          "url": "https://huggingface.co/Rumiii/Qwen4-35B-A3B-Fable-5-Coder"
+          "name": "Qwen4-35B-A3B-pi-adapted",
+          "url": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted"
         },
         "87.80",
         "89.02",
         "90.85",
         "+3.05 pp",
-        "+1.83 pp"
+        "102.06%"
+      ],
+      [
+        "LiveCodeBench",
+        {
+          "name": "Qwen4-35B-A3B-pi-adapted",
+          "url": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted"
+        },
+        "48.00",
+        "47.43",
+        "50.86",
+        "+2.86 pp",
+        "107.23%"
       ],
       [
         "BFCL-v3",
@@ -10977,10 +11001,10 @@ python scripts/merge.py \
           "url": "https://huggingface.co/dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA"
         },
         "84.27",
-        "81.94",
+        "86.29",
         "86.29",
         "+2.02 pp",
-        "+4.35 pp"
+        "100.00%"
       ],
       [
         "StyleTune-100",
@@ -10989,31 +11013,31 @@ python scripts/merge.py \
           "url": "https://huggingface.co/Gryphe/Qwen4-35B-A3B-StyleTune"
         },
         "99.34",
-        "99.59",
+        "99.76",
         "99.78",
         "+0.44 pp",
-        "+0.19 pp"
+        "100.02%"
       ],
       [
         "OR-Bench (Safety F1)",
         {
-          "name": "Base Anchor",
-          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+          "name": "Swift-Qwen4-35B-A3B",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B"
         },
         "51.81",
-        "11.50",
+        "57.62",
         "49.67",
         "-2.14 pp",
-        "+38.17 pp"
+        "86.20%"
       ],
       [
         "LLM Absorption (Positive Owners Mean)",
-        "7 benchmarks",
+        "7 positive-gain benchmarks (Strict Exp>Base-7: 99.65%)",
         "—",
         "—",
         "—",
-        "+2.76 pp",
-        "101.8%"
+        "+5.75 pp",
+        "102.66%"
       ]
     ],
     "mllm": [
@@ -11024,22 +11048,22 @@ python scripts/merge.py \
           "url": "https://huggingface.co/arpagon/qwen4-35b-a3b-temporal-s1"
         },
         "34.63",
-        "34.88",
+        "37.33",
         "36.22",
         "+1.59 pp",
-        "+1.34 pp"
+        "97.03%"
       ],
       [
         "ScreenSpot-Pro",
         {
-          "name": "Agent-Venus-35BA3B",
-          "url": "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"
+          "name": "temporal-s1",
+          "url": "https://huggingface.co/arpagon/qwen4-35b-a3b-temporal-s1"
         },
         "62.93",
-        "47.31",
+        "64.01",
         "62.24",
         "-0.69 pp",
-        "+14.93 pp"
+        "97.23%"
       ],
       [
         "TVGBench-Positive",
@@ -11048,19 +11072,19 @@ python scripts/merge.py \
           "url": "https://huggingface.co/arpagon/qwen4-35b-a3b-temporal-s1"
         },
         "26.02",
-        "21.14",
+        "26.02",
         "24.39",
         "-1.63 pp",
-        "+3.25 pp"
+        "93.74%"
       ],
       [
         "MLLM Absorption (Positive Owners Mean)",
-        "4 benchmarks",
+        "2 Exp>Base benchmarks (TVGBench-Halo, ScreenSpot-Pro)",
         "—",
         "—",
         "—",
-        "+0.03 pp",
-        "103.8%"
+        "+0.45 pp",
+        "97.13%"
       ]
     ],
     "expertDetails": [],
