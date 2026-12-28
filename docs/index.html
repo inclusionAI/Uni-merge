@@ -10687,34 +10687,34 @@ python scripts/merge.py \
     },
     "highlights": [
       [
-        "General Retention (General-9 · M/B Mean)",
+        "General Retention (General-9)",
         "77.75",
         "79.98",
         "103.59% (+2.24 pp)"
       ],
       [
-        "Strict Specialist Absorption (Exp>Base · 9 bench)",
+        "LLM Specialist Absorption (7 Exp>Base · 7 gains)",
         "—",
         "—",
-        "99.09% (LLM 99.65% · MLLM 97.13%)"
+        "99.65% (gains 102.66%)"
       ],
       [
-        "Positive-Gain Specialist Absorption (8 bench)",
+        "MLLM Specialist Absorption (2 Exp>Base)",
         "—",
         "—",
-        "101.95% (LLM 102.66% · MLLM 97.03%)"
+        "97.13%"
+      ],
+      [
+        "Overall Specialist Absorption (9 Exp>Base · 10/10 audited)",
+        "—",
+        "—",
+        "99.09% (gains 101.95%)"
       ],
       [
         "Vision-4 Multimodal Retention",
         "82.82",
         "82.85",
         "100.04% (+0.03 pp)"
-      ],
-      [
-        "All-19 Core Average",
-        "75.13",
-        "77.64",
-        "+2.51 pp"
       ]
     ],
     "family": [
@@ -12683,6 +12683,14 @@ function renderModels() {
     const pos=positiveCategories(d);
     const genCats=pos.categories.filter(c=>c.group==="general");
     const specCats=pos.categories.filter(c=>c.group==="specialist");
+    const hl=d.highlights||[];
+    const hlVal=pat=>{const r=hl.find(x=>String(x[0]||"").includes(pat));return r?String(r[3]||""):"";};
+    const retRaw=hlVal("General Retention"),absRaw=hlVal("Overall Specialist Absorption"),llmAbs=hlVal("LLM Specialist Absorption"),mllmAbs=hlVal("MLLM Specialist Absorption");
+    const pctOnly=s=>{const m=String(s).match(/\d+(?:\.\d+)?%/);return m?m[0]:s;};
+    const auditBlock=(retRaw&&absRaw)?'<div class="stat-group"><div class="stat-group-head gen"><span>'+esc(tr("Retention & Specialist Absorption","通用保持率 & 专家吸收率"))+'</span></div><dl class="stat-list">'+
+      '<div><dt>'+esc(tr("General Retention","通用保持率"))+'</dt><dd style="color:var(--teal-deep)">'+esc(pctOnly(retRaw))+'<small>'+esc(retRaw.replace(pctOnly(retRaw),"").trim()||tr("vs Base","相对基座"))+'</small></dd></div>'+
+      '<div><dt>'+esc(tr("Specialist Absorption","专家吸收率"))+'</dt><dd style="color:var(--blue)">'+esc(pctOnly(absRaw))+'<small>'+esc((llmAbs&&mllmAbs)?("LLM "+pctOnly(llmAbs)+" · MLLM "+pctOnly(mllmAbs)):absRaw.replace(pctOnly(absRaw),"").trim())+'</small></dd></div>'+
+    '</dl></div>':"";
     const genBlock=genCats.length?'<div class="stat-group"><div class="stat-group-head gen"><span>'+esc(tr("General Benchmarks","通用 Benchmark"))+'</span></div><dl class="stat-list single-col">'+genCats.map(c=>
       '<div><dt>'+esc(tr(c.en,c.zh))+'</dt><dd style="color:var(--teal-deep)">'+esc(fmtGain1(c.avgGain))+'<small>'+esc(fmt1(c.avgBase)+' → '+fmt1(c.avgMerged)+' · '+c.items.length+tr(' benches',' 项'))+'</small></dd></div>'
     ).join("")+'</dl></div>':"";
@@ -12692,7 +12700,7 @@ function renderModels() {
     const cardNote=scale==="0.8B"?'<br><span style="color:var(--teal-deep)">'+esc(tr("Note: Base loops in default thinking mode; merging restores normal </think> termination.","注：基座默认思考模式易死循环；融合后恢复正常 </think> 闭合。"))+'</span>':"";
     return '<article class="panel model-card'+(scale===selectedScale?" active":"")+'" style="--stagger:'+i*50+'ms" data-model-card="'+esc(scale)+'"><div class="model-top"><span class="model-size">'+esc(scale)+'</span><div><h3><a href="'+esc(modelUrl(d))+'">'+esc(d.model.split("/")[1])+'</a></h3><p class="base-line">'+esc(tr("Base: ","基座："))+link(d.base.url,d.base.name)+'</p></div></div>'+
       '<div class="big-stat"><div><span>'+esc(tr("Avg Gain vs Base","平均较基座涨点"))+'</span><br><strong>'+esc(fmtGain1(pos.overallAvgGain))+'</strong></div><span class="gain-pill">'+esc(pos.allItems.length+tr(" gains · Peak "," 项涨分 · 最高 ")+pos.peak.name+" "+fmtGain1(pos.peak.delta))+'</span></div>'+
-      genBlock+specBlock+
+      auditBlock+genBlock+specBlock+
       '<p class="model-spec"><strong>'+esc(method)+'</strong><br>'+esc(specText(specs["Precision & weights"]))+'<br>'+esc(specText(specs["Calibration budget"]))+'<br>'+esc(tr("License: ","许可证：")+specText(specs.License))+cardNote+'</p>'+
       '<div class="model-actions'+(GGUF_REPOS[d.model]?" has-gguf":"")+'"><a class="button primary" href="'+esc(modelUrl(d))+'" target="_blank" rel="noopener noreferrer">HuggingFace ↗</a>'+(GGUF_REPOS[d.model]?'<a class="button" href="https://huggingface.co/'+esc(GGUF_REPOS[d.model])+'" target="_blank" rel="noopener noreferrer">GGUF ↗</a>':"")+'<a class="button" href="#evaluation" data-inspect="'+esc(scale)+'">'+esc(tr("Inspect Gains ↓","查看涨分明细 ↓"))+'</a></div></article>';
   }).join("");
@@ -13015,8 +13023,9 @@ function renderEvaluation() {
   let body="";
   if(selectedTab==="all"){
     const thinkNote=selectedScale==="0.8B"?'<p class="note">'+esc(tr("Note: Under the unified default thinking protocol (same as 2B/4B/9B), Qwen3.5-0.8B Base loops without closing </think> on thinking benchmarks; merging restores normal </think> termination.","注：在统一默认思考模式协议下（与 2B/4B/9B 一致），Qwen3.5-0.8B 基座在思考题上易陷入死循环未闭合 </think>；融合后恢复正常 </think> 闭合。"))+"</p>":"";
+    const hlTable=(d.highlights&&d.highlights.length)?details(tr("Retention & Specialist Absorption Summary (Merged vs Base & Single Experts)","通用保持率 & 真实单专家吸收率汇总（Merged vs Base & 单专家）"),makeTable(d.headers.highlights,d.highlights,{numeric:[1,2,3],merged:2,ratios:[3]})):"";
     body=panelIntro(tr("All Positive-Gain Benchmarks (General vs Specialist)","全部较基座涨分明细（通用 Benchmark vs 专家 Benchmark）"),pos.allItems.length+tr(" improved benchmarks · avg "," 项涨分基准 · 平均 ")+fmtGain1(pos.overallAvgGain)+" pp")+
-      buildGainTable(pos.categories,true)+thinkNote;
+      buildGainTable(pos.categories,true)+hlTable+thinkNote;
   } else if(selectedTab==="general"){
     const cats=pos.categories.filter(c=>c.key==="general");
     const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";
@@ -13025,13 +13034,17 @@ function renderEvaluation() {
   } else if(selectedTab==="llm"){
     const cats=pos.categories.filter(c=>c.key==="llm_gen"||c.key==="llm_vert");
     const stat=cats.map(c=>tr(c.en,c.zh)+" "+fmtGain1(c.avgGain)).join(" · ");
+    const off=(d.headers&&d.headers.llm&&d.headers.llm[1]==="Category")?1:0;
+    const llmAbsTable=(d.llm&&d.llm.length)?details(tr("Single-Expert Absorption Audit (Merged vs Best Single Expert)","单专家吸收率逐项审计表（Merged vs 最优单专家）"),makeTable(d.headers.llm,d.llm,{numeric:[2+off,3+off,4+off,5+off,6+off],merged:4+off,gain:5+off,ratios:[6+off]})):"";
     body=panelIntro(tr("Specialist Benchmarks · LLM (General & Vertical)","专家 Benchmark · LLM 通用与垂类涨分明细"),stat)+
-      buildGainTable(cats,false);
+      buildGainTable(cats,false)+llmAbsTable;
   } else if(selectedTab==="mllm"){
     const cats=pos.categories.filter(c=>c.key==="mllm_gen"||c.key==="mllm_vert");
     const stat=cats.map(c=>tr(c.en,c.zh)+" "+fmtGain1(c.avgGain)).join(" · ");
+    const off=(d.headers&&d.headers.mllm&&d.headers.mllm[1]==="Category")?1:0;
+    const mllmAbsTable=(d.mllm&&d.mllm.length)?details(tr("Single-Expert Absorption Audit (Merged vs Best Single Expert)","单专家吸收率逐项审计表（Merged vs 最优单专家）"),makeTable(d.headers.mllm,d.mllm,{numeric:[2+off,3+off,4+off,5+off,6+off],merged:4+off,gain:5+off,ratios:[6+off]})):"";
     body=panelIntro(tr("Specialist Benchmarks · MLLM (General & Vertical)","专家 Benchmark · MLLM 通用与垂类涨分明细"),stat)+
-      buildGainTable(cats,false);
+      buildGainTable(cats,false)+mllmAbsTable;
   } else if(selectedTab==="reasoning"){
     const cats=pos.categories.filter(c=>c.key==="thinking16k");
     const avg=cats[0]?fmtGain1(cats[0].avgGain):"0.0";
