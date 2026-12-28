@@ -169,6 +169,7 @@ class TestQwenMoeGeneralized(unittest.TestCase):
 
     def test_supported_architectures_registry(self):
         archs = baseline.SUPPORTED_BASE_ARCHITECTURES
+        self.assertEqual(archs[('gemma4_unified', ('Gemma4UnifiedForConditionalGeneration',))], 'gemma4_dense_vlm')
         self.assertEqual(archs[('qwen3_5_moe', ('Qwen3_5MoeForConditionalGeneration',))], 'qwen35_moe_vlm')
         self.assertEqual(archs[('qwen3_vl_moe', ('Qwen3VLMoeForConditionalGeneration',))], 'qwen3_vl_moe_vlm')
         self.assertEqual(archs[('qwen3_moe', ('Qwen3MoeForCausalLM',))], 'qwen3_moe_causal')
