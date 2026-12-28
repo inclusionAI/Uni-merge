@@ -51,6 +51,20 @@ python scripts/prepare_calib.py --validate ./calib_data/*.jsonl \
 
 Use `--domains all` in a fresh directory to build all ten files. Each domain gets its own quota. Use `--overwrite` only when replacing the selected files and their images. The builder retries transient failures and skips unusable rows until it fills the quota or exhausts the split. Image download order does not affect selection. The same seed reproduces the starting offset and anchor shuffle for the same upstream rows and availability. Upstream datasets can change. Keep the files with `manifest.json` to record sources, seed, counts and JSONL SHA-256 hashes.
 
+## Import MergeBench-VL
+
+Extract [`image.zip`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) under `validation_dataset/` so that `image/` sits alongside `3k/` and `1k/`. Import each pool into a separate directory. For example, to prepare the random training pool for calibration, run
+
+```bash
+python scripts/prepare_calib.py --import-mergebench ./validation_dataset/3k/*.jsonl \
+  --out ./calib_3k
+python scripts/prepare_calib.py --validate ./calib_3k/*.jsonl --strict-answer-free
+```
+
+The importer resolves image paths relative to the parent of the pool directory. Use `--image-root /path/to/validation_dataset` if the JSONL files are elsewhere. It preserves image order, the first user prompt and any system prompt, drops reference fields and later turns, and reports how many rows it skips because `history_turns` flags replies embedded in the question.
+
+Pass the new files to the launcher, for example `--dataset chart=/absolute/path/to/calib_3k/chart.jsonl`. Images stay in place. Existing files are never overwritten.
+
 ## Prevent leakage
 
 - Use **train only**. Keep validation, test, leaderboard and private evaluation examples out of every pool, including the general anchor. Check for overlapping prompts and image content across sources before measuring retention.

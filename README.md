@@ -374,6 +374,7 @@ MergeBench-VL releases **12 task-specific specialist checkpoints** fine-tuned fr
 | **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70` (`+13.60`) | **Available Now** · [6 Experts ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Gemma-4-12B-IT) · [Validation Data ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) · [Per-Bench CSVs ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
 
 - **Per-Expert Validation / Calibration Datasets** ([`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)): aligned across all 6 domains with **31,771 shared images** (`image.zip`, ~6.92 GB) — **`1k/`** (`1,024`/domain · 6,144 total, base-wrong & expert-right), **`3k/`** (`3,000`/domain · 18,000 total, random training-pool calibration samples), and **`qwen_expert_responses_256/`** (`256`/domain · 1,536 total, expert-generated responses).
+- [Import the calibration files](docs/CALIBRATION_DATA.md#import-mergebench-vl) to resolve relative image paths and remove reference answers.
 
 Download the experts and matching validation data from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) and run them directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
 

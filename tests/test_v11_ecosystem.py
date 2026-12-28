@@ -123,6 +123,72 @@ class Calibration(Workspace):
                 self.assertEqual(again["sha256"], entry["sha256"])
         self.assertEqual(set(json.loads((self.root / "manifest.json").read_bytes())), {"ocr", "general_anchor"})
 
+    def test_import_mergebench(self):
+        image_dir = self.root / "image"
+        image_dir.mkdir()
+        for name in ("a.png", "b.png"):
+            (image_dir / name).write_bytes(png())
+        (self.root / "3k").mkdir()
+        query = "First <image> then <image> — compare."
+        source = self.write([
+            dict(query="<image>click", system="UI", images=["image/a.png"], response="SECRET", bbox=[1]),
+            dict(messages=[dict(role="user", content=query), dict(role="assistant", content="SECRET"),
+                           dict(role="user", content="follow-up")], images=["image/b.png", "image/a.png"]),
+            dict(query="Conversation: SECRET", history_turns=1, images=["image/b.png"]),
+        ], "3k/sample")
+        original = source.read_bytes()
+        out = self.root / "calib"
+        result = subprocess.check_output([sys.executable, calib.__file__, "--import-mergebench",
+                                          str(source), "--out", str(out), "--json"], cwd=out.parent)
+        target = out / source.name
+        self.assertEqual(json.loads(result), [dict(path=str(target), imported=2, skipped_history=1)])
+        a, b = str(image_dir / "a.png"), str(image_dir / "b.png")
+        self.assertEqual(list(map(json.loads, target.read_bytes().splitlines())), [
+            dict(question="<image>click", system="UI", images=[a]),
+            dict(question=query, images=[b, a]),
+        ])
+        self.assertTrue(calib.validate_jsonl(target, 2, strict_answer_free=True)["ok"])
+        for existing in (source.parent, out):
+            with self.assertRaises(FileExistsError):
+                calib.import_mergebench(source, existing)
+        self.assertEqual(source.read_bytes(), original)
+
+    def test_import_mergebench_path_and_row_errors(self):
+        root = self.root / "dataset"
+        root.mkdir()
+        (root / "ok.png").write_bytes(png())
+        outside = self.root / "outside.png"
+        outside.write_bytes(png())
+        (root / "link.png").symlink_to(outside)
+        (root / "bad.png").write_bytes(b"bad")
+        good = dict(query="<image>ask", images=["ok.png"])
+        out = self.root / "calib"
+        for images in ([], "ok.png", ["missing"], ["bad.png"], ["../outside.png"],
+                       [str(outside)], ["link.png"], ["ok.png", "ok.png"]):
+            with self.subTest(images=images):
+                source = self.write([good, dict(good, images=images)])
+                with self.assertRaisesRegex(ValueError, "line 2"):
+                    calib.import_mergebench(source, out, root)
+                self.assertFalse((out / source.name).exists())
+
+    def test_import_mergebench_batch_conflicts(self):
+        out = self.root / "calib"
+        out.mkdir()
+        (out / "existing.jsonl").write_text("keep")
+        (self.root / "image.png").write_bytes(png())
+        source = self.write([dict(query="<image>ask", images=["image.png"])])
+        for extra, reason in [(["1k/train.jsonl"], "Duplicate filenames"),
+                              (["existing.jsonl"], "exists"), (["--overwrite"], "overwrite"),
+                              (["--samples", "16"], "all eligible rows")]:
+            with self.subTest(extra=extra):
+                result = subprocess.run([sys.executable, calib.__file__, "--out", str(out),
+                                         "--image-root", str(self.root), "--import-mergebench",
+                                         str(source), *extra], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(reason, result.stderr)
+                self.assertFalse((out / source.name).exists())
+                self.assertEqual((out / "existing.jsonl").read_text(), "keep")
+
     def test_validator_parity(self):
         broken = self.root / "broken.png"
         broken.write_bytes(b"bad")

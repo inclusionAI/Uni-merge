@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build train-only calibration packs or validate local Uni-merge input streams."""
+"""Build, import or validate local Uni-merge calibration inputs."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -267,13 +267,16 @@ def collect(domain, spec, quota, seed, timeout, pool, staging, image_dir):
     raise ValueError(f"{domain}: only {len(records)}/{quota} usable rows from {spec['dataset']}")
 
 
-def atomic_write(path, data):
+def atomic_write(path, data, *, replace=True):
     stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     tmp = Path(stream.name)
     try:
         with stream:
             stream.write(data)
-        tmp.replace(path)
+        if replace:
+            tmp.replace(path)
+        else:
+            os.link(tmp, path)  # Publish only if the destination is still unused.
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -311,6 +314,52 @@ def prepare_domain(domain, out, samples=256, seed=42, workers=4, timeout=25, ove
     return entry
 
 
+def import_mergebench(source, out, image_root=None, check_images=True):
+    """Export prompts from one MergeBench-VL pool without modifying the download."""
+    source = Path(source).expanduser().absolute()
+    root = (Path(image_root).expanduser() if image_root else source.parent.parent).resolve()
+    target = Path(out).expanduser().resolve() / source.name
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"{target} exists. Choose a fresh output directory.")
+
+    records = []
+    skipped = 0
+    with source.open("rb") as stream:
+        for line, raw in enumerate(stream, 1):
+            try:
+                row = parse_json(raw.decode("utf-8"))
+                system, question = first_prompt(row)
+                # Some Chart queries embed earlier assistant replies in the prompt itself.
+                if row.get("history_turns"):
+                    skipped += 1
+                    continue
+                paths = row.get("images")
+                if not isinstance(paths, list) or not paths:
+                    raise ValueError("expected a nonempty images list")
+                images = []
+                for name in paths:
+                    if not isinstance(name, str) or Path(name).is_absolute():
+                        raise ValueError(f"expected a relative image path: {name!r}")
+                    path = (root / name).resolve()
+                    if not path.is_relative_to(root) or not path.is_file():
+                        raise ValueError(f"expected an image file under {root}: {name!r}")
+                    if check_images:
+                        verify_image(path)
+                    images.append(str(path))
+                record = dict(question=question, images=images)
+                if system is not None:
+                    record["system"] = system
+                input_record(record, "import", source, line)
+                records.append(json.dumps(record, ensure_ascii=False) + "\n")
+            except (ValueError, OSError, RuntimeError) as exc:
+                raise ValueError(f"{source} line {line}: {exc}") from exc
+    if not records:
+        raise ValueError(f"{source}: no usable prompts")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(target, "".join(records).encode("utf-8"), replace=False)
+    return dict(path=str(target), imported=len(records), skipped_history=skipped)
+
+
 def positive(value):
     n = int(value)
     if n < 1:
@@ -324,18 +373,42 @@ def main():
     mode.add_argument("--list-domains", action="store_true")
     mode.add_argument("--domains", help="Comma-separated domain keys or all")
     mode.add_argument("--validate", nargs="+", metavar="PATH")
-    parser.add_argument("--samples", type=positive, default=256)
+    mode.add_argument("--import-mergebench", nargs="+", metavar="JSONL",
+                      help="Convert all eligible MergeBench-VL prompts to JSONL in --out")
+    parser.add_argument("--image-root", help="Image path base for --import-mergebench "
+                        "(default: parent of the pool directory)")
+    parser.add_argument("--samples", type=positive, help="Samples per domain for --domains (default: 256)")
     parser.add_argument("--out")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--workers", type=positive, default=4)
     parser.add_argument("--timeout", type=float, default=25)
     parser.add_argument("--overwrite", action="store_true")
-    parser.add_argument("--min-samples", type=positive, default=1)
+    parser.add_argument("--min-samples", type=positive, help="Required count for --validate (default: 1)")
     parser.add_argument("--check-images", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--strict-answer-free", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    if args.list_domains:
+    if args.image_root and not args.import_mergebench:
+        parser.error("--image-root requires --import-mergebench")
+    if args.import_mergebench:
+        if not args.out or args.overwrite:
+            parser.error("--import-mergebench requires --out DIR and does not overwrite files")
+        if args.samples or args.min_samples:
+            parser.error("Import includes all eligible rows. Use --validate --min-samples to check counts.")
+        targets = [Path(args.out).expanduser() / Path(p).name for p in args.import_mergebench]
+        if len(set(targets)) != len(targets):
+            parser.error("Duplicate filenames. Import each MergeBench-VL pool into a separate directory.")
+        for target in targets:
+            if target.exists() or target.is_symlink():
+                parser.error(f"{target} exists. Choose a fresh output directory.")
+        results = [import_mergebench(p, args.out, args.image_root, args.check_images)
+                   for p in args.import_mergebench]
+        if args.json:
+            print(json.dumps(results, indent=2))
+        else:
+            for r in results:
+                print(f"{r['path']}: {r['imported']} imported, {r['skipped_history']} with history skipped")
+    elif args.list_domains:
         if args.json:
             print(json.dumps(DOMAIN_REGISTRY, indent=2))
         else:
@@ -343,7 +416,7 @@ def main():
                 sources = ", ".join(f"{s['dataset']} ({s['config']}/train)" for s in spec.get("sources", [spec]))
                 print(f"{key:15} {spec['modality']:24} {sources}")
     elif args.validate:
-        results = [validate_jsonl(p, args.min_samples, args.check_images, args.strict_answer_free)
+        results = [validate_jsonl(p, args.min_samples or 1, args.check_images, args.strict_answer_free)
                    for p in args.validate]
         if args.json:
             print(json.dumps(results, indent=2))
@@ -364,7 +437,7 @@ def main():
             path = Path(args.out).expanduser() / f"{key}.jsonl"
             if path.exists() and not args.overwrite:
                 raise FileExistsError(f"{path} exists. Use --overwrite to replace it.")
-        result = {d: prepare_domain(d, args.out, args.samples, args.seed, args.workers, args.timeout, args.overwrite)
+        result = {d: prepare_domain(d, args.out, args.samples or 256, args.seed, args.workers, args.timeout, args.overwrite)
                   for d in domains}
         print(json.dumps(result, indent=2) if args.json else "\n".join(r["jsonl_path"] for r in result.values()))
     return 0
