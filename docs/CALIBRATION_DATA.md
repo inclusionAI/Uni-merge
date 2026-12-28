@@ -72,6 +72,19 @@ Pass the new files to the launcher, for example `--dataset chart=/absolute/path/
 - Inspect prompts, context and images for embedded answers or private information. Schema checks cannot establish split provenance or detect text copied from an evaluation set. Record provenance separately.
 - Review upstream terms for the intended use of prompts, images and any redistribution. The registry describes source labels and does not grant rights to rehost data.
 
+### MergeBench-VL chart erratum
+
+In [MergeBench-VL revision `94a9f05`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/94a9f0528ca22c23b92cd1b3be32766bcb33c962/validation_dataset/3k/chart.jsonl), line 1199 of `3k/chart.jsonl` asks about UK and German publication counts. The [image](https://huggingface.co/inclusionAI/MergeBench-VL/resolve/f85b7e582d3bc238ea8aa302f58a092e58423160/validation_dataset/image/chart/002081.png) shows food production and agricultural employment. The same pairing occurs in [ChartX validation](https://huggingface.co/datasets/InternScience/ChartX/blob/31d1c7bd971a5209a45988fb6d706e1767176b6a/ChartX_annotation_val.json) under `bar_188`.
+
+To exclude this pair before sampling, run the following in `validation_dataset/` with `jq`. It keeps the original file intact and writes 2,999 rows for this revision.
+
+```bash
+jq -c 'select(.imgname != "bar_188" or .images != ["image/chart/002081.png"])' \
+  3k/chart.jsonl > chart.filtered.jsonl
+```
+
+Use the same filtered pool for all methods in a comparison. The filtered file still needs the usual reference removal and image path conversion described below.
+
 ## JSONL contract
 
 Write one UTF-8 JSON object per line, without comments or blank lines. These are alternative forms.
