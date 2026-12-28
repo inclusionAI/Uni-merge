@@ -139,7 +139,7 @@ def check_images(rows):
                 raise ValueError('calibration image changed: ' + path)
 
 
-def encode(processor, row, settings):
+def encode(processor, row, settings, *, require_image_grid_thw=True):
     from PIL import Image
     question = row['question']
     is_text_only_tok = (getattr(processor, 'image_processor', None) is None
@@ -186,13 +186,19 @@ def encode(processor, row, settings):
             kwargs = {'text': [text], 'return_tensors': 'pt'}
             if images:
                 kwargs.update(images=images, images_kwargs={'min_pixels': 4096, 'max_pixels': settings['max_pixels']})
-            encoded = processor(**kwargs)
+            try:
+                encoded = processor(**kwargs)
+            except TypeError:
+                if 'images_kwargs' not in kwargs:
+                    raise
+                kwargs.pop('images_kwargs')
+                encoded = processor(**kwargs)
         finally:
             for image in images:
                 image.close()
     if encoded['input_ids'].shape[1] > settings['max_input_tokens']:
         raise ValueError('input exceeds frozen cap; no silent question/image truncation: ' + row['id'])
-    if row['images'] and ('pixel_values' not in encoded or 'image_grid_thw' not in encoded):
+    if row['images'] and ('pixel_values' not in encoded or (require_image_grid_thw and 'image_grid_thw' not in encoded)):
         raise ValueError('missing real image tensors; no text-only fallback')
     return dict(encoded)
 

@@ -275,6 +275,7 @@ Uni-merge/
 |   |-- launcher.json         # 默认随机种子与校准预算配置
 |   |-- with-vision/          # 17 套全模态参数范围预设
 |   |-- without-vision/       # 17 套纯语言参数范围预设
+|   |-- gemma4/               # 17 套 Gemma-4-12B-IT（gemma4_unified / gemma4）参数范围预设
 |   |-- qwen4-moe/            # Qwen4-35B-A3B 稀疏 MoE 参数范围与专家清单
 |   |-- qwen4-exp/            # Qwen3.8-Flash-Next (125B+) 稀疏 MoE 参数范围预设
 |   |-- qwen35-moe/           # Qwen3.5-MoE 参数范围预设
@@ -376,7 +377,8 @@ MergeBench-VL 开源了基于 **Qwen3.5-9B** 与 **Gemma-4-12B-IT** 两大基座
 | **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70`（`+13.60`） | **已发布** · [6 个专家 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Gemma-4-12B-IT) · [配套验证集 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) · [逐项评测 CSV ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
 
 - **配套各专家验证/校准数据集**（[`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)）：覆盖 6 大领域、共享 **31,771 张图像**（`image.zip`，约 6.92 GB）——包含 **`1k/`**（每领域 1,024 条 / 共 6,144 条，基座错、专家对样本）、**`3k/`**（每领域 3,000 条 / 共 18,000 条，训练池随机校准样本）与 **`qwen_expert_responses_256/`**（每领域 256 条 / 共 1,536 条，专家生成回复）。
-- 请先[导入校准文件](docs/CALIBRATION_DATA.md#import-mergebench-vl)，将图像路径转为绝对路径并移除参考答案。
+- 请先[导入校准文件](docs/CALIBRATION_DATA.md#import-mergebench-vl)（`python scripts/prepare_calib.py --import-mergebench ...`），将相对图像路径转为绝对路径并移除参考答案。
+- **原生支持 Gemma-4-12B-IT（`gemma4_unified` 与 `gemma4`）**：传入 `--parameter-scope gemma4`（详见 [`configs/gemma4/`](configs/gemma4/)）即可直接在 MergeBench-VL 的 Gemma-4 专家上运行全部 17 种基线（覆盖 PMB 与 SMB，含 `calibflow`、`cads-flow` 与 `modulefit`），自动兼容 tied `lm_head.weight`、混合滑动/全注意力前向回放及音频分支冻结。
 
 从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 12 个专家权重与配套验证/校准集，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的跨架构对比实验。
 
@@ -651,7 +653,7 @@ python scripts/merge.py \
 
 ## 🙏 致谢
 
-Uni-merge 建立在模型融合领域的前沿研究及开源 PyTorch、Hugging Face Transformers、Safetensors 与 Qwen 生态之上。衷心感谢所有被集成算法与开源专家模型的原作者。各基线的原始论文与上游出处均记录在对应后端的 `UPSTREAM.json` 文件中。
+Uni-merge 建立在模型融合领域的前沿研究及开源 PyTorch、Hugging Face Transformers、Safetensors、Qwen 与 Gemma 生态之上。衷心感谢所有被集成算法与开源专家模型的原作者——特别感谢腾讯微信 AI 团队的 **[WePM: Hierarchical Conflict Reconciliation for Unified MLLMs](https://arxiv.org/abs/2611.27365)**（WePocketModel，参与构成我们 2B 与 4B 的 General-10in1 及 DomainMix-16in1 融合系列）。各基线的原始论文与上游出处均记录在对应后端的 `UPSTREAM.json` 文件中。
 
 <a id="contact"></a>
 ## 📬 联系作者

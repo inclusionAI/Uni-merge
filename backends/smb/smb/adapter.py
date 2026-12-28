@@ -21,7 +21,8 @@ QWEN4_MOE_MODEL_TYPES = ('qwen4_moe', 'qwen4_exp')
 QWEN_VLM_MOE_MODEL_TYPES = ('qwen3_5_moe', 'qwen3_vl_moe', 'qwen4_moe', 'qwen4_exp')
 QWEN_TEXT_MOE_MODEL_TYPES = ('qwen3_moe', 'qwen2_moe')
 QWEN_MOE_MODEL_TYPES = QWEN_VLM_MOE_MODEL_TYPES + QWEN_TEXT_MOE_MODEL_TYPES
-SUPPORTED_SMB_MODEL_TYPES = ('qwen3_5', *QWEN_MOE_MODEL_TYPES)
+GEMMA4_MODEL_TYPES = ('gemma4_unified', 'gemma4')
+SUPPORTED_SMB_MODEL_TYPES = ('qwen3_5', *GEMMA4_MODEL_TYPES, *QWEN_MOE_MODEL_TYPES)
 
 
 def _language_model_and_prefix(model):
@@ -167,6 +168,16 @@ def _resolve_model_class(model_type):
         if cls is not None:
             return cls
         return getattr(transformers, 'AutoModelForImageTextToText', transformers.AutoModel)
+    if model_type == 'gemma4_unified':
+        cls = getattr(transformers, 'Gemma4UnifiedForConditionalGeneration', None)
+        if cls is not None:
+            return cls
+        return getattr(transformers, 'AutoModelForImageTextToText', transformers.AutoModel)
+    if model_type == 'gemma4':
+        cls = getattr(transformers, 'Gemma4ForConditionalGeneration', None)
+        if cls is not None:
+            return cls
+        return getattr(transformers, 'AutoModelForImageTextToText', transformers.AutoModel)
     raise ValueError(f'unsupported model_type for SMB adapter: {model_type}')
 
 
@@ -199,7 +210,7 @@ def model_config(path):
     cfg = AutoConfig.from_pretrained(path, local_files_only=True, trust_remote_code=False)
     if cfg.model_type not in SUPPORTED_SMB_MODEL_TYPES:
         raise ValueError(
-            f'only audited Qwen3.5/Qwen3/Qwen2/Qwen4 VLM & MoE architectures are supported; '
+            f'only audited Qwen/Gemma-4 VLM & MoE architectures are supported; '
             f'got {cfg.model_type} (supported: {SUPPORTED_SMB_MODEL_TYPES})'
         )
     cfg._attn_implementation = 'eager'
@@ -284,7 +295,7 @@ def build_inventory(path, specs, solve_external_tables=False):
     cfg = model_config(path)
     model_cls = _resolve_model_class(cfg.model_type)
     with torch.device('meta'):
-        model = model_cls.from_config(cfg) if hasattr(model_cls, 'from_config') and cfg.model_type in QWEN_MOE_MODEL_TYPES else model_cls(cfg)
+        model = model_cls.from_config(cfg) if hasattr(model_cls, 'from_config') and cfg.model_type in (*QWEN_MOE_MODEL_TYPES, *GEMMA4_MODEL_TYPES) else model_cls(cfg)
     result = inventory(model,specs,solve_external_tables)
     del model
     return result
@@ -346,7 +357,8 @@ def load_model(cfg, device):
     model,info = model_cls.from_pretrained(cfg['base_path'], **load_kw)
     if info.get('missing_keys') or info.get('mismatched_keys') or info.get('error_msgs'):
         raise ValueError('loader missing/mismatched weights: '+str(info))
-    if any(not key.startswith('mtp.') for key in info.get('unexpected_keys',())):
+    tied = getattr(getattr(mcfg, 'text_config', mcfg), 'tie_word_embeddings', getattr(mcfg, 'tie_word_embeddings', False))
+    if any(not key.startswith('mtp.') and not (tied and key == 'lm_head.weight') for key in info.get('unexpected_keys',())):
         raise ValueError('unexpected non-MTP loader weights')
     model.eval().requires_grad_(False)
     configure_calibration_attention(model)
@@ -395,11 +407,12 @@ def _offload_partitions(model):
     stream_layers = []
     inner = getattr(model, 'model', None)
     if inner is not None:
-        vis = getattr(inner, 'visual', None)
-        if vis is not None:
-            resident.append(vis)
+        for vis_attr in ('visual', 'vision_embedder', 'vision_tower', 'embed_vision', 'multi_modal_projector', 'embed_audio', 'audio_tower'):
+            vis = getattr(inner, vis_attr, None)
+            if vis is not None:
+                resident.append(vis)
         lm = getattr(inner, 'language_model', None) or inner
-        for attr in ('embed_tokens', 'rotary_emb', 'hyper_connection_mixer', 'norm'):
+        for attr in ('embed_tokens', 'rotary_emb', 'rotary_emb_local', 'hyper_connection_mixer', 'norm'):
             sub = getattr(lm, attr, None)
             if sub is not None:
                 resident.append(sub)
@@ -490,6 +503,58 @@ def capture(model, block_name, inputs):
     return result
 
 
+def _call_causal_mask(fn, text_cfg, h, device, pos_ids):
+    """Invoke HF masking_utils helper safely across transformers 5.5.4 and newer 5.x releases."""
+    if not hasattr(text_cfg, '_attn_implementation'):
+        return None
+    params = inspect.signature(fn).parameters
+    kwargs = dict(
+        config=text_cfg,
+        inputs_embeds=h,
+        attention_mask=torch.ones(h.shape[:2], device=device, dtype=torch.long),
+        position_ids=pos_ids,
+    )
+    if 'cache' in params:
+        kwargs['cache'] = None
+    elif 'past_key_values' in params:
+        kwargs['past_key_values'] = None
+    return fn(**kwargs)
+
+
+def gemma4_layer_kwargs(model, module, h, kw, device):
+    """Refresh per-layer causal/sliding attention mask and RoPE for hybrid Gemma-4 layers."""
+    kw['past_key_values'] = None
+    kw['use_cache'] = False
+    layer_type = getattr(module, 'layer_type', getattr(module, 'attention_type', None))
+    text_cfg = getattr(model.config, 'text_config', model.config)
+    pos_ids = kw.get('position_ids')
+    if pos_ids is None:
+        pos_ids = torch.arange(h.shape[1], device=device, dtype=torch.long).unsqueeze(0)
+    try:
+        from transformers import masking_utils
+        if layer_type == 'sliding_attention' and hasattr(masking_utils, 'create_sliding_window_causal_mask'):
+            mask = _call_causal_mask(masking_utils.create_sliding_window_causal_mask, text_cfg, h, device, pos_ids)
+            if mask is not None:
+                kw['attention_mask'] = mask
+        elif hasattr(masking_utils, 'create_causal_mask'):
+            mask = _call_causal_mask(masking_utils.create_causal_mask, text_cfg, h, device, pos_ids)
+            if mask is not None:
+                kw['attention_mask'] = mask
+    except Exception:
+        pass
+    lm, _ = _language_model_and_prefix(model)
+    if layer_type == 'sliding_attention' and hasattr(lm, 'rotary_emb_local'):
+        kw['position_embeddings'] = lm.rotary_emb_local(h, pos_ids)
+    elif hasattr(lm, 'rotary_emb'):
+        rotary = lm.rotary_emb
+        sig = inspect.signature(rotary.forward)
+        if 'layer_type' in sig.parameters and layer_type is not None:
+            kw['position_embeddings'] = rotary(h, pos_ids, layer_type=layer_type)
+        elif layer_type == 'full_attention' and hasattr(lm, 'rotary_emb_local'):
+            kw['position_embeddings'] = rotary(h, pos_ids)
+    return kw
+
+
 @torch.no_grad()
 def replay(model, block, cached):
     module = model.get_submodule(block['name'])
@@ -503,6 +568,8 @@ def replay(model, block, cached):
             kw['cache'] = None
             kw.pop('past_key_values', None)
             kw.pop('use_cache', None)
+        elif mtype in GEMMA4_MODEL_TYPES:
+            kw = gemma4_layer_kwargs(model, module, h, kw, device)
         elif mtype in ('qwen3_5', 'qwen3_5_moe'):
             # Hybrid Qwen3.5 / Qwen3.5-MoE blocks alternate linear/full attention. A first-block
             # mask must NOT be blindly reused for later full-attention blocks.
@@ -510,9 +577,8 @@ def replay(model, block, cached):
             if getattr(module, 'layer_type', getattr(module, 'block_type', None))=='full_attention':
                 from transformers.masking_utils import create_causal_mask
                 text_cfg = getattr(model.config, 'text_config', model.config)
-                kw['attention_mask']=create_causal_mask(config=text_cfg, inputs_embeds=h,
-                    attention_mask=torch.ones(h.shape[:2],device=device,dtype=torch.long),
-                    past_key_values=None,position_ids=kw.get('position_ids'))
+                mask = _call_causal_mask(create_causal_mask, text_cfg, h, device, kw.get('position_ids'))
+                kw['attention_mask'] = mask
             else: kw['attention_mask']=None
         else:
             # Uniform full-causal MoE architectures (Qwen3-MoE, Qwen2-MoE, Qwen3-VL-MoE).
@@ -522,11 +588,9 @@ def replay(model, block, cached):
                 try:
                     from transformers.masking_utils import create_causal_mask
                     text_cfg = getattr(model.config, 'text_config', model.config)
-                    kw['attention_mask'] = create_causal_mask(
-                        config=text_cfg, inputs_embeds=h,
-                        attention_mask=torch.ones(h.shape[:2], device=device, dtype=torch.long),
-                        past_key_values=None, position_ids=kw.get('position_ids'),
-                    )
+                    mask = _call_causal_mask(create_causal_mask, text_cfg, h, device, kw.get('position_ids'))
+                    if mask is not None:
+                        kw['attention_mask'] = mask
                 except ImportError:
                     pass
     output = module(h,**kw)

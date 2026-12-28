@@ -275,6 +275,7 @@ Uni-merge/
 |   |-- launcher.json         # Default seed and calibration budgets
 |   |-- with-vision/          # 17 full-modality scope presets
 |   |-- without-vision/       # 17 language-only scope presets
+|   |-- gemma4/               # 17 Gemma-4-12B-IT (gemma4_unified / gemma4) scope presets
 |   |-- qwen4-moe/            # Qwen4-35B-A3B Sparse-MoE presets & expert rosters
 |   |-- qwen4-exp/            # Qwen3.8-Flash-Next (125B+) Sparse-MoE presets
 |   |-- qwen35-moe/           # Qwen3.5-MoE scope presets
@@ -374,7 +375,8 @@ MergeBench-VL releases **12 task-specific specialist checkpoints** fine-tuned fr
 | **Gemma-4-12B-IT** | Grounding · Chart · VQA · OCR · GUI · Embodied | `55.10 → 68.70` (`+13.60`) | **Available Now** · [6 Experts ↗](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/experts/Gemma-4-12B-IT) · [Validation Data ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) · [Per-Bench CSVs ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/results/README.md) |
 
 - **Per-Expert Validation / Calibration Datasets** ([`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)): aligned across all 6 domains with **31,771 shared images** (`image.zip`, ~6.92 GB) — **`1k/`** (`1,024`/domain · 6,144 total, base-wrong & expert-right), **`3k/`** (`3,000`/domain · 18,000 total, random training-pool calibration samples), and **`qwen_expert_responses_256/`** (`256`/domain · 1,536 total, expert-generated responses).
-- [Import the calibration files](docs/CALIBRATION_DATA.md#import-mergebench-vl) to resolve relative image paths and remove reference answers.
+- [Import the calibration files](docs/CALIBRATION_DATA.md#import-mergebench-vl) to resolve relative image paths and remove reference answers (`python scripts/prepare_calib.py --import-mergebench ...`).
+- **Native Gemma-4-12B-IT Support (`gemma4_unified` & `gemma4`)**: Pass `--parameter-scope gemma4` (see [`configs/gemma4/`](configs/gemma4/)) to run all 17 baselines (PMB & SMB, including `calibflow`, `cads-flow`, and `modulefit`) directly on MergeBench-VL Gemma-4 experts — with automatic tied-`lm_head.weight` compatibility, hybrid sliding/full attention replay, and audio-branch protection.
 
 Download the experts and matching validation data from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) and run them directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
 
@@ -649,7 +651,7 @@ We will add the official BibTeX entry for **ModuleFit** as soon as the paper app
 
 ## 🙏 Acknowledgements
 
-Uni-merge builds on the model merging literature and the open-source PyTorch, Hugging Face Transformers, Safetensors, and Qwen ecosystems. We thank the authors of the merging methods integrated here. Original method references and implementation provenance are recorded in the backend `UPSTREAM.json` files.
+Uni-merge builds on the model merging literature and the open-source PyTorch, Hugging Face Transformers, Safetensors, Qwen, and Gemma ecosystems. We warmly thank the authors of the merging methods and community specialist checkpoints integrated here — including **[WePM: Hierarchical Conflict Reconciliation for Unified MLLMs](https://arxiv.org/abs/2611.27365)** (WePocketModel, WeChat AI, Tencent), which serves as a multimodal specialist in our 2B and 4B General-10in1 and DomainMix-16in1 suites. Original method references and implementation provenance are recorded in the backend `UPSTREAM.json` files.
 
 <a id="contact"></a>
 ## 📬 Contact

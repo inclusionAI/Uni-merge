@@ -241,9 +241,13 @@ def _is_qwen_moe(model) -> bool:
     return getattr(getattr(model, 'config', None), 'model_type', 'qwen3_5') in adapter.QWEN_MOE_MODEL_TYPES
 
 
+def _is_gemma4(model) -> bool:
+    return getattr(getattr(model, 'config', None), 'model_type', 'qwen3_5') in adapter.GEMMA4_MODEL_TYPES
+
+
 def configure_fast_prefix_attention(model, device, blocks, scope_policy=None):
     """Ensure restored prefix ModuleFit blocks use the same fast attention kernel on resume."""
-    if _is_qwen_moe(model):
+    if _is_qwen_moe(model) or _is_gemma4(model):
         return
     cand = preferred_fast_attn_candidates(device)[0]
     for b in blocks:
@@ -265,7 +269,7 @@ def configure_fast_block_attention(models, devices, block, sample_cached=None) -
     block_name = block['name']
     block_mod0 = models[0].get_submodule(block_name)
     cache_attr = '_modulefit_fast_attn_state'
-    if _is_qwen_moe(models[0]):
+    if _is_qwen_moe(models[0]) or _is_gemma4(models[0]):
         state = ('eager', False)
         for m in models:
             setattr(m.get_submodule(block_name), cache_attr, state)
@@ -450,6 +454,8 @@ def prepare_block_kwargs(model, block, cached, device, *, fast_causal_none=None)
             kw.pop('past_key_values', None)
             kw.pop('use_cache', None)
             return h, kw
+        if _is_gemma4(model):
+            return h, adapter.gemma4_layer_kwargs(model, module, h, kw, device)
         kw['past_key_values'] = None
         kw['use_cache'] = False
         if fast_causal_none is None:

@@ -188,12 +188,12 @@ def snapshots(readers, full=False):
     return values
 
 
-def validate_encoded(value, sample_id, settings, *, has_images=True):
+def validate_encoded(value, sample_id, settings, *, has_images=True, require_image_grid_thw=True):
     required = {'input_ids', 'attention_mask'}
-    image_fields = {'pixel_values', 'image_grid_thw'}
+    image_fields = {'pixel_values', 'image_grid_thw'} if require_image_grid_thw else {'pixel_values'}
     if has_images:
         required |= image_fields
-    elif image_fields.intersection(value):
+    elif {'pixel_values', 'image_grid_thw'}.intersection(value):
         raise ValueError('unexpected image tensors for text-only input: ' + sample_id)
     if not required.issubset(value):
         raise ValueError('missing encoded input fields: ' + sample_id)
@@ -315,9 +315,10 @@ def prepare(config_path, method, root, fixture=None):
         raise ValueError('insufficient filesystem bytes; also check user quota')
     root.mkdir(parents=True,exist_ok=False)
     encoded={}
+    req_grid = model_type not in adapter.GEMMA4_MODEL_TYPES
     for i,row in enumerate(rows):
-        value = encode(processor,row,cfg['settings']) if fixture is None else values[row['id']]
-        validate_encoded(value, row['id'], cfg['settings'], has_images=bool(row.get('images')))
+        value = encode(processor,row,cfg['settings'],require_image_grid_thw=req_grid) if fixture is None else values[row['id']]
+        validate_encoded(value, row['id'], cfg['settings'], has_images=bool(row.get('images')), require_image_grid_thw=req_grid)
         path=root/'inputs'/(row['id']+'.safetensors')
         encoded[row['id']]={'file':str(path.relative_to(root)),'sha256':save(path,value)}
         event('encode_input', done=i+1,total=len(rows),sample_id=row['id'])

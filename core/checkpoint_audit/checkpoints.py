@@ -199,6 +199,18 @@ def validate_pair(readers, config=None):
         differences.append(entry)
         bkeys = {k for k in base.specs if not (excl and k.startswith(excl))}
         okeys = {k for k in other.specs if not (excl and k.startswith(excl))}
+        tied = base.config.get("text_config", {}).get(
+            "tie_word_embeddings", base.config.get("tie_word_embeddings", False)
+        )
+        if tied and "lm_head.weight" not in bkeys and okeys - bkeys == {"lm_head.weight"}:
+            embed_key = next(
+                (k for k in ("model.language_model.embed_tokens.weight", "model.embed_tokens.weight") if k in bkeys),
+                None,
+            )
+            if embed_key is not None and other.specs["lm_head.weight"]["shape"] == base.specs[embed_key]["shape"]:
+                okeys.discard("lm_head.weight")
+                other.exclude_prefixes = tuple(dict.fromkeys((*excl, "lm_head.")))
+                entry["tied_lm_head_ignored"] = True
         if bkeys != okeys:
             raise ValueError(f"tensor keys differ: {other.root}")
         # Source float precision may differ; integer buffer dtype may not.

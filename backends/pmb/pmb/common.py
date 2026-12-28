@@ -66,9 +66,11 @@ def code_identity():
 def family(key):
     if key.startswith('mtp.'):
         return 'mtp'
-    if key.startswith('model.visual.'):
-        return 'merger' if 'merger' in key else 'vision'
-    if key.startswith('model.language_model.') or key.startswith('lm_head.'):
+    if key.startswith(('model.visual.', 'model.vision_tower.', 'model.vision_embedder.', 'model.embed_vision.', 'model.multi_modal_projector.')):
+        return 'merger' if ('merger' in key or key.startswith(('model.embed_vision.', 'model.multi_modal_projector.'))) else 'vision'
+    if key.startswith(('model.audio_tower.', 'model.embed_audio.')):
+        return 'audio'
+    if key.startswith(('model.language_model.', 'model.layers.', 'model.embed_tokens.', 'model.norm.', 'lm_head.')):
         return 'language'
     return 'other'
 

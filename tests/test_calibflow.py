@@ -7,6 +7,7 @@ import io
 import json
 import math
 import statistics
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -265,7 +266,8 @@ class CachePipeline(unittest.TestCase):
 @requires_qwen
 class TinyQwen(unittest.TestCase):
     def test_tables_and_mixed_attention_warm(self):
-        with tempfile.TemporaryDirectory() as td, redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as td, redirect_stdout(io.StringIO()), \
+             patch.object(sys.modules['transformers'], '__version__', '5.5.4'):
             root = Path(td).resolve()
             paths, rows, values = fixtures._fixture(root)
             path = fixtures._cfg(paths, 'calibflow', scope.preset('with-vision', 'calibflow'), root)

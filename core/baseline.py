@@ -319,6 +319,7 @@ def config_for(req):
 SUPPORTED_BASE_ARCHITECTURES = {
     ('qwen3_5', ('Qwen3_5ForConditionalGeneration',)): 'qwen35_dense_vlm',
     ('gemma4_unified', ('Gemma4UnifiedForConditionalGeneration',)): 'gemma4_dense_vlm',
+    ('gemma4', ('Gemma4ForConditionalGeneration',)): 'gemma4_dense_vlm',
     ('qwen3_5_moe', ('Qwen3_5MoeForConditionalGeneration',)): 'qwen35_moe_vlm',
     ('qwen3_vl_moe', ('Qwen3VLMoeForConditionalGeneration',)): 'qwen3_vl_moe_vlm',
     ('qwen3_moe', ('Qwen3MoeForCausalLM',)): 'qwen3_moe_causal',
