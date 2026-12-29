@@ -6,7 +6,9 @@
 
 <br>
 
-<h1>Uni-merge</h1>
+<h1>
+  <img src="docs/assets/unimerge-logo.png" alt="Uni-merge Logo" width="44" align="absmiddle">&nbsp;&nbsp;Uni-merge
+</h1>
 
 <p>
   <strong>Standing on the Shoulders of Open Giants — Unified Training-Free Model Merging for LLMs and MLLMs</strong>

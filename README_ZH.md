@@ -6,7 +6,9 @@
 
 <br>
 
-<h1>Uni-merge</h1>
+<h1>
+  <img src="docs/assets/unimerge-logo.png" alt="Uni-merge Logo" width="44" align="absmiddle">&nbsp;&nbsp;Uni-merge
+</h1>
 
 <p>
   <strong>站在开源巨人的肩膀上 — 面向 LLM 与 MLLM 的统一免训练模型融合工具包与开源模型</strong>
