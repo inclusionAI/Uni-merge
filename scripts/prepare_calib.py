@@ -317,7 +317,15 @@ def prepare_domain(domain, out, samples=256, seed=42, workers=4, timeout=25, ove
 def import_mergebench(source, out, image_root=None, check_images=True):
     """Export prompts from one MergeBench-VL pool without modifying the download."""
     source = Path(source).expanduser().absolute()
-    root = (Path(image_root).expanduser() if image_root else source.parent.parent).resolve()
+    if image_root:
+        root = Path(image_root).expanduser().resolve()
+    else:
+        parent2 = source.parent.parent
+        parent3 = parent2.parent
+        use_parent3 = not (parent2 / "image").is_dir() and (
+            (parent3 / "image").is_dir() or parent3.name == "validation_dataset"
+        )
+        root = (parent3 if use_parent3 else parent2).resolve()
     target = Path(out).expanduser().resolve() / source.name
     if target.exists() or target.is_symlink():
         raise FileExistsError(f"{target} exists. Choose a fresh output directory.")
@@ -376,7 +384,7 @@ def main():
     mode.add_argument("--import-mergebench", nargs="+", metavar="JSONL",
                       help="Convert all eligible MergeBench-VL prompts to JSONL in --out")
     parser.add_argument("--image-root", help="Image path base for --import-mergebench "
-                        "(default: parent of the pool directory)")
+                        "(default: validation_dataset/ directory above <model>/<pool>/ or <pool>/)")
     parser.add_argument("--samples", type=positive, help="Samples per domain for --domains (default: 256)")
     parser.add_argument("--out")
     parser.add_argument("--seed", type=int, default=42)

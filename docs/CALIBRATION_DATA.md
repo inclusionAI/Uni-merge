@@ -53,17 +53,17 @@ Use `--domains all` in a fresh directory to build all ten files. Each domain get
 
 ## Import MergeBench-VL
 
-Extract [`image.zip`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) under `validation_dataset/` so that `image/` sits alongside `3k/` and `1k/`. Import each pool into a separate directory. For example, to prepare the random training pool for calibration, run
+Extract [`image.zip`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md) under `validation_dataset/` so that `image/` sits alongside `Qwen3.5-9B/` and `Gemma-4-12B-IT/`. Import each model family and pool into a separate directory. For example, to prepare the `Qwen3.5-9B` `3k/` random training pool for calibration (replace `Qwen3.5-9B` with `Gemma-4-12B-IT` for Gemma-4 merges), run
 
 ```bash
-python scripts/prepare_calib.py --import-mergebench ./validation_dataset/3k/*.jsonl \
-  --out ./calib_3k
-python scripts/prepare_calib.py --validate ./calib_3k/*.jsonl --strict-answer-free
+python scripts/prepare_calib.py --import-mergebench ./validation_dataset/Qwen3.5-9B/3k/*.jsonl \
+  --out ./calib_qwen_3k
+python scripts/prepare_calib.py --validate ./calib_qwen_3k/*.jsonl --strict-answer-free
 ```
 
-The importer resolves image paths relative to the parent of the pool directory. Use `--image-root /path/to/validation_dataset` if the JSONL files are elsewhere. It preserves image order, the first user prompt and any system prompt, drops reference fields and later turns, and reports how many rows it skips because `history_turns` flags replies embedded in the question.
+The importer automatically resolves image paths relative to `validation_dataset/` (supporting both `validation_dataset/<model>/<pool>/*.jsonl` and legacy `validation_dataset/<pool>/*.jsonl` layouts). Use `--image-root /path/to/validation_dataset` if the JSONL files were moved elsewhere. It preserves image order, the first user prompt and any system prompt, drops reference fields and later turns, and reports how many rows it skips because `history_turns` flags replies embedded in the question.
 
-Pass the new files to the launcher, for example `--dataset chart=/absolute/path/to/calib_3k/chart.jsonl`. Images stay in place. Existing files are never overwritten.
+Pass the new files to the launcher, for example `--dataset chart=/absolute/path/to/calib_qwen_3k/chart.jsonl`. Images stay in place. Existing files are never overwritten.
 
 ## Prevent leakage
 
@@ -74,16 +74,9 @@ Pass the new files to the launcher, for example `--dataset chart=/absolute/path/
 
 ### MergeBench-VL chart erratum
 
-In [MergeBench-VL revision `94a9f05`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/94a9f0528ca22c23b92cd1b3be32766bcb33c962/validation_dataset/3k/chart.jsonl), line 1199 of `3k/chart.jsonl` asks about UK and German publication counts. The [image](https://huggingface.co/inclusionAI/MergeBench-VL/resolve/f85b7e582d3bc238ea8aa302f58a092e58423160/validation_dataset/image/chart/002081.png) shows food production and agricultural employment. The same pairing occurs in [ChartX validation](https://huggingface.co/datasets/InternScience/ChartX/blob/31d1c7bd971a5209a45988fb6d706e1767176b6a/ChartX_annotation_val.json) under `bar_188`.
-
-To exclude this pair before sampling, run the following in `validation_dataset/` with `jq`. It keeps the original file intact and writes 2,999 rows for this revision.
-
-```bash
-jq -c 'select(.imgname != "bar_188" or .images != ["image/chart/002081.png"])' \
-  3k/chart.jsonl > chart.filtered.jsonl
-```
-
-Use the same filtered pool for all methods in a comparison. The filtered file still needs the usual reference removal and image path conversion described below.
+> **Resolved upstream (revision [`5fd5145`](https://huggingface.co/inclusionAI/MergeBench-VL/commit/5fd51452438ca061513daa6f001f8941c603fc66) and later):** `bar_188` and three other upstream-defective `ChartX` entries (`bar_103`, `bar_161`, and `3D-Bar_191`) have been replaced directly in `validation_dataset/{Qwen3.5-9B,Gemma-4-12B-IT}/{1k,3k}/chart.jsonl` and `validation_dataset/image.zip`, preserving full `1,024` and `3,000` sample counts. Users on the current `MergeBench-VL` release do **not** need any manual `jq` filtering.
+>
+> *(Historical note for reproducing legacy revision [`94a9f05`](https://huggingface.co/inclusionAI/MergeBench-VL/blob/94a9f0528ca22c23b92cd1b3be32766bcb33c962/validation_dataset/3k/chart.jsonl): line 1199 of `3k/chart.jsonl` inherited a mismatched `bar_188` image-query pair from upstream [ChartX validation](https://huggingface.co/datasets/InternScience/ChartX/blob/31d1c7bd971a5209a45988fb6d706e1767176b6a/ChartX_annotation_val.json).)*
 
 ## JSONL contract
 
