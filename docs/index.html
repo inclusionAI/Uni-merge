@@ -100,7 +100,7 @@ section + section { border-top: 1px solid var(--line); }
   mask-image: radial-gradient(120% 90% at 28% 0%, #000 0%, transparent 78%);
 }
 .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--brand-grad); opacity: .95; }
-.hero-top { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 880px; margin: 0 auto 22px; }
+.hero-top { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 1120px; margin: 0 auto 18px; }
 .hero-wordmark { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 0 0 14px; }
 .hero-wordmark .brand-logo { width: 44px; height: 44px; padding: 0; border-radius: 0; filter: drop-shadow(0 4px 12px rgba(16, 173, 159, .26)); }
 .hero-wordmark .wm-name { font: 760 26px/1 var(--display); letter-spacing: -.02em; color: #11224E; }
@@ -110,7 +110,7 @@ section + section { border-top: 1px solid var(--line); }
 .eyebrow .idx::after { content: ""; width: 20px; height: 1.5px; margin-left: 10px; border-radius: 2px; background: currentColor; opacity: .55; }
 .eyebrow:not(:has(.idx))::before { content: ""; width: 16px; height: 1.5px; display: inline-block; border-radius: 2px; background: var(--brand-grad); }
 h1, h2, h3, p { margin-top: 0; }
-h1 { font-family: var(--display); font-size: clamp(32px, 4.1vw, 52px); line-height: 1.12; letter-spacing: -.028em; margin-bottom: 13px; font-weight: 760; color: #11224E; text-wrap: balance; }
+h1 { font-family: var(--display); font-size: clamp(26px, 3.2vw, 44px); line-height: 1.14; letter-spacing: -.026em; margin-bottom: 12px; font-weight: 760; color: #11224E; white-space: nowrap; }
 .grad-text { background: linear-gradient(92deg, #1E4D9B 0%, #0D9488 100%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .pulse { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #0D9488; box-shadow: 0 0 0 4px rgba(13, 148, 136, .22); }
 .lead { font-size: var(--fs-lead); color: #33466E; max-width: 68ch; line-height: 1.6; margin-bottom: 18px; }
@@ -120,26 +120,36 @@ h1 { font-family: var(--display); font-size: clamp(32px, 4.1vw, 52px); line-heig
 .hero-actions .button.primary, .hero-actions .button.btn-hf { background: #1B3B7B; color: #FFFFFF; border-color: #1B3B7B; box-shadow: 0 8px 20px -8px rgba(27, 59, 123, .42); }
 .hero-actions .button.primary:hover, .hero-actions .button.btn-hf:hover { background: #2563EB; color: #FFFFFF; border-color: #2563EB; }
 .hero-kpis {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px;
+  display: grid; grid-template-columns: 1.55fr 1fr 1fr 1fr; gap: 10px; margin: 0 0 12px;
 }
 .hero-kpi {
-  padding: 9px 14px; display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 7px;
+  padding: 9px 13px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px;
   border-radius: 12px; background: rgba(255, 255, 255, .86); border: 1px solid rgba(22, 36, 90, .10);
   box-shadow: 0 6px 18px -10px rgba(20, 38, 84, .11);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: inherit; text-decoration: none; white-space: nowrap;
+  color: inherit; text-decoration: none; white-space: nowrap; min-width: 0;
   transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 a.hero-kpi:hover { background: #FFFFFF; border-color: rgba(37, 99, 235, .28); box-shadow: 0 10px 22px -12px rgba(30, 77, 155, .18); transform: translateY(-2px); text-decoration: none; }
-.hero-kpi strong { font: 780 23px/1 var(--display); letter-spacing: -.025em; color: #162B66; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hero-kpi:first-child strong { color: #0B7A70; }
-.hero-kpi:nth-child(2) strong { color: #1E4D9B; }
+.hero-kpi strong { font: 780 21px/1 var(--display); letter-spacing: -.025em; color: #162B66; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero-kpi .kpi-pair { display: inline-flex; align-items: center; gap: 5px; }
+.hero-kpi .kpi-pair.is-dl strong { color: #0B7A70; }
+.hero-kpi .kpi-pair.is-lk strong { color: #1E4D9B; }
+.hero-kpi .kpi-sep { width: 1px; height: 15px; background: rgba(22, 36, 90, .14); margin: 0 3px; flex: none; }
+.hero-kpi .kpi-ico {
+  width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background: rgba(30, 77, 155, .08); color: #1E4D9B;
+}
+.hero-kpi .kpi-ico.is-teal { background: rgba(13, 148, 136, .10); color: #0B7A70; }
+.hero-kpi .kpi-ico svg { width: 14px; height: 14px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-kpi.is-models strong { color: #1E4D9B; }
+.hero-kpi.is-spec strong { color: #0B7A70; }
 .hf-live-dot {
   width: 6px; height: 6px; border-radius: 50%; background: #0D9488; align-self: center; flex: none;
   box-shadow: 0 0 0 2.5px rgba(13, 148, 136, .22); animation: evolvePulse 2.1s ease-in-out infinite;
 }
 .hf-live-dot.is-live { box-shadow: 0 0 0 3.5px rgba(13, 148, 136, .34); }
-.kpi-ext { font: 700 11px/1 var(--mono); color: #647087; transition: color .18s, transform .18s; }
+.kpi-ext { font: 700 11px/1 var(--mono); color: #647087; transition: color .18s, transform .18s; margin-left: 1px; }
 a.hero-kpi:hover .kpi-ext { color: #1E4D9B; transform: translate(1px, -1px); }
 .hero-kpi .kpi-sub { font-size: 12px; color: #3A4C72; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
@@ -806,6 +816,7 @@ table td.num { font-family:var(--mono); font-size:12px; }
   .navlinks { order: 3; width: 100%; overflow-x: auto; padding: 2px 0; margin: 0; }
   .nav-actions { margin-left: auto; } html { scroll-padding-top: 108px; }
   .hero { padding-top: 28px; padding-bottom: 34px; }
+  .hero h1 { white-space: normal; text-wrap: balance; }
   .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .chart-card + .chart-card { border-left:0; border-top:1px solid var(--line); }
   .model-actions { grid-template-columns: 1fr 1fr; } .chart-grid { grid-template-columns: 1fr; }
@@ -1405,18 +1416,36 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
         </div>
       </div>
       <div class="hero-kpis" aria-label="Key project highlights">
-        <a class="hero-kpi" id="kpi-hf-dl" href="https://huggingface.co/models?other=arxiv:2612.38977" target="_blank" rel="noopener noreferrer" title="100,816 downloads (31,078 official + 69,738 community)">
-          <i class="hf-live-dot" id="hf-live-dot" aria-hidden="true"></i><strong id="hf-dl-val" data-count="100816" data-format="compact">100.8K</strong><span class="kpi-sub" id="hf-dl-sub">HF Downloads</span><span class="kpi-ext" aria-hidden="true">↗</span>
+        <a class="hero-kpi is-hf" id="kpi-hf-dl" href="https://huggingface.co/models?other=arxiv:2612.38977" target="_blank" rel="noopener noreferrer" title="100,816 downloads · 277 likes across 76 HuggingFace repos">
+          <i class="hf-live-dot" id="hf-live-dot" aria-hidden="true"></i>
+          <span class="kpi-pair is-dl">
+            <span class="kpi-ico is-teal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span>
+            <strong id="hf-dl-val" data-count="100816" data-format="compact">100.8K</strong>
+            <span class="kpi-sub" id="hf-dl-sub" data-zh="下载">DL</span>
+          </span>
+          <span class="kpi-sep" aria-hidden="true"></span>
+          <span class="kpi-pair is-lk">
+            <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+            <strong id="hf-likes-val" data-count="277">277</strong>
+            <span class="kpi-sub" id="hf-likes-sub" data-zh="点赞">Likes</span>
+          </span>
+          <span class="kpi-ext" aria-hidden="true">↗</span>
         </a>
-        <a class="hero-kpi" id="kpi-hf-likes" href="https://huggingface.co/models?other=arxiv:2612.38977" target="_blank" rel="noopener noreferrer" title="277 likes across 76 repos (246 official + 31 community)">
-          <strong id="hf-likes-val" data-count="277">277</strong><span class="kpi-sub" id="hf-likes-sub">HF Likes</span><span class="kpi-ext" aria-hidden="true">↗</span>
+        <a class="hero-kpi is-models" id="kpi-models" href="#models" title="9 open-weight unified merged models on HuggingFace (Dense 0.8B–9B + MoE 35B-A3B)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span>
+          <strong id="hf-models-val" data-count="9">9</strong>
+          <span class="kpi-sub" data-zh="融合模型">Merged Models</span>
         </a>
-        <div class="hero-kpi" title="487 audited open-weight specialists across 5 base families and 15 domains">
-          <strong data-count="487">487</strong><span class="kpi-sub" data-zh="开源专家">Specialists</span>
-        </div>
-        <div class="hero-kpi" title="17+ unified merging baselines & in-house solvers · 9 open models (Dense + MoE)">
-          <strong data-count="17" data-suffix="+">17+</strong><span class="kpi-sub" data-zh="融合算法">Solvers</span>
-        </div>
+        <a class="hero-kpi is-spec" href="#radar" title="487 audited open-weight specialists across 5 base families and 15 domains">
+          <span class="kpi-ico is-teal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 12 18.5 5.5"/></svg></span>
+          <strong data-count="487">487</strong>
+          <span class="kpi-sub" data-zh="开源专家">Specialists</span>
+        </a>
+        <a class="hero-kpi is-solvers" href="#toolkit" title="17+ unified merging baselines & in-house solvers (Dense + MoE + Zero-Copy LoRA)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6h2.5a3 3 0 0 1 3 3v3"/><path d="M8.5 18h2.5a3 3 0 0 0 3-3v-3"/><path d="M14 12h1.5"/></svg></span>
+          <strong data-count="17" data-suffix="+">17+</strong>
+          <span class="kpi-sub" data-zh="融合算法">Solvers</span>
+        </a>
       </div>
       <article class="panel topology" aria-label="Interactive fusion diagram">
         <div class="panel-head"><h3 class="stage-label"><span class="pulse"></span><span data-zh="任务融合 · 横向交互拓扑">Task fusion · Interactive pipeline</span></h3><p class="mobile-hint" style="margin:0" data-zh="横向滑动查看完整拓扑">Scroll horizontally for full diagram</p></div>
@@ -14012,24 +14041,27 @@ function fmtCompact(n){
 }
 function renderHfStats(){
   const dlVal=$("hf-dl-val"),dlSub=$("hf-dl-sub"),dlCard=$("kpi-hf-dl");
-  const lkVal=$("hf-likes-val"),lkSub=$("hf-likes-sub"),lkCard=$("kpi-hf-likes");
+  const lkVal=$("hf-likes-val"),lkSub=$("hf-likes-sub");
+  const modVal=$("hf-models-val");
   if(!dlVal||!lkVal)return;
   const loc=tr("en-US","zh-CN");
+  const totalRepos=hfStats.officialCount+hfStats.communityCount;
   dlVal.dataset.count=String(hfStats.totalDl);
   dlVal.textContent=fmtCompact(hfStats.totalDl);
-  dlSub.textContent=tr("HF Downloads","HF 总下载");
-  dlCard.title=tr(
-    hfStats.totalDl.toLocaleString(loc)+" downloads ("+hfStats.officialDl.toLocaleString(loc)+" official + "+hfStats.communityDl.toLocaleString(loc)+" 3rd-party · "+(hfStats.live?"Live from HuggingFace":"Verified snapshot")+")",
-    "总计 "+hfStats.totalDl.toLocaleString(loc)+" 次下载（官方 "+hfStats.officialDl.toLocaleString(loc)+" + 社区 "+hfStats.communityDl.toLocaleString(loc)+" · "+(hfStats.live?"HuggingFace 实时数据":"已核验快照")+"）"
-  );
+  if(dlSub)dlSub.textContent=tr("DL","下载");
   lkVal.dataset.count=String(hfStats.totalLikes);
   lkVal.textContent=fmtCompact(hfStats.totalLikes);
-  lkSub.textContent=tr("HF Likes","HF 点赞");
-  const totalRepos=hfStats.officialCount+hfStats.communityCount;
-  lkCard.title=tr(
-    hfStats.totalLikes.toLocaleString(loc)+" likes across "+totalRepos+" repos ("+hfStats.officialLikes+" official + "+hfStats.communityLikes+" community)",
-    "共 "+hfStats.totalLikes.toLocaleString(loc)+" 个点赞，覆盖 "+totalRepos+" 个仓库（官方 "+hfStats.officialLikes+" + 社区 "+hfStats.communityLikes+"）"
-  );
+  if(lkSub)lkSub.textContent=tr("Likes","点赞");
+  if(modVal&&hfStats.officialCount>=9){
+    modVal.dataset.count=String(hfStats.officialCount);
+    modVal.textContent=String(hfStats.officialCount);
+  }
+  if(dlCard){
+    dlCard.title=tr(
+      hfStats.totalDl.toLocaleString(loc)+" downloads ("+hfStats.officialDl.toLocaleString(loc)+" official + "+hfStats.communityDl.toLocaleString(loc)+" 3rd-party) · "+hfStats.totalLikes.toLocaleString(loc)+" likes across "+totalRepos+" repos ("+(hfStats.live?"Live from HuggingFace":"Verified snapshot")+")",
+      "总计 "+hfStats.totalDl.toLocaleString(loc)+" 次下载（官方 "+hfStats.officialDl.toLocaleString(loc)+" + 社区 "+hfStats.communityDl.toLocaleString(loc)+"）· "+hfStats.totalLikes.toLocaleString(loc)+" 个点赞，覆盖 "+totalRepos+" 个仓库（"+(hfStats.live?"HuggingFace 实时数据":"已核验快照")+"）"
+    );
+  }
   const liveDot=$("hf-live-dot");
   if(liveDot)liveDot.classList.toggle("is-live",hfStats.live);
 }
