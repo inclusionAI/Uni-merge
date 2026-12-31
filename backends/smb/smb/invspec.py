@@ -240,6 +240,7 @@ def dual_metrics(
     pi_hat: torch.Tensor | None = None,
     *,
     proxies: torch.Tensor | None = None,
+    valid_mask: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     if proxies is None:
         proxies = normalized_weight_gram(deltas)
@@ -250,14 +251,25 @@ def dual_metrics(
     if cfg.alpha_override is not None:
         a_ov = float(cfg.alpha_override)
         alpha = deltas.new_full((deltas.shape[0],), a_ov)
-        metrics = sigmas if a_ov == 1.0 else (1.0 - a_ov) * proxies + a_ov * sigmas
+        if valid_mask is not None:
+            alpha = torch.where(valid_mask, alpha, torch.zeros_like(alpha))
+        a = alpha[:, None, None]
+        metrics = (1.0 - a) * proxies + a * sigmas
         return metrics, proxies, alpha
     scale = torch.linalg.matrix_norm(proxies) * torch.linalg.matrix_norm(sigmas)
     align = (proxies * sigmas).sum(dim=(-2, -1)) / (scale + EPS)
-    mean_a = (pi_hat * align).sum() if pi_hat is not None else align.mean()
+    if valid_mask is not None:
+        base_w = pi_hat if pi_hat is not None else torch.ones_like(align)
+        valid_w = torch.where(valid_mask, base_w, torch.zeros_like(base_w))
+        valid_w_sum = valid_w.sum()
+        mean_a = (valid_w * align).sum() / valid_w_sum.clamp_min(EPS) if float(valid_w_sum.item()) > EPS else align.new_zeros(())
+    else:
+        mean_a = (pi_hat * align).sum() if pi_hat is not None else align.mean()
     contrast = (mean_a - align) / mean_a.clamp_min(1e-8)
     alpha = torch.where(mean_a > 1e-8, cfg.alpha_center + cfg.alpha_gain * contrast, cfg.alpha_center)
     alpha = alpha.clamp(cfg.alpha_min, cfg.alpha_max)
+    if valid_mask is not None:
+        alpha = torch.where(valid_mask, alpha, torch.zeros_like(alpha))
     a = alpha[:, None, None]
     metrics = (1.0 - a) * proxies + a * sigmas
     return metrics, proxies, alpha
@@ -563,12 +575,9 @@ def solve_invspec_layer(
         }
 
     d = torch.stack(d_list, dim=0)
-    s = torch.stack(s_list, dim=0)
-    for i, vg in enumerate(vg_list):
-        if not vg:
-            di = d[i]
-            en = float(di.square().sum().item())
-            s[i] = (di.T @ di) / max(en, EPS)
+    s_raw = torch.stack(s_list, dim=0)
+    vg_mask = torch.tensor(vg_list, device=dev, dtype=torch.bool)
+    proxies0 = normalized_weight_gram(d)
 
     sg_raw = None
     if general_gram is not None:
@@ -582,15 +591,22 @@ def solve_invspec_layer(
     sg_dev = sg_raw
     eff_exp = eff_gen = None
     proj_kw = dict(mode=cfg.tikhonov_mode, mix=cfg.tikhonov_mix)
+    s = torch.zeros_like(s_raw)
     if cfg.tikhonov_tau > 0.0:
-        s, eff_exp = tikhonov_leverage_gram_with_stats(s, cfg.tikhonov_tau, **proj_kw)
+        eff_exp = torch.zeros(len(active_idx), device=dev, dtype=torch.float32)
+        if bool(vg_mask.any()):
+            s_proj, eff_v = tikhonov_leverage_gram_with_stats(s_raw[vg_mask], cfg.tikhonov_tau, **proj_kw)
+            s[vg_mask] = s_proj
+            eff_exp[vg_mask] = eff_v
         if sg_dev is not None:
             sg_dev, eff_gen = tikhonov_leverage_gram_with_stats(sg_dev, cfg.tikhonov_tau, **proj_kw)
+    else:
+        s = torch.where(vg_mask[:, None, None], s_raw, torch.zeros_like(s_raw))
 
+    s_for_dedup = torch.where(vg_mask[:, None, None], s, proxies0)
     eff_cfg = dataclasses.replace(cfg, use_struct_gate=False) if (cfg.use_struct_gate and min(d_out, d_in) < 64) else cfg
 
-    proxies0 = normalized_weight_gram(d)
-    pi, pi_hat, k_eff, q_gate, mp_norm_rank = compute_invariant_measure(d, s, proxies0, eff_cfg)
+    pi, pi_hat, k_eff, q_gate, mp_norm_rank = compute_invariant_measure(d, s_for_dedup, proxies0, eff_cfg)
     if float(k_eff.item()) < EPS:
         return base_f.to(torch.bfloat16), {
             'mode': 'invspec',
@@ -604,13 +620,10 @@ def solve_invspec_layer(
             'k_eff': 0.0,
         }
 
-    metrics, proxies, alpha = dual_metrics(d, s, eff_cfg, pi_hat=pi_hat, proxies=proxies0)
-    del proxies, proxies0
-    # Unrouted experts without real activation Gram fall back to alpha=0 weight curvature.
-    if not all(vg_list):
-        for i, vg in enumerate(vg_list):
-            if not vg:
-                alpha[i] = 0.0
+    metrics, proxies, alpha = dual_metrics(
+        d, s_for_dedup, eff_cfg, pi_hat=pi_hat, proxies=proxies0, valid_mask=vg_mask,
+    )
+    del proxies, proxies0, s_for_dedup, s_raw
     w_act, diag = compute_v2_weights(d, metrics, pi, pi_hat, k_eff, q_gate, mp_norm_rank, eff_cfg)
 
     wg = w_act[:, None, None] * metrics
@@ -654,11 +667,13 @@ def solve_invspec_layer(
     d_star = _solve_flow(h, r, d0, t_eff, eff_cfg.solver)
     d_star = finite(d_star, 'invspec_delta_star')
 
-    dstar_vs_mean = float(d_star.norm().item()) / max(float(d_mean.norm().item()), EPS)
+    # Clone-, noise-, and cancellation-invariant scale reference over clean deduplicated experts.
+    ref_norm = float((pi_hat * d.flatten(1).norm(dim=1)).sum().item())
+    dstar_vs_mean = float(d_star.norm().item()) / max(ref_norm, EPS)
     if eff_cfg.max_dstar_ratio > 0.0 and dstar_vs_mean > eff_cfg.max_dstar_ratio:
         raise RuntimeError(
             f'InvSpec layer delta norm exploded at {key or "layer"}: '
-            f'dstar_vs_mean={dstar_vs_mean:.4f} > {eff_cfg.max_dstar_ratio}'
+            f'dstar_vs_ref={dstar_vs_mean:.4f} > {eff_cfg.max_dstar_ratio}'
         )
 
     w_full = [0.0] * K

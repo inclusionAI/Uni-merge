@@ -191,6 +191,49 @@ class InvSpecMathContracts(unittest.TestCase):
         expected = (b + 2.8 / 6.0).to(torch.bfloat16)
         self.assertTrue(torch.allclose(out.float(), expected.float(), atol=1e-2))
 
+    def test_norm_guard_opposing_and_many_clones_invariance(self):
+        import torch
+        from smb.invspec import solve_invspec_layer
+
+        torch.manual_seed(0)
+        d_out, d_in = 96, 128
+        base = torch.randn(d_out, d_in) * 0.1
+        d1 = torch.randn(d_out, 4) @ torch.randn(4, d_in) * 0.05
+        g1 = torch.randn(48, d_in); g1 = g1.T @ g1 / 48.0
+        g2 = torch.randn(48, d_in); g2 = g2.T @ g2 / 48.0
+        # Opposing updates cancel vector mean ||d.mean(0)|| but remain bounded in spectral norm
+        w_opp, info_opp = solve_invspec_layer(base, [base + d1, base - 0.99 * d1], [g1, g2])
+        self.assertTrue(bool(torch.isfinite(w_opp).all()))
+        self.assertLess(info_opp['dstar_vs_mean'], 12.0)
+
+        # Adding 50 exact clones of a tiny expert must preserve exact clone invariance without tripping the guard
+        d_small = torch.randn(d_out, 4) @ torch.randn(4, d_in) * 0.0005
+        w_ref, _ = solve_invspec_layer(base, [base + d1, base + d_small], [g1, g2])
+        w_clones, _ = solve_invspec_layer(base, [base + d1] + [base + d_small] * 50, [g1] + [g2] * 50)
+        rel = float((w_clones.float() - w_ref.float()).norm() / (w_ref.float() - base).norm().clamp_min(1e-8))
+        self.assertLess(rel, 1e-3)
+
+    def test_2d_3d_parity_on_mixed_routed_unrouted_grams(self):
+        import torch
+        from smb.invspec import solve_invspec_layer, solve_invspec_layer_3d
+
+        torch.manual_seed(11)
+        d_out, d_in = 96, 128
+        base = torch.randn(d_out, d_in) * 0.1
+        d1 = torch.randn(d_out, 4) @ torch.randn(4, d_in) * 0.05
+        d2 = torch.randn(d_out, 4) @ torch.randn(4, d_in) * 0.04
+        g1 = torch.randn(48, d_in); g1 = g1.T @ g1 / 48.0
+        for project_proxy in (False, True):
+            cfg = {'project_proxy': project_proxy, 'tikhonov_tau': 8.0}
+            w2d, info2d = solve_invspec_layer(base, [base + d1, base + d2], [g1, None], cfg)
+            w3d, _ = solve_invspec_layer_3d(
+                base.unsqueeze(0), [(base + d1).unsqueeze(0), (base + d2).unsqueeze(0)], [[g1], [None]], cfg
+            )
+            self.assertAlmostEqual(info2d['alphas'][0], 0.42, places=3)
+            self.assertEqual(info2d['alphas'][1], 0.0)
+            rel = float((w2d.float() - w3d[0].float()).norm() / (w3d[0].float() - base).norm().clamp_min(1e-8))
+            self.assertLess(rel, 2e-3)
+
 
 if __name__ == '__main__':
     unittest.main()
