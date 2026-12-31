@@ -370,9 +370,12 @@ def config_for(req):
         cfg['samples_per_domain'] = req['samples_per_expert']
         model_config = Path(req['base']) / 'config.json'
         if model_config.is_file():
-            context = read(model_config)['text_config']['max_position_embeddings']
-            reserve = 512 if backend == 'empp' else 0
-            cfg['settings']['max_input_tokens'] = context - reserve
+            raw_cfg = read(model_config)
+            text_cfg = raw_cfg.get('text_config') if isinstance(raw_cfg.get('text_config'), dict) else raw_cfg
+            context = text_cfg.get('max_position_embeddings')
+            if context is not None:
+                reserve = 512 if backend == 'empp' else 0
+                cfg['settings']['max_input_tokens'] = context - reserve
         if backend == 'smb': cfg['sampling_pool_per_domain'] = req['samples_per_expert']
         else:
             cfg['settings']['task_weights'] = {e['name']:1. for e in req['experts']}
@@ -433,6 +436,7 @@ SUPPORTED_BASE_ARCHITECTURES = {
     ('qwen3_5', ('Qwen3_5ForConditionalGeneration',)): 'qwen35_dense_vlm',
     ('gemma4_unified', ('Gemma4UnifiedForConditionalGeneration',)): 'gemma4_dense_vlm',
     ('gemma4', ('Gemma4ForConditionalGeneration',)): 'gemma4_dense_vlm',
+    ('gemma4_text', ('Gemma4ForCausalLM',)): 'gemma4_dense_vlm',
     ('qwen3_5_moe', ('Qwen3_5MoeForConditionalGeneration',)): 'qwen35_moe_vlm',
     ('qwen3_vl_moe', ('Qwen3VLMoeForConditionalGeneration',)): 'qwen3_vl_moe_vlm',
     ('qwen3_moe', ('Qwen3MoeForCausalLM',)): 'qwen3_moe_causal',

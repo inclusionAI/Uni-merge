@@ -284,6 +284,33 @@ class Gemma4SupportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing encoded input fields"):
                 smb_engine.validate_encoded(enc, "g4_0", settings, has_images=True, require_image_grid_thw=True)
 
+    def test_text_only_base_top_level_max_position_embeddings_and_gemma4_text(self):
+        import subprocess
+        from core import baseline as core_baseline
+
+        self.assertIn(("gemma4_text", ("Gemma4ForCausalLM",)), core_baseline.SUPPORTED_BASE_ARCHITECTURES)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            bdir = root / "base"
+            bdir.mkdir()
+            (bdir / "config.json").write_text(
+                json.dumps({"model_type": "qwen3_moe", "architectures": ["Qwen3MoeForCausalLM"], "max_position_embeddings": 32768})
+            )
+            data = root / "sample.jsonl"
+            data.write_text('{"question":"hi"}\n' * 4)
+            out_dir = root / "runs" / "out" / "model"
+            proc = subprocess.run(
+                [
+                    sys.executable, "-B", "core/baseline.py", "plan", "--method", "invspec",
+                    "--base", str(bdir), "--expert", "a=/m/a", "--expert", "b=/m/b",
+                    "--data", f"a={data}", "--data", f"b={data}", "--gpus", "0", "--output", str(out_dir),
+                ],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            plan = json.loads(proc.stdout.splitlines()[-1])
+            self.assertEqual(plan["settings"]["max_input_tokens"], 32768)
+
 
 if __name__ == "__main__":
     unittest.main()
