@@ -359,6 +359,59 @@ class TestQwenMoeGeneralized(unittest.TestCase):
         with self.assertRaises(ValueError):
             data.encode(_DummyTok(), {'id': 'r1', 'question': 'hi', 'images': ['/tmp/x.png'], 'system': None}, {'max_input_tokens': 32})
 
+    def test_gram_cache_roundtrip_3d_moe_packed_slices(self):
+        from smb.gram_cache import GramCache
+
+        with tempfile.TemporaryDirectory() as td:
+            cdir = Path(td) / 'gcache'
+            k2d = 'model.layers.0.self_attn.q_proj.weight'
+            k3d = 'model.layers.0.mlp.experts.gate_up_proj'
+
+            class _Anchor:
+                specs = {
+                    k2d: {'shape': [8, 8], 'file': 'a.safetensors'},
+                    k3d: {'shape': [4, 16, 8], 'file': 'a.safetensors'},
+                }
+                root = Path(td)
+
+            rows = [{'id': 'r0', 'role': 'e1'}]
+            state = {
+                'fixture_only': True,
+                'encoded': {'r0': {'sha256': 'deadbeef'}},
+                'sources': [{'weight_sha256': 'abc', 'assets': {'config.json': 'def'}}],
+                'config': {
+                    'base_path': '/m/base',
+                    'settings': {
+                        'max_pixels': 1, 'max_input_tokens': 128, 'dtype': 'bf16', 'attention': 'sdpa',
+                        'invspec': {
+                            'anchor_mode': 'anchor', 'anchor_model': '/m/base', 'gram_cache_dir': str(cdir),
+                            'gram_mode': 'paper_prompt_norm', 'max_positions_per_prompt': 32,
+                        },
+                    },
+                },
+            }
+            block = {'name': 'model.layers.0', 'linear_keys': [k2d, k3d]}
+            gc_obj = GramCache(state, block, _Anchor())
+            self.assertIsNone(gc_obj.load(rows))
+            g2d = torch.eye(8, dtype=torch.float32)
+            g_s0 = torch.eye(8, dtype=torch.float32) * 2.0
+            g_s2 = torch.eye(8, dtype=torch.float32) * 3.0
+            stats_in = {
+                k2d: {'gram': g2d, 'tokens': 4, 'prompts': 1},
+                k3d: {'grams_per_slice': [g_s0, None, g_s2, None], 'tokens': 6, 'prompts': 1, 'active_routed_slices': 2},
+            }
+            gc_obj.store(rows, stats_in)
+            loaded = gc_obj.load(rows)
+            self.assertIsNotNone(loaded)
+            self.assertTrue(torch.equal(loaded[k2d]['gram'], g2d))
+            gps = loaded[k3d]['grams_per_slice']
+            self.assertEqual(len(gps), 4)
+            self.assertTrue(torch.equal(gps[0], g_s0))
+            self.assertIsNone(gps[1])
+            self.assertTrue(torch.equal(gps[2], g_s2))
+            self.assertIsNone(gps[3])
+            self.assertEqual(loaded[k3d]['active_routed_slices'], 2)
+
 
 if __name__ == '__main__':
     unittest.main()
