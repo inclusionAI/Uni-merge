@@ -87,7 +87,7 @@ jobs:
             'Auto-generated animated README banners (`unimerge-banner.svg`, `unimerge-banner-zh.svg`) and live Hugging Face stats (`live-stats.json`), refreshed every 2 hours and on `releases/registry.json` updates by `.github/workflows/sync-live-banner.yml` on `main`.' \
             > /tmp/live-assets-git/README.md
 
-          STATS_SUMMARY="$(python3 -c 'import json; d=json.load(open("/tmp/live-assets/live-stats.json")); print(f"DL={d[\"dl_text\"]} Likes={d[\"likes_text\"]} Models={d[\"model_count\"]}")')"
+          STATS_SUMMARY="$(python3 -c 'import json; d=json.load(open("/tmp/live-assets/live-stats.json")); print("DL=%s Likes=%s Models=%s" % (d["dl_text"], d["likes_text"], d["model_count"]))')"
           cd /tmp/live-assets-git
           git init -b live-assets
           git config user.name "github-actions[bot]"
