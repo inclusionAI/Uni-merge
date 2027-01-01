@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://www.inclusion-ai.org/Uni-merge/">
-  <img src="docs/assets/unimerge-banner-zh.svg" alt="Uni-merge: 站在巨人肩膀上，零重训持续进化" width="100%">
+  <img src="https://raw.githubusercontent.com/inclusionAI/Uni-merge/live-assets/unimerge-banner-zh.svg" alt="Uni-merge: 站在巨人肩膀上，零重训持续进化" width="100%">
 </a>
 
 <br>

@@ -1,0 +1,94 @@
+name: Sync Live Banner Stats
+
+on:
+  schedule:
+    # Refresh live Hugging Face downloads/likes every 2 hours
+    - cron: '0 */2 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'releases/registry.json'
+      - 'scripts/gen_github_banner_svg.py'
+      - 'docs/assets/unimerge-logo.svg'
+      - '.github/workflows/sync-live-banner.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-live-banner
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-live-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch live Hugging Face stats and generate EN/ZH banners
+        run: |
+          mkdir -p /tmp/live-assets
+          python3 scripts/gen_github_banner_svg.py \
+            --fetch-live \
+            --require-live \
+            --out-dir /tmp/live-assets \
+            --stats-json /tmp/live-assets/live-stats.json
+          cat /tmp/live-assets/live-stats.json
+
+      - name: Push updated SVGs to orphan live-assets branch (only when changed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          # Check whether rendered SVGs actually changed compared to current live-assets
+          CHANGED=1
+          if git ls-remote --exit-code --heads "$REPO_URL" live-assets >/dev/null 2>&1; then
+            mkdir -p /tmp/prev-live
+            git clone --depth=1 --branch live-assets --single-branch "$REPO_URL" /tmp/prev-live
+            if [ -f /tmp/prev-live/unimerge-banner.svg ] \
+               && [ -f /tmp/prev-live/unimerge-banner-zh.svg ] \
+               && cmp -s /tmp/prev-live/unimerge-banner.svg /tmp/live-assets/unimerge-banner.svg \
+               && cmp -s /tmp/prev-live/unimerge-banner-zh.svg /tmp/live-assets/unimerge-banner-zh.svg; then
+              CHANGED=0
+            fi
+          fi
+
+          if [ "$CHANGED" -eq 0 ]; then
+            echo "Live banner SVGs unchanged; skipping push to live-assets."
+            exit 0
+          fi
+
+          # Publish as a single-commit orphan branch so repo history stays tiny and main has zero bot commits
+          rm -rf /tmp/live-assets-git
+          mkdir -p /tmp/live-assets-git
+          cp /tmp/live-assets/unimerge-banner.svg /tmp/live-assets-git/
+          cp /tmp/live-assets/unimerge-banner-zh.svg /tmp/live-assets-git/
+          cp /tmp/live-assets/live-stats.json /tmp/live-assets-git/
+          printf '%s\n' \
+            '# Uni-merge Live Assets' \
+            '' \
+            'Auto-generated animated README banners (`unimerge-banner.svg`, `unimerge-banner-zh.svg`) and live Hugging Face stats (`live-stats.json`), refreshed every 2 hours and on `releases/registry.json` updates by `.github/workflows/sync-live-banner.yml` on `main`.' \
+            > /tmp/live-assets-git/README.md
+
+          STATS_SUMMARY="$(python3 -c 'import json; d=json.load(open("/tmp/live-assets/live-stats.json")); print(f"DL={d[\"dl_text\"]} Likes={d[\"likes_text\"]} Models={d[\"model_count\"]}")')"
+          cd /tmp/live-assets-git
+          git init -b live-assets
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add unimerge-banner.svg unimerge-banner-zh.svg live-stats.json README.md
+          git commit -m "chore(live-assets): update banner stats (${STATS_SUMMARY})"
+          git push --force "$REPO_URL" HEAD:refs/heads/live-assets
+          echo "Pushed live-assets: ${STATS_SUMMARY}"
