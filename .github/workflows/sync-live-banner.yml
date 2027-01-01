@@ -46,18 +46,22 @@ jobs:
             --stats-json /tmp/live-assets/live-stats.json
           cat /tmp/live-assets/live-stats.json
 
-      - name: Push updated SVGs to orphan live-assets branch (only when changed)
+      - name: Push updated SVGs to hidden git ref refs/assets/live (only when changed)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          TARGET_REF="refs/assets/live"
 
-          # Check whether rendered SVGs actually changed compared to current live-assets
+          # Check whether rendered SVGs actually changed compared to current refs/assets/live
           CHANGED=1
-          if git ls-remote --exit-code --heads "$REPO_URL" live-assets >/dev/null 2>&1; then
+          if git ls-remote --exit-code "$REPO_URL" "$TARGET_REF" >/dev/null 2>&1; then
+            rm -rf /tmp/prev-live
             mkdir -p /tmp/prev-live
-            git clone --depth=1 --branch live-assets --single-branch "$REPO_URL" /tmp/prev-live
+            git -C /tmp/prev-live init -q
+            git -C /tmp/prev-live fetch --depth=1 "$REPO_URL" "$TARGET_REF"
+            git -C /tmp/prev-live checkout -q FETCH_HEAD
             if [ -f /tmp/prev-live/unimerge-banner.svg ] \
                && [ -f /tmp/prev-live/unimerge-banner-zh.svg ] \
                && cmp -s /tmp/prev-live/unimerge-banner.svg /tmp/live-assets/unimerge-banner.svg \
@@ -67,11 +71,11 @@ jobs:
           fi
 
           if [ "$CHANGED" -eq 0 ]; then
-            echo "Live banner SVGs unchanged; skipping push to live-assets."
+            echo "Live banner SVGs unchanged; skipping push to ${TARGET_REF}."
             exit 0
           fi
 
-          # Publish as a single-commit orphan branch so repo history stays tiny and main has zero bot commits
+          # Publish as a single-commit orphan ref outside refs/heads/* (no PR banner, no extra branch, no main commits)
           rm -rf /tmp/live-assets-git
           mkdir -p /tmp/live-assets-git
           cp /tmp/live-assets/unimerge-banner.svg /tmp/live-assets-git/
@@ -90,5 +94,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add unimerge-banner.svg unimerge-banner-zh.svg live-stats.json README.md
           git commit -m "chore(live-assets): update banner stats (${STATS_SUMMARY})"
-          git push --force "$REPO_URL" HEAD:refs/heads/live-assets
-          echo "Pushed live-assets: ${STATS_SUMMARY}"
+          git push --force "$REPO_URL" "HEAD:${TARGET_REF}"
+          echo "Pushed ${TARGET_REF}: ${STATS_SUMMARY}"
