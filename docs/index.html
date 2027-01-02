@@ -1992,9 +1992,9 @@ footer a{color:var(--teal-deep)}
           <span class="kpi-ext" aria-hidden="true">↗</span>
         </a>
         <!-- releases:hero-models-kpi:start -->
-        <a class="hero-kpi is-models" id="kpi-models" href="#models" title="11 open-weight unified merged models on HuggingFace (Qwen3.8-27B + Embodied-9in1 + MoE 35B-A3B + Dense 0.8B–9B)">
+        <a class="hero-kpi is-models" id="kpi-models" href="#models" title="13 open-weight unified merged models on HuggingFace (0.8B 24/32-in-1 + Qwen3.8-27B + Embodied-9in1 + MoE 35B-A3B + Dense 0.8B–9B)">
           <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span>
-          <strong id="hf-models-val" data-count="11">11</strong>
+          <strong id="hf-models-val" data-count="13">13</strong>
           <span class="kpi-sub" data-zh="融合模型">Merged Models</span>
         </a>
 <!-- releases:hero-models-kpi:end -->
@@ -2027,32 +2027,32 @@ footer a{color:var(--teal-deep)}
 <!-- releases:cadence:start -->
         <span class="rp-beam" aria-hidden="true"></span>
         <span class="rp-kicker" data-zh="发版节奏">RELEASE CADENCE</span>
-        <span class="rp-node">Qwen3.5 Dense</span>
+        <span class="rp-node" data-zh="Qwen3.5 Dense 与基准">Qwen3.5 Dense &amp; MergeBench</span>
         <span class="rp-wire" aria-hidden="true"></span>
-        <span class="rp-node n2">MergeBench-VL</span>
+        <span class="rp-node n2">Qwen4-35B-A3B MoE</span>
         <span class="rp-wire w2" aria-hidden="true"></span>
-        <span class="rp-node n3">Qwen4-35B-A3B MoE</span>
+        <span class="rp-node n3" data-zh="具身 9 合 1 + GGUF">Embodied-9in1 + GGUF</span>
         <span class="rp-wire w3" aria-hidden="true"></span>
-        <span class="rp-node n4" data-zh="具身 9 合 1 + GGUF">Embodied-9in1 + GGUF</span>
+        <span class="rp-node n4" data-zh="Qwen3.8-27B 十合一">Qwen3.8-27B 10-in-1</span>
         <span class="rp-wire w4" aria-hidden="true"></span>
-        <span class="rp-node is-live"><span class="rp-live-beacon" aria-hidden="true"><b></b></span><span data-zh="Qwen3.8-27B 十合一 + GGUF LIVE">Qwen3.8-27B 10-in-1 + GGUF LIVE</span></span>
+        <span class="rp-node is-live"><span class="rp-live-beacon" aria-hidden="true"><b></b></span><span data-zh="0.8B 24/32 合一 + GGUF LIVE">0.8B 24/32-in-1 + GGUF LIVE</span></span>
 <!-- releases:cadence:end -->
       </div>
       <div class="release-grid" id="release-grid">
         <article class="panel release-card is-spotlight" data-category="models">
 <!-- releases:models-card:start -->
           <div class="rel-head"><span class="rel-badge" data-zh="融合模型">MODELS</span><span class="rel-new">NEW</span></div>
-          <h3 data-zh="11 款开源融合模型（全系含官方 imatrix GGUF）">11 Open-Weight Models (+ Official imatrix GGUF)</h3>
+          <h3 data-zh="13 款开源融合模型（全系含官方 imatrix GGUF）">13 Open-Weight Models (+ Official imatrix GGUF)</h3>
           <ul>
+            <li data-zh-html="&lt;strong&gt;Qwen3.5-0.8B（24/32 合一）&lt;/strong&gt;：All-36 &lt;span class=&quot;rel-pill&quot;&gt;+8.89 / +8.75&lt;/span&gt; · MATH-500 &lt;span class=&quot;rel-pill&quot;&gt;+41.8&lt;/span&gt; · GPQA &lt;span class=&quot;rel-pill&quot;&gt;+26.8&lt;/span&gt; · &lt;span class=&quot;rel-pill is-blue&quot;&gt;三档 GGUF&lt;/span&gt;"><strong>Qwen3.5-0.8B (24/32-in-1)</strong>: All-36 <span class="rel-pill">+8.89 / +8.75</span> · MATH-500 <span class="rel-pill">+41.8</span> · GPQA <span class="rel-pill">+26.8</span> · <span class="rel-pill is-blue">3-Tier GGUF</span></li>
             <li data-zh-html="&lt;strong&gt;Qwen3.8-27B（十合一）&lt;/strong&gt;：23/24 涨分 · All-24 &lt;span class=&quot;rel-pill&quot;&gt;+4.81&lt;/span&gt; · GPQA &lt;span class=&quot;rel-pill&quot;&gt;+24.2&lt;/span&gt; · AIME-26 &lt;span class=&quot;rel-pill&quot;&gt;+16.7&lt;/span&gt; · &lt;span class=&quot;rel-pill is-blue&quot;&gt;三档 GGUF&lt;/span&gt;"><strong>Qwen3.8-27B (10-in-1)</strong>: 23/24 gains · All-24 <span class="rel-pill">+4.81</span> · GPQA <span class="rel-pill">+24.2</span> · AIME-26 <span class="rel-pill">+16.7</span> · <span class="rel-pill is-blue">3-Tier GGUF</span></li>
-            <li data-zh-html="&lt;strong&gt;Embodied-9in1 (Qwen3.5-9B)&lt;/strong&gt;：All-18 &lt;span class=&quot;rel-pill&quot;&gt;+6.03&lt;/span&gt; · 具身 6 榜 &lt;span class=&quot;rel-pill&quot;&gt;+11.35&lt;/span&gt; · RefSpatial &lt;span class=&quot;rel-pill&quot;&gt;+19.1&lt;/span&gt; · &lt;span class=&quot;rel-pill is-blue&quot;&gt;GGUF&lt;/span&gt;"><strong>Embodied-9in1 (Qwen3.5-9B)</strong>: All-18 <span class="rel-pill">+6.03</span> · Embodied-6 <span class="rel-pill">+11.35</span> · RefSpatial <span class="rel-pill">+19.1</span> · <span class="rel-pill is-blue">GGUF</span></li>
-            <li data-zh-html="&lt;strong&gt;Qwen4-35B-A3B MoE 与 Dense 0.8B–9B&lt;/strong&gt;：SecEval &lt;span class=&quot;rel-pill&quot;&gt;+17.4&lt;/span&gt; · MATH-500 &lt;span class=&quot;rel-pill&quot;&gt;+36.2&lt;/span&gt; · LiveCode &lt;span class=&quot;rel-pill&quot;&gt;+21.7&lt;/span&gt;"><strong>Qwen4-35B-A3B MoE &amp; Dense 0.8B–9B</strong>: SecEval <span class="rel-pill">+17.4</span> · MATH-500 <span class="rel-pill">+36.2</span> · LiveCode <span class="rel-pill">+21.7</span></li>
+            <li data-zh-html="&lt;strong&gt;Embodied-9in1 与 Qwen4-MoE 35B-A3B&lt;/strong&gt;：RefSpatial &lt;span class=&quot;rel-pill&quot;&gt;+19.1&lt;/span&gt; · MMSI &lt;span class=&quot;rel-pill&quot;&gt;+17.2&lt;/span&gt; · SecEval &lt;span class=&quot;rel-pill&quot;&gt;+17.4&lt;/span&gt;"><strong>Embodied-9in1 &amp; Qwen4-MoE 35B-A3B</strong>: RefSpatial <span class="rel-pill">+19.1</span> · MMSI <span class="rel-pill">+17.2</span> · SecEval <span class="rel-pill">+17.4</span></li>
           </ul>
           <div class="release-links">
+            <a href="#models" data-series="Domain-Mix-24-32in1" data-zh="0.8B 24/32 合一 ↓">0.8B 24/32-in-1 ↓</a>
             <a href="#models" data-series="Qwen3.8-27B-10in1">Qwen3.8-27B ↓</a>
             <a href="#models" data-series="Embodied-9in1" data-zh="具身 9 合 1 ↓">Embodied-9in1 ↓</a>
             <a href="#models" data-series="Qwen4-MoE-10in1">Qwen4 MoE ↓</a>
-            <a href="#models" data-series="Domain-Mix-16in1">Dense 0.8B–9B ↓</a>
             <a class="button btn-hf" href="https://huggingface.co/collections/inclusionAI/uni-merge" target="_blank" rel="noopener noreferrer" data-zh="HF 模型合集 ↗">HF Collection ↗</a>
           </div>
 <!-- releases:models-card:end -->
@@ -13085,6 +13085,1416 @@ footer a{color:var(--teal-deep)}
 <!-- releases:extra-data:start -->
 <script type="application/json" id="model-data-extra">
 {
+  "Domain-Mix-24-32in1": {
+    "32in1-0.8B": {
+      "model": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1",
+      "base": {
+        "name": "Qwen/Qwen3.5-0.8B",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+      },
+      "headers": {
+        "highlights": [
+          "Metric",
+          "Base",
+          "Merged",
+          "Score / Gain"
+        ],
+        "family": [
+          "Model",
+          "Base",
+          "Method",
+          "Common-8 Avg",
+          "Specialist Avg",
+          "All-36 Avg"
+        ],
+        "roster": [
+          "Expert (HF Repo)",
+          "Form",
+          "Category",
+          "Modality",
+          "Domain",
+          "Evaluation Benchmarks"
+        ],
+        "common": [
+          "Benchmark",
+          "Modality",
+          "Base",
+          "Protocol",
+          "Scope",
+          "Merged",
+          "Δ vs Base"
+        ],
+        "matrix": [],
+        "llm": [
+          "Benchmark",
+          "Domain",
+          "Base",
+          "Protocol",
+          "Merged",
+          "Δ vs Base",
+          "Status"
+        ],
+        "mllm": [
+          "Benchmark",
+          "Domain",
+          "Base",
+          "Protocol",
+          "Merged",
+          "Δ vs Base",
+          "Status"
+        ],
+        "expertDetails": [],
+        "reasoning": [
+          "Benchmark",
+          "Samples",
+          "Base",
+          "Merged",
+          "Δ vs Base"
+        ],
+        "specs": [
+          "Item",
+          "Value"
+        ]
+      },
+      "highlights": [
+        [
+          "All-36 Unified Average",
+          "38.01",
+          "46.76",
+          "+8.75 pp (24/36 gains · +2.51 vs 16in1)"
+        ],
+        [
+          "16K Thinking-3 Average",
+          "0.00",
+          "24.95",
+          "+24.95 pp (MATH-500 41.8 · GPQA 26.8)"
+        ],
+        [
+          "Multilingual OCR & GUI",
+          "42.4 / 24.0 / 68.3",
+          "46.1 / 34.8 / 74.5",
+          "olmOCR +3.7 · ThaiOCR +10.8 · ScreenSpot-v2 +6.2"
+        ],
+        [
+          "Official 3-Tier imatrix GGUF (Q8_0 / Q6_K / Q4_K_M + mmproj-BF16)",
+          "PPL 26.6131",
+          "26.6339 / 26.6737 / 27.6844",
+          "+0.08% / +0.23% / +4.03%"
+        ]
+      ],
+      "family": [
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1 *(this repo)*",
+          "Qwen3.5-0.8B",
+          "InvSpec + L23 ModuleFit",
+          "54.53% (+8.17)",
+          "47.21% (+14.70)",
+          "46.76% (+8.75)"
+        ],
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1",
+          "Qwen3.5-0.8B",
+          "InvSpec + L23 ModuleFit",
+          "55.80% (+9.44)",
+          "48.39% (+13.96)",
+          "46.90% (+8.89)"
+        ],
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1",
+          "Qwen3.5-0.8B",
+          "ModuleFit",
+          "55.19% (+8.83)",
+          "36.48% (+12.88)",
+          "44.25% (+6.24)"
+        ]
+      ],
+      "roster": [
+        [
+          {
+            "name": "occ-ai/Qwen3.5-0.8B-Unloop",
+            "url": "https://huggingface.co/occ-ai/Qwen3.5-0.8B-Unloop"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Instruction & Anti-Loop Reasoning",
+          "GSM8K, MMLU, IFEval"
+        ],
+        [
+          {
+            "name": "apodex/Apodex-1.0-0.8B-SFT",
+            "url": "https://huggingface.co/apodex/Apodex-1.0-0.8B-SFT"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Agent & General SFT",
+          "ARC-Challenge, BBH"
+        ],
+        [
+          {
+            "name": "qvac/BotPsy-0.8B",
+            "url": "https://huggingface.co/qvac/BotPsy-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Tool Calling & Edge Agent",
+          "IFEval, BFCL-v3, When2Call"
+        ],
+        [
+          {
+            "name": "rahul7star/Qwen3.5-0.8B-Coder-Calude-Full",
+            "url": "https://huggingface.co/rahul7star/Qwen3.5-0.8B-Coder-Calude-Full"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Coding & General QA",
+          "ARC-Challenge, C-Eval, BBH, HumanEval+"
+        ],
+        [
+          {
+            "name": "rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes",
+            "url": "https://huggingface.co/rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Math & Reasoning",
+          "GSM8K, MATH-500 (16K)"
+        ],
+        [
+          {
+            "name": "qvac/VisionPsy2-850M",
+            "url": "https://huggingface.co/qvac/VisionPsy2-850M"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "General Vision & High-Res Perception",
+          "MMMU, MMStar, HR-Bench-4K, vstar, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "Hcompany/Holo-3.1-0.8B",
+            "url": "https://huggingface.co/Hcompany/Holo-3.1-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "GUI Grounding & Computer Use",
+          "ScreenSpot-Pro, ScreenSpot-v2, ZoomBench"
+        ],
+        [
+          {
+            "name": "ATH-MaaS/OvisOCR3",
+            "url": "https://huggingface.co/ATH-MaaS/OvisOCR3"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Document & Table OCR",
+          "olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "internlm/Sage-Decision-1.5-0.8B",
+            "url": "https://huggingface.co/internlm/Sage-Decision-1.5-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Structured Visual Decision",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "OmniJev/OneJev1.6-0.8B",
+            "url": "https://huggingface.co/OmniJev/OneJev1.6-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Visual Reasoning & Calibration",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "kurakurai/Luth-2-0.8B",
+            "url": "https://huggingface.co/kurakurai/Luth-2-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "French Instruction & Math",
+          "FLORES-200, IFEval"
+        ],
+        [
+          {
+            "name": "qvac/TranslatePsy-AfriSLM-0.8B",
+            "url": "https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "African Languages & Translation",
+          "AfriMMLU, FLORES-200"
+        ],
+        [
+          {
+            "name": "OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct",
+            "url": "https://huggingface.co/OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "Medical & Clinical QA",
+          "MedQA, MedMCQA"
+        ],
+        [
+          {
+            "name": "typhoon-ai/typhoon-ocr2-0.8b",
+            "url": "https://huggingface.co/typhoon-ai/typhoon-ocr2-0.8b"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Thai & Layout Document OCR",
+          "ThaiOCRBench, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "tencent/WeMM-Ecom-0.8B",
+            "url": "https://huggingface.co/tencent/WeMM-Ecom-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "E-Commerce Multimodal",
+          "Chinese-EcomQA, EmbSpatial"
+        ],
+        [
+          {
+            "name": "THUSI-Lab/GameScaling-0.8B-S3",
+            "url": "https://huggingface.co/THUSI-Lab/GameScaling-0.8B-S3"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Embodied & Interactive World Agent",
+          "EmbSpatial"
+        ],
+        [
+          {
+            "name": "stockmark/Stockmark-OCR",
+            "url": "https://huggingface.co/stockmark/Stockmark-OCR"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Japanese Document OCR",
+          "JDocQA, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "microsoft/Sico-GUI-0.8B",
+            "url": "https://huggingface.co/microsoft/Sico-GUI-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Mobile & Desktop GUI Agent (MIT)",
+          "ScreenSpot-v2, ScreenSpot-Pro"
+        ],
+        [
+          {
+            "name": "infgrad/Prism-Qwen3.5-Reranker-0.8B",
+            "url": "https://huggingface.co/infgrad/Prism-Qwen3.5-Reranker-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "RAG Retrieval & Agentic Reranking (MIT)",
+          "LongMemEval-S, MMLU"
+        ],
+        [
+          {
+            "name": "internlm/Intern-Decision-0.8B",
+            "url": "https://huggingface.co/internlm/Intern-Decision-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Structured Multimodal Decision",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "tricao1105/WARD-0.8b",
+            "url": "https://huggingface.co/tricao1105/WARD-0.8b"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Web Safety & Prompt-Injection Guard",
+          "OR-Bench, SecEval"
+        ],
+        [
+          {
+            "name": "singularity-layer/Singularity-MARC-0.8B",
+            "url": "https://huggingface.co/singularity-layer/Singularity-MARC-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Tool Routing & Workflow Composition",
+          "When2Call, BFCL-v3"
+        ],
+        [
+          {
+            "name": "prithivMLmods/Polaris-VGA-0.8B-Post1.0",
+            "url": "https://huggingface.co/prithivMLmods/Polaris-VGA-0.8B-Post1.0"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Visual Grounding & Localization",
+          "vstar, HR-Bench-4K, ScreenSpot-v2"
+        ],
+        [
+          {
+            "name": "MCORE-HEALTH/MCore-ECG-0.8B-v0.1",
+            "url": "https://huggingface.co/MCORE-HEALTH/MCore-ECG-0.8B-v0.1"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Clinical ECG & Multimodal Medical",
+          "MedQA, MedMCQA"
+        ],
+        [
+          {
+            "name": "Jackrong/Qwen3.5-0.8B-Claude-4.6-Opus-Reasoning-Distilled",
+            "url": "https://huggingface.co/Jackrong/Qwen3.5-0.8B-Claude-4.6-Opus-Reasoning-Distilled"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Deep Reasoning & Chain-of-Thought",
+          "GPQA-Diamond, MATH-500, LiveCodeBench"
+        ],
+        [
+          {
+            "name": "Surpem/Supertron3-0.8B",
+            "url": "https://huggingface.co/Surpem/Supertron3-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "GUI Action & Computer-Use Agent",
+          "ScreenSpot-v2, ScreenSpot-Pro, BFCL-v3"
+        ],
+        [
+          {
+            "name": "alexc09/PhoneAgent-0.8B",
+            "url": "https://huggingface.co/alexc09/PhoneAgent-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "On-Device Mobile Agent & Tool Use",
+          "ScreenSpot-v2, BFCL-v3, When2Call"
+        ],
+        [
+          {
+            "name": "Wasserstoff-AI/odin-sword",
+            "url": "https://huggingface.co/Wasserstoff-AI/odin-sword"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Scene Understanding & Object Grounding",
+          "MMBench-EN, MMStar, vstar"
+        ],
+        [
+          {
+            "name": "AryaYT/nl2shell-0.8b",
+            "url": "https://huggingface.co/AryaYT/nl2shell-0.8b"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Shell & Command-Line Automation (MIT)",
+          "Terminal-Bench-2.1-CLI, HumanEval+"
+        ],
+        [
+          {
+            "name": "egavrin/alphy-search-0.8b",
+            "url": "https://huggingface.co/egavrin/alphy-search-0.8b"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Citation-Grounded Search & QA",
+          "LongMemEval-S, MMLU"
+        ],
+        [
+          {
+            "name": "lijie1228/liemo-0.8b",
+            "url": "https://huggingface.co/lijie1228/liemo-0.8b"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Chinese Multimodal Understanding",
+          "MMBench-CN, C-Eval"
+        ],
+        [
+          {
+            "name": "airev-ae/Qwen-0.8B-AgentJSON",
+            "url": "https://huggingface.co/airev-ae/Qwen-0.8B-AgentJSON"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Structured JSON & Function Calling",
+          "BFCL-v3, When2Call, IFEval"
+        ]
+      ],
+      "common": [
+        [
+          "ARC-Challenge",
+          "LLM",
+          "43.43",
+          "vLLM BF16",
+          "General",
+          "71.16",
+          "+27.73 pp"
+        ],
+        [
+          "MMMU",
+          "MLLM",
+          "22.33",
+          "vLLM BF16",
+          "General",
+          "39.33",
+          "+17.00 pp"
+        ],
+        [
+          "MMBench-EN",
+          "MLLM",
+          "62.70",
+          "vLLM BF16",
+          "General",
+          "77.70",
+          "+15.00 pp"
+        ],
+        [
+          "BBH",
+          "LLM",
+          "31.26",
+          "vLLM BF16",
+          "General",
+          "40.59",
+          "+9.33 pp"
+        ],
+        [
+          "C-Eval",
+          "LLM",
+          "42.35",
+          "vLLM BF16",
+          "General",
+          "47.55",
+          "+5.20 pp"
+        ],
+        [
+          "General-5 Average",
+          "All-5",
+          "40.41",
+          "—",
+          "5/5",
+          "55.27",
+          "+14.85 pp (136.75%)"
+        ]
+      ],
+      "matrix": [],
+      "llm": [
+        [
+          "GSM8K",
+          "LLM General",
+          "0.00",
+          "vLLM BF16",
+          "62.55",
+          "+62.55 pp",
+          "Improved"
+        ],
+        [
+          "MMLU",
+          "LLM General",
+          "3.86",
+          "vLLM BF16",
+          "55.09",
+          "+51.23 pp",
+          "Improved"
+        ],
+        [
+          "When2Call",
+          "LLM Agent & Tool Use",
+          "31.11",
+          "vLLM BF16",
+          "44.11",
+          "+13.00 pp",
+          "Improved"
+        ],
+        [
+          "BFCL-v3",
+          "LLM Agent & Tool Use",
+          "71.45",
+          "vLLM BF16",
+          "73.47",
+          "+2.02 pp",
+          "Improved"
+        ],
+        [
+          "AfriMMLU",
+          "LLM Vertical",
+          "24.40",
+          "vLLM BF16",
+          "29.00",
+          "+4.60 pp",
+          "Improved"
+        ],
+        [
+          "MedMCQA",
+          "LLM Vertical",
+          "38.30",
+          "vLLM BF16",
+          "40.30",
+          "+2.00 pp",
+          "Improved"
+        ]
+      ],
+      "mllm": [
+        [
+          "Jev-Decisions",
+          "MLLM General & GUI",
+          "35.00",
+          "vLLM BF16",
+          "49.40",
+          "+14.40 pp",
+          "Improved"
+        ],
+        [
+          "ScreenSpot-v2",
+          "MLLM General & GUI",
+          "68.32",
+          "vLLM BF16",
+          "74.53",
+          "+6.21 pp",
+          "Improved"
+        ],
+        [
+          "ScreenSpot-Pro",
+          "MLLM General & GUI",
+          "17.58",
+          "vLLM BF16",
+          "21.82",
+          "+4.24 pp",
+          "Improved"
+        ],
+        [
+          "HR-Bench-4K",
+          "MLLM General & GUI",
+          "60.88",
+          "vLLM BF16",
+          "62.50",
+          "+1.62 pp",
+          "Improved"
+        ],
+        [
+          "ThaiOCRBench",
+          "MLLM Document & OCR",
+          "24.03",
+          "vLLM BF16",
+          "34.80",
+          "+10.77 pp",
+          "Improved"
+        ],
+        [
+          "JDocQA",
+          "MLLM Document & OCR",
+          "41.72",
+          "vLLM BF16",
+          "47.41",
+          "+5.69 pp",
+          "Improved"
+        ],
+        [
+          "olmOCR-Bench",
+          "MLLM Document & OCR",
+          "42.37",
+          "vLLM BF16",
+          "46.11",
+          "+3.74 pp",
+          "Improved"
+        ],
+        [
+          "OR-Bench",
+          "MLLM Spatial, Vision & Safety",
+          "23.95",
+          "vLLM BF16",
+          "37.31",
+          "+13.36 pp",
+          "Improved"
+        ],
+        [
+          "EmbSpatial",
+          "MLLM Spatial, Vision & Safety",
+          "57.90",
+          "vLLM BF16",
+          "64.20",
+          "+6.30 pp",
+          "Improved"
+        ],
+        [
+          "MMBench-CN",
+          "MLLM Spatial, Vision & Safety",
+          "76.74",
+          "vLLM BF16",
+          "79.49",
+          "+2.75 pp",
+          "Improved"
+        ]
+      ],
+      "expertDetails": [],
+      "reasoning": [
+        [
+          "MATH-500",
+          "—",
+          "0.00",
+          "41.80",
+          "+41.80 pp"
+        ],
+        [
+          "GPQA-Diamond",
+          "—",
+          "0.00",
+          "26.77",
+          "+26.77 pp"
+        ],
+        [
+          "LiveCodeBench",
+          "—",
+          "0.00",
+          "6.29",
+          "+6.29 pp"
+        ]
+      ],
+      "specs": [
+        [
+          "Release series",
+          "Domain-Mix-24/32in1 (Ultra-Scale Edge 0.8B · 32-in-1: 22 General + 10 Vertical)"
+        ],
+        [
+          "Base model",
+          {
+            "name": "Qwen/Qwen3.5-0.8B",
+            "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+          }
+        ],
+        [
+          "Merged experts",
+          "32 Permissive Full-BF16 Specialists (14 LLM + 18 MLLM · 29 Apache-2.0 + 3 MIT)"
+        ],
+        [
+          "Merge algorithm",
+          "InvSpec Spectral Flow + Final-Block ModuleFit Nonlinear Calibration"
+        ],
+        [
+          "Precision & weights",
+          "BF16 (1.75 GB) + Official 3-Tier imatrix GGUF (Q8_0 795.5 MiB · Q6_K 676.0 MiB · Q4_K_M 581.5 MiB · mmproj-BF16 197.7 MiB)"
+        ],
+        [
+          "License",
+          "Apache-2.0"
+        ]
+      ],
+      "coverage": "All 36 unified benchmarks evaluated under vLLM BF16 with official Qwen3.5-0.8B chat template: 24/36 improved, All-36 avg 38.01 -> 46.76 (+8.75 pp), 16K Thinking-3 24.95 (+11.31 vs 16in1), olmOCR-Bench 46.11 (+3.74 pp).",
+      "coverageZh": "全部 36 项统一基准基于官方 Qwen3.5-0.8B 模板在 vLLM BF16 下评测：24/36 项涨分，All-36 均值 38.01 → 46.76（+8.75 分），16K Thinking-3 达 24.95（超 16-in-1 +11.31），olmOCR-Bench 46.11。",
+      "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n",
+      "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1 --dtype bfloat16 --max-model-len 20480"
+    },
+    "24in1-0.8B": {
+      "model": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1",
+      "base": {
+        "name": "Qwen/Qwen3.5-0.8B",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+      },
+      "headers": {
+        "highlights": [
+          "Metric",
+          "Base",
+          "Merged",
+          "Score / Gain"
+        ],
+        "family": [
+          "Model",
+          "Base",
+          "Method",
+          "Common-8 Avg",
+          "Specialist Avg",
+          "All-36 Avg"
+        ],
+        "roster": [
+          "Expert (HF Repo)",
+          "Form",
+          "Category",
+          "Modality",
+          "Domain",
+          "Evaluation Benchmarks"
+        ],
+        "common": [
+          "Benchmark",
+          "Modality",
+          "Base",
+          "Protocol",
+          "Scope",
+          "Merged",
+          "Δ vs Base"
+        ],
+        "matrix": [],
+        "llm": [
+          "Benchmark",
+          "Domain",
+          "Base",
+          "Protocol",
+          "Merged",
+          "Δ vs Base",
+          "Status"
+        ],
+        "mllm": [
+          "Benchmark",
+          "Domain",
+          "Base",
+          "Protocol",
+          "Merged",
+          "Δ vs Base",
+          "Status"
+        ],
+        "expertDetails": [],
+        "reasoning": [
+          "Benchmark",
+          "Samples",
+          "Base",
+          "Merged",
+          "Δ vs Base"
+        ],
+        "specs": [
+          "Item",
+          "Value"
+        ]
+      },
+      "highlights": [
+        [
+          "All-36 Unified Average",
+          "38.01",
+          "46.90",
+          "+8.89 pp (26/36 gains · +2.65 vs 16in1)"
+        ],
+        [
+          "Common-8 General Average",
+          "46.36",
+          "55.80",
+          "+9.44 pp (surpasses 16-in-1 55.19)"
+        ],
+        [
+          "16K Thinking-3 Average",
+          "0.00",
+          "22.45",
+          "+22.45 pp (MATH-500 41.8 · GPQA 18.7)"
+        ],
+        [
+          "Official 3-Tier imatrix GGUF (Q8_0 / Q6_K / Q4_K_M + mmproj-BF16)",
+          "PPL 25.2238",
+          "25.2654 / 25.3085 / 26.1345",
+          "+0.16% / +0.34% / +3.61%"
+        ]
+      ],
+      "family": [
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1 *(this repo)*",
+          "Qwen3.5-0.8B",
+          "InvSpec + L23 ModuleFit",
+          "55.80% (+9.44)",
+          "48.39% (+13.96)",
+          "46.90% (+8.89)"
+        ],
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1",
+          "Qwen3.5-0.8B",
+          "InvSpec + L23 ModuleFit",
+          "54.53% (+8.17)",
+          "47.21% (+14.70)",
+          "46.76% (+8.75)"
+        ],
+        [
+          "Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1",
+          "Qwen3.5-0.8B",
+          "ModuleFit",
+          "55.19% (+8.83)",
+          "36.48% (+12.88)",
+          "44.25% (+6.24)"
+        ]
+      ],
+      "roster": [
+        [
+          {
+            "name": "occ-ai/Qwen3.5-0.8B-Unloop",
+            "url": "https://huggingface.co/occ-ai/Qwen3.5-0.8B-Unloop"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Instruction & Anti-Loop Reasoning",
+          "GSM8K, MMLU, IFEval"
+        ],
+        [
+          {
+            "name": "apodex/Apodex-1.0-0.8B-SFT",
+            "url": "https://huggingface.co/apodex/Apodex-1.0-0.8B-SFT"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Agent & General SFT",
+          "ARC-Challenge, BBH"
+        ],
+        [
+          {
+            "name": "qvac/BotPsy-0.8B",
+            "url": "https://huggingface.co/qvac/BotPsy-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Tool Calling & Edge Agent",
+          "IFEval, BFCL-v3, When2Call"
+        ],
+        [
+          {
+            "name": "rahul7star/Qwen3.5-0.8B-Coder-Calude-Full",
+            "url": "https://huggingface.co/rahul7star/Qwen3.5-0.8B-Coder-Calude-Full"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Coding & General QA",
+          "ARC-Challenge, C-Eval, BBH, HumanEval+"
+        ],
+        [
+          {
+            "name": "rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes",
+            "url": "https://huggingface.co/rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Math & Reasoning",
+          "GSM8K, MATH-500 (16K)"
+        ],
+        [
+          {
+            "name": "qvac/VisionPsy2-850M",
+            "url": "https://huggingface.co/qvac/VisionPsy2-850M"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "General Vision & High-Res Perception",
+          "MMMU, MMStar, HR-Bench-4K, vstar, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "Hcompany/Holo-3.1-0.8B",
+            "url": "https://huggingface.co/Hcompany/Holo-3.1-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "GUI Grounding & Computer Use",
+          "ScreenSpot-Pro, ScreenSpot-v2, ZoomBench"
+        ],
+        [
+          {
+            "name": "ATH-MaaS/OvisOCR3",
+            "url": "https://huggingface.co/ATH-MaaS/OvisOCR3"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Document & Table OCR",
+          "olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "internlm/Sage-Decision-1.5-0.8B",
+            "url": "https://huggingface.co/internlm/Sage-Decision-1.5-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Structured Visual Decision",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "OmniJev/OneJev1.6-0.8B",
+            "url": "https://huggingface.co/OmniJev/OneJev1.6-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Visual Reasoning & Calibration",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "kurakurai/Luth-2-0.8B",
+            "url": "https://huggingface.co/kurakurai/Luth-2-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "French Instruction & Math",
+          "FLORES-200, IFEval"
+        ],
+        [
+          {
+            "name": "qvac/TranslatePsy-AfriSLM-0.8B",
+            "url": "https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "African Languages & Translation",
+          "AfriMMLU, FLORES-200"
+        ],
+        [
+          {
+            "name": "OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct",
+            "url": "https://huggingface.co/OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct"
+          },
+          "Full BF16",
+          "Vertical",
+          "LLM",
+          "Medical & Clinical QA",
+          "MedQA, MedMCQA"
+        ],
+        [
+          {
+            "name": "typhoon-ai/typhoon-ocr2-0.8b",
+            "url": "https://huggingface.co/typhoon-ai/typhoon-ocr2-0.8b"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Thai & Layout Document OCR",
+          "ThaiOCRBench, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "tencent/WeMM-Ecom-0.8B",
+            "url": "https://huggingface.co/tencent/WeMM-Ecom-0.8B"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "E-Commerce Multimodal",
+          "Chinese-EcomQA, EmbSpatial"
+        ],
+        [
+          {
+            "name": "THUSI-Lab/GameScaling-0.8B-S3",
+            "url": "https://huggingface.co/THUSI-Lab/GameScaling-0.8B-S3"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Embodied & Interactive World Agent",
+          "EmbSpatial"
+        ],
+        [
+          {
+            "name": "stockmark/Stockmark-OCR",
+            "url": "https://huggingface.co/stockmark/Stockmark-OCR"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Japanese Document OCR",
+          "JDocQA, olmOCR-Bench"
+        ],
+        [
+          {
+            "name": "microsoft/Sico-GUI-0.8B",
+            "url": "https://huggingface.co/microsoft/Sico-GUI-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Mobile & Desktop GUI Agent (MIT)",
+          "ScreenSpot-v2, ScreenSpot-Pro"
+        ],
+        [
+          {
+            "name": "infgrad/Prism-Qwen3.5-Reranker-0.8B",
+            "url": "https://huggingface.co/infgrad/Prism-Qwen3.5-Reranker-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "RAG Retrieval & Agentic Reranking (MIT)",
+          "LongMemEval-S, MMLU"
+        ],
+        [
+          {
+            "name": "internlm/Intern-Decision-0.8B",
+            "url": "https://huggingface.co/internlm/Intern-Decision-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Structured Multimodal Decision",
+          "Jev-Decisions"
+        ],
+        [
+          {
+            "name": "tricao1105/WARD-0.8b",
+            "url": "https://huggingface.co/tricao1105/WARD-0.8b"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Web Safety & Prompt-Injection Guard",
+          "OR-Bench, SecEval"
+        ],
+        [
+          {
+            "name": "singularity-layer/Singularity-MARC-0.8B",
+            "url": "https://huggingface.co/singularity-layer/Singularity-MARC-0.8B"
+          },
+          "Full BF16",
+          "General",
+          "LLM",
+          "Tool Routing & Workflow Composition",
+          "When2Call, BFCL-v3"
+        ],
+        [
+          {
+            "name": "prithivMLmods/Polaris-VGA-0.8B-Post1.0",
+            "url": "https://huggingface.co/prithivMLmods/Polaris-VGA-0.8B-Post1.0"
+          },
+          "Full BF16",
+          "General",
+          "MLLM",
+          "Visual Grounding & Localization",
+          "vstar, HR-Bench-4K, ScreenSpot-v2"
+        ],
+        [
+          {
+            "name": "MCORE-HEALTH/MCore-ECG-0.8B-v0.1",
+            "url": "https://huggingface.co/MCORE-HEALTH/MCore-ECG-0.8B-v0.1"
+          },
+          "Full BF16",
+          "Vertical",
+          "MLLM",
+          "Clinical ECG & Multimodal Medical",
+          "MedQA, MedMCQA"
+        ]
+      ],
+      "common": [
+        [
+          "ARC-Challenge",
+          "LLM",
+          "43.43",
+          "vLLM BF16",
+          "General",
+          "71.25",
+          "+27.82 pp"
+        ],
+        [
+          "MMMU",
+          "MLLM",
+          "22.33",
+          "vLLM BF16",
+          "General",
+          "38.44",
+          "+16.11 pp"
+        ],
+        [
+          "MMBench-EN",
+          "MLLM",
+          "62.70",
+          "vLLM BF16",
+          "General",
+          "78.70",
+          "+16.00 pp"
+        ],
+        [
+          "BBH",
+          "LLM",
+          "31.26",
+          "vLLM BF16",
+          "General",
+          "41.33",
+          "+10.07 pp"
+        ],
+        [
+          "C-Eval",
+          "LLM",
+          "42.35",
+          "vLLM BF16",
+          "General",
+          "46.95",
+          "+4.60 pp"
+        ],
+        [
+          "IFEval",
+          "LLM",
+          "52.50",
+          "vLLM BF16",
+          "General",
+          "55.64",
+          "+3.14 pp"
+        ],
+        [
+          "General-6 Average",
+          "All-6",
+          "42.43",
+          "—",
+          "6/6",
+          "55.38",
+          "+12.96 pp (130.54%)"
+        ]
+      ],
+      "matrix": [],
+      "llm": [
+        [
+          "GSM8K",
+          "LLM General",
+          "0.00",
+          "vLLM BF16",
+          "65.43",
+          "+65.43 pp",
+          "Improved"
+        ],
+        [
+          "MMLU",
+          "LLM General",
+          "3.86",
+          "vLLM BF16",
+          "55.30",
+          "+51.44 pp",
+          "Improved"
+        ],
+        [
+          "When2Call",
+          "LLM Agent & Tool Use",
+          "31.11",
+          "vLLM BF16",
+          "47.56",
+          "+16.45 pp",
+          "Improved"
+        ],
+        [
+          "BFCL-v3",
+          "LLM Agent & Tool Use",
+          "71.45",
+          "vLLM BF16",
+          "74.52",
+          "+3.07 pp",
+          "Improved"
+        ],
+        [
+          "AfriMMLU",
+          "LLM Vertical",
+          "24.40",
+          "vLLM BF16",
+          "28.60",
+          "+4.20 pp",
+          "Improved"
+        ],
+        [
+          "MedQA",
+          "LLM Vertical",
+          "38.65",
+          "vLLM BF16",
+          "39.98",
+          "+1.33 pp",
+          "Improved"
+        ]
+      ],
+      "mllm": [
+        [
+          "Jev-Decisions",
+          "MLLM General & GUI",
+          "35.00",
+          "vLLM BF16",
+          "49.20",
+          "+14.20 pp",
+          "Improved"
+        ],
+        [
+          "ScreenSpot-Pro",
+          "MLLM General & GUI",
+          "17.58",
+          "vLLM BF16",
+          "22.33",
+          "+4.75 pp",
+          "Improved"
+        ],
+        [
+          "ScreenSpot-v2",
+          "MLLM General & GUI",
+          "68.32",
+          "vLLM BF16",
+          "72.33",
+          "+4.01 pp",
+          "Improved"
+        ],
+        [
+          "HR-Bench-4K",
+          "MLLM General & GUI",
+          "60.88",
+          "vLLM BF16",
+          "62.75",
+          "+1.87 pp",
+          "Improved"
+        ],
+        [
+          "vstar",
+          "MLLM General & GUI",
+          "70.68",
+          "vLLM BF16",
+          "71.73",
+          "+1.05 pp",
+          "Improved"
+        ],
+        [
+          "ThaiOCRBench",
+          "MLLM Document & OCR",
+          "24.03",
+          "vLLM BF16",
+          "33.91",
+          "+9.88 pp",
+          "Improved"
+        ],
+        [
+          "JDocQA",
+          "MLLM Document & OCR",
+          "41.72",
+          "vLLM BF16",
+          "45.33",
+          "+3.61 pp",
+          "Improved"
+        ],
+        [
+          "olmOCR-Bench",
+          "MLLM Document & OCR",
+          "42.37",
+          "vLLM BF16",
+          "45.42",
+          "+3.05 pp",
+          "Improved"
+        ],
+        [
+          "OR-Bench",
+          "MLLM Spatial, Vision & Safety",
+          "23.95",
+          "vLLM BF16",
+          "40.89",
+          "+16.94 pp",
+          "Improved"
+        ],
+        [
+          "EmbSpatial",
+          "MLLM Spatial, Vision & Safety",
+          "57.90",
+          "vLLM BF16",
+          "65.10",
+          "+7.20 pp",
+          "Improved"
+        ],
+        [
+          "MMBench-CN",
+          "MLLM Spatial, Vision & Safety",
+          "76.74",
+          "vLLM BF16",
+          "80.06",
+          "+3.32 pp",
+          "Improved"
+        ]
+      ],
+      "expertDetails": [],
+      "reasoning": [
+        [
+          "MATH-500",
+          "—",
+          "0.00",
+          "41.80",
+          "+41.80 pp"
+        ],
+        [
+          "GPQA-Diamond",
+          "—",
+          "0.00",
+          "18.69",
+          "+18.69 pp"
+        ],
+        [
+          "LiveCodeBench",
+          "—",
+          "0.00",
+          "6.86",
+          "+6.86 pp"
+        ]
+      ],
+      "specs": [
+        [
+          "Release series",
+          "Domain-Mix-24/32in1 (Ultra-Scale Edge 0.8B · 24-in-1: 15 General + 9 Vertical)"
+        ],
+        [
+          "Base model",
+          {
+            "name": "Qwen/Qwen3.5-0.8B",
+            "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+          }
+        ],
+        [
+          "Merged experts",
+          "24 Permissive Full-BF16 Specialists (10 LLM + 14 MLLM · 22 Apache-2.0 + 2 MIT)"
+        ],
+        [
+          "Merge algorithm",
+          "InvSpec Spectral Flow + Final-Block ModuleFit Nonlinear Calibration"
+        ],
+        [
+          "Precision & weights",
+          "BF16 (1.75 GB) + Official 3-Tier imatrix GGUF (Q8_0 795.5 MiB · Q6_K 676.0 MiB · Q4_K_M 581.5 MiB · mmproj-BF16 197.7 MiB)"
+        ],
+        [
+          "License",
+          "Apache-2.0"
+        ]
+      ],
+      "coverage": "All 36 unified benchmarks evaluated under vLLM BF16 with official Qwen3.5-0.8B chat template: 26/36 improved, All-36 avg 38.01 -> 46.90 (+8.89 pp), Common-8 55.80 (+9.44 pp), olmOCR-Bench 45.42 (+3.05 pp).",
+      "coverageZh": "全部 36 项统一基准基于官方 Qwen3.5-0.8B 模板在 vLLM BF16 下评测：26/36 项涨分，All-36 均值 38.01 → 46.90（+8.89 分），Common-8 达 55.80（反超 16-in-1），olmOCR-Bench 45.42。",
+      "transformers": "import torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForImageTextToText.from_pretrained(\n    model_id, torch_dtype=torch.bfloat16, device_map=\"auto\"\n)\n",
+      "vllm": "vllm serve inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1 --dtype bfloat16 --max-model-len 20480"
+    }
+  },
   "Qwen3.8-27B-10in1": {
     "27B": {
       "model": "inclusionAI/Uni-Merge-Qwen3.8-27B-General-10in1",
@@ -14077,6 +15487,8 @@ const modelDataEmbodied = JSON.parse($("model-data-embodied").textContent);
 const modelDataExtra = JSON.parse($("model-data-extra").textContent);
 /* releases:gguf:start */
 const GGUF_REPOS = Object.freeze({
+  "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1/tree/main/gguf",
+  "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.8-27B-General-10in1": "inclusionAI/Uni-Merge-Qwen3.8-27B-General-10in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1": "inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1": "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1/tree/main/gguf",
@@ -14149,6 +15561,12 @@ const MERGEBENCH_BACKBONES = [
 ];
 const RELEASE_SERIES = Object.freeze({
 /* releases:extra-series:start */
+  "Domain-Mix-24-32in1": Object.freeze({
+    label: "Domain-Mix-24/32in1", positioning: ["Ultra-Scale Edge (24/32-in-1)", "端侧超大规模融合（24/32 合一）"], models: modelDataExtra["Domain-Mix-24-32in1"], defaultScale: "32in1-0.8B",
+    experts: 32, rosterNote: ["Up to 32 Full BF16 Specialists (14 LLM + 18 MLLM)", "至多 32 个全参专家（14 LLM + 18 MLLM）"],
+    scaleOrder: ["32in1-0.8B", "24in1-0.8B"],
+    settings: [{"label": ["Setting", "融合设置"], "value": ["24-in-1 & 32-in-1 · Ultra-Scale Edge VLM Merging (InvSpec + L23 ModuleFit)", "24 合一 & 32 合一 · 端侧超大规模多模态融合（InvSpec + 末层 L23 ModuleFit）"]}, {"label": ["Base Family", "基座系列"], "value": ["Qwen3.5-0.8B (All-36 +8.89 / +8.75 pp · +2.65 / +2.51 vs 16-in-1 · 3-Tier Official imatrix GGUF)", "Qwen3.5-0.8B（All-36 +8.89 / +8.75 · 超 16 合一 +2.65 / +2.51 · 官方三档 imatrix GGUF）"]}]
+  }),
   "Qwen3.8-27B-10in1": Object.freeze({
     label: "Qwen3.8-27B-10in1", positioning: ["27B Dense Flagship", "27B 稠密旗舰"], models: modelDataExtra["Qwen3.8-27B-10in1"], defaultScale: "27B",
     experts: 10, rosterNote: ["5 Full BF16 LLM + 5 Full BF16 MLLM", "5 个全参 LLM + 5 个全参 MLLM"],

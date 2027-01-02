@@ -45,6 +45,7 @@
 
 **📦 Models**
 <!-- releases:news-models:start -->
+- `[2027-01-02]` **Qwen3.5-0.8B Ultra-Scale 24-in-1 & 32-in-1** (BF16 + 3-Tier `imatrix GGUF`, InvSpec + L23 ModuleFit): All-36 **`+8.89` / `+8.75`** (`+2.65` / `+2.51` over 16-in-1) · GSM8K **`+65.4`** · MATH-500 **`+41.8`** · GPQA **`+26.8`** · olmOCR **`45.4 / 46.1`** — [24/32-in-1 ↓](#domain-mix-24-32in1)
 - `[2027-01-01]` **Qwen3.8-27B General 10-in-1** (5 LLM + 5 MLLM, BF16 + 3-Tier `imatrix GGUF`): **23/24 gains**, All-24 **`+4.81`** · GPQA **`+24.2`** · AIME-26 **`+16.7`** · LiveCode **`+14.2`** — [Qwen3.8-27B ↓](#qwen38-27b-10in1)
 - `[2026-12-30]` **Embodied-9in1 (Qwen3.5-9B)** Embodied & Spatial flagship (8 Full + 1 LoRA, BF16 + `GGUF`): **18/18 gains**, All-18 **`+6.03`** · Embodied-6 **`+11.35`** · RefSpatial **`+19.1`** · MMSI **`+17.2`** — [Embodied-9in1 ↓](#embodied-9in1)
 - `[2026-12-28]` **All-Scale Official `imatrix GGUF`** released in-repo across every published checkpoint (`Q8_0` / `Q6_K` / `Q4_K_M` + lossless `mmproj`) — [HF Collection ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
@@ -73,11 +74,49 @@
 
 <!-- releases:models-tip:start -->
 > [!TIP]
-> **Which of the 11 released checkpoints should I use?** Choose **[Qwen3.8-27B 10-in-1](#qwen38-27b-10in1)** for 27B dense flagship reasoning & multimodal balance, **[Embodied-9in1](#embodied-9in1)** for 3D embodied & spatial perception, **[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)** for Sparse-MoE efficiency, **[Domain-Mix 16-in-1](#domain-mix-16in1)** for broadest 0.8B–9B General + Vertical coverage, or **[General-10in1](#general-10in1)** for peak 0.8B–9B general & reasoning gains.
+> **Which of the 13 released checkpoints should I use?** Choose **[Qwen3.8-27B 10-in-1](#qwen38-27b-10in1)** for 27B dense flagship reasoning & multimodal balance, **[Domain-Mix 24/32-in-1 (0.8B)](#domain-mix-24-32in1)** for ultra-scale edge merging (up to 32 specialists in 1.75 GB), **[Embodied-9in1](#embodied-9in1)** for 3D embodied & spatial perception, **[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)** for Sparse-MoE efficiency, **[Domain-Mix 16-in-1](#domain-mix-16in1)** for broadest 0.8B–9B General + Vertical coverage, or **[General-10in1](#general-10in1)** for peak 0.8B–9B general & reasoning gains.
 > Tables below mirror our [Project Page](https://www.inclusion-ai.org/Uni-merge/#models): each cell reports **category-level average gain vs Base** (`+Δ` across improved benchmarks) alongside top benchmark jumps. Full positive-gain breakdowns (`Category | Benchmark | Base | UniMerge | Δ vs Base`) live in each [HuggingFace model card](https://huggingface.co/collections/inclusionAI/uni-merge) and the interactive explorer.
 <!-- releases:models-tip:end -->
 
 <!-- releases:models-featured:start -->
+<a id="domain-mix-24-32in1"></a>
+### 🚀 UniMerge Qwen3.5-0.8B Ultra-Scale 24-in-1 & 32-in-1 Series (Edge Multi-Expert Flagship · Apache-2.0)
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">Model</th>
+      <th rowspan="2" align="center">Avg Gain<br><sub>(vs Base)</sub></th>
+      <th align="center">General Benchmarks</th>
+      <th colspan="3" align="center">Specialist Benchmarks</th>
+    </tr>
+    <tr>
+      <th align="center">Common-8 General</th>
+      <th align="center">Reasoning & 16K Thinking</th>
+      <th align="center">Agent, GUI & Decision</th>
+      <th align="center">Multilingual Document & OCR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1"><strong>UniMerge 0.8B (32-in-1)</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-0.8B · 32 Experts (14 LLM + 18 MLLM) · InvSpec + L23 ModuleFit<br><strong>+2.51</strong> over 16-in-1 · Official 3-Tier <code>imatrix GGUF</code> (Q8_0 / Q6_K / Q4_K_M + mmproj-BF16)</sub></td>
+      <td align="center"><strong>+8.8</strong><br><sub>24/36 gains (All-36 46.76)</sub></td>
+      <td align="center"><strong>+14.9</strong><br><sub>ARC-C +27.7, MMMU +17.0, MMBench +15.0, BBH +9.3</sub></td>
+      <td align="center"><strong>+37.7</strong><br><sub>GSM8K +62.6, MATH-500 +41.8, GPQA +26.8, LiveCode +6.3</sub></td>
+      <td align="center"><strong>+8.9</strong><br><sub>Jev +14.4, When2Call +13.0, ScreenSpot-v2 +6.2, OR-Bench +13.4</sub></td>
+      <td align="center"><strong>+6.7</strong><br><sub>ThaiOCR +10.8, JDocQA +5.7, olmOCR +3.7</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1"><strong>UniMerge 0.8B (24-in-1)</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-0.8B · 24 Experts (10 LLM + 14 MLLM) · InvSpec + L23 ModuleFit<br><strong>+2.65</strong> over 16-in-1 · Common-8 <strong>55.80</strong> (#1) · Official 3-Tier <code>imatrix GGUF</code></sub></td>
+      <td align="center"><strong>+8.9</strong><br><sub>26/36 gains (All-36 46.90)</sub></td>
+      <td align="center"><strong>+13.0</strong><br><sub>ARC-C +27.8, MMMU +16.1, MMBench +16.0, BBH +10.1, IFEval +3.1</sub></td>
+      <td align="center"><strong>+36.8</strong><br><sub>GSM8K +65.4, MMLU +51.4, MATH-500 +41.8, GPQA +18.7</sub></td>
+      <td align="center"><strong>+9.6</strong><br><sub>OR-Bench +16.9, When2Call +16.5, Jev +14.2, ScreenSpot-Pro +4.8, BFCL +3.1</sub></td>
+      <td align="center"><strong>+5.5</strong><br><sub>ThaiOCR +9.9, JDocQA +3.6, olmOCR +3.1</sub></td>
+    </tr>
+  </tbody>
+</table>
+
 <a id="qwen38-27b-10in1"></a>
 ### 🏆 UniMerge Qwen3.8-27B 10-in-1 Series (27B Dense Flagship · 5 LLM + 5 MLLM · Apache-2.0)
 

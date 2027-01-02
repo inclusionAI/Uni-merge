@@ -55,6 +55,7 @@ def render_models_tip(reg: dict[str, Any], lang: str) -> str:
         return (
             f"> [!TIP]\n"
             f"> **如何挑选 {n} 款已发布模型？** 追求大模型旗舰通用+推理选 **[Qwen3.8-27B 十合一](#qwen38-27b-10in1)**；"
+            f"专注端侧超大规模多专家（24/32 合一）选 **[Domain-Mix 24/32-in-1 (0.8B)](#domain-mix-24-32in1)**；"
             f"专注机器人与 3D 具身空间感知选 **[Embodied-9in1](#embodied-9in1)**；"
             f"需要稀疏 MoE 架构选 **[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)**；"
             f"轻量级 0.8B–9B 端侧覆盖通用 + 垂类选 **[Domain-Mix 16-in-1](#domain-mix-16in1)**，纯净通用推理选 **[General-10in1](#general-10in1)**。\n"
@@ -64,6 +65,7 @@ def render_models_tip(reg: dict[str, Any], lang: str) -> str:
     return (
         f"> [!TIP]\n"
         f"> **Which of the {n} released checkpoints should I use?** Choose **[Qwen3.8-27B 10-in-1](#qwen38-27b-10in1)** for 27B dense flagship reasoning & multimodal balance, "
+        f"**[Domain-Mix 24/32-in-1 (0.8B)](#domain-mix-24-32in1)** for ultra-scale edge merging (up to 32 specialists in 1.75 GB), "
         f"**[Embodied-9in1](#embodied-9in1)** for 3D embodied & spatial perception, "
         f"**[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)** for Sparse-MoE efficiency, "
         f"**[Domain-Mix 16-in-1](#domain-mix-16in1)** for broadest 0.8B–9B General + Vertical coverage, "
@@ -132,7 +134,7 @@ def render_featured_tables(reg: dict[str, Any], lang: str) -> str:
 
 def render_html_hero_kpi(reg: dict[str, Any]) -> str:
     n = count_checkpoints(reg)
-    title_str = f"{n} open-weight unified merged models on HuggingFace (Qwen3.8-27B + Embodied-9in1 + MoE 35B-A3B + Dense 0.8B–9B)"
+    title_str = f"{n} open-weight unified merged models on HuggingFace (0.8B 24/32-in-1 + Qwen3.8-27B + Embodied-9in1 + MoE 35B-A3B + Dense 0.8B–9B)"
     return (
         f'        <a class="hero-kpi is-models" id="kpi-models" href="#models" title="{html.escape(title_str, quote=True)}">\n'
         f'          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span>\n'

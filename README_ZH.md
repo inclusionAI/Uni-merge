@@ -45,6 +45,7 @@
 
 **📦 融合模型**
 <!-- releases:news-models:start -->
+- `[2027-01-02]` **Qwen3.5-0.8B 超大规模 24 合一 & 32 合一**（BF16 + 全三档 `imatrix GGUF`，InvSpec + L23 ModuleFit）：All-36 **`+8.89` / `+8.75`**（较 16 合一再涨 `+2.65` / `+2.51`）· GSM8K **`+65.4`** · MATH-500 **`+41.8`** · GPQA **`+26.8`** · olmOCR **`45.4 / 46.1`** — [24/32 合一 ↓](#domain-mix-24-32in1)
 - `[2027-01-01]` **Qwen3.8-27B 通用十合一**（5 LLM + 5 MLLM，BF16 + 全三档 `imatrix GGUF`）：**23/24 项涨分**，All-24 **`+4.81`** · GPQA **`+24.2`** · AIME-26 **`+16.7`** · LiveCode **`+14.2`** — [Qwen3.8-27B ↓](#qwen38-27b-10in1)
 - `[2026-12-30]` **Embodied-9in1（Qwen3.5-9B）** 具身与空间感知旗舰（8 全参 + 1 LoRA，BF16 + `GGUF`）：**18/18 全涨**，All-18 **`+6.03`** · 具身 6 榜 **`+11.35`** · RefSpatial **`+19.1`** · MMSI **`+17.2`** — [具身 9 合 1 ↓](#embodied-9in1)
 - `[2026-12-28]` **全尺寸官方 `imatrix GGUF`** 上线：覆盖全部已发布模型（`Q8_0` / `Q6_K` / `Q4_K_M` + 无损视觉投影 `mmproj`）— [HF 模型合集 ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
@@ -73,11 +74,49 @@
 
 <!-- releases:models-tip:start -->
 > [!TIP]
-> **如何挑选 11 款已发布模型？** 追求大模型旗舰通用+推理选 **[Qwen3.8-27B 十合一](#qwen38-27b-10in1)**；专注机器人与 3D 具身空间感知选 **[Embodied-9in1](#embodied-9in1)**；需要稀疏 MoE 架构选 **[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)**；轻量级 0.8B–9B 端侧覆盖通用 + 垂类选 **[Domain-Mix 16-in-1](#domain-mix-16in1)**，纯净通用推理选 **[General-10in1](#general-10in1)**。
+> **如何挑选 13 款已发布模型？** 追求大模型旗舰通用+推理选 **[Qwen3.8-27B 十合一](#qwen38-27b-10in1)**；专注端侧超大规模多专家（24/32 合一）选 **[Domain-Mix 24/32-in-1 (0.8B)](#domain-mix-24-32in1)**；专注机器人与 3D 具身空间感知选 **[Embodied-9in1](#embodied-9in1)**；需要稀疏 MoE 架构选 **[Qwen4-MoE 10-in-1](#qwen4-moe-10in1)**；轻量级 0.8B–9B 端侧覆盖通用 + 垂类选 **[Domain-Mix 16-in-1](#domain-mix-16in1)**，纯净通用推理选 **[General-10in1](#general-10in1)**。
 > 下表与[项目主页](https://www.inclusion-ai.org/Uni-merge/#models)保持一致：按类别展示相对官方基座的**平均涨点（`+Δ`）**与代表 Benchmark 跃迁；完整按类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | Δ`）详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与项目主页交互浏览器。
 <!-- releases:models-tip:end -->
 
 <!-- releases:models-featured:start -->
+<a id="domain-mix-24-32in1"></a>
+### 🚀 UniMerge Qwen3.5-0.8B 超大规模 24 合一 & 32 合一系列（端侧多专家旗舰 · Apache-2.0）
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">模型</th>
+      <th rowspan="2" align="center">平均涨点<br><sub>（vs Base）</sub></th>
+      <th align="center">通用 Benchmark</th>
+      <th colspan="3" align="center">专家 Benchmark</th>
+    </tr>
+    <tr>
+      <th align="center">Common-8 通用</th>
+      <th align="center">数学与 16K 深度推理</th>
+      <th align="center">智能体、GUI 与决策</th>
+      <th align="center">多语种文档与 OCR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1"><strong>UniMerge 0.8B（32 合一）</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-32in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-0.8B · 32 专家（14 LLM + 18 MLLM）· InvSpec + L23 ModuleFit<br>较 16 合一 <strong>+2.51</strong> · 官方三档 <code>imatrix GGUF</code>（Q8_0 / Q6_K / Q4_K_M + mmproj-BF16）</sub></td>
+      <td align="center"><strong>+8.8</strong><br><sub>24/36 项涨分（All-36 46.76）</sub></td>
+      <td align="center"><strong>+14.9</strong><br><sub>ARC-C +27.7, MMMU +17.0, MMBench +15.0, BBH +9.3</sub></td>
+      <td align="center"><strong>+37.7</strong><br><sub>GSM8K +62.6, MATH-500 +41.8, GPQA +26.8, LiveCode +6.3</sub></td>
+      <td align="center"><strong>+8.9</strong><br><sub>Jev +14.4, When2Call +13.0, ScreenSpot-v2 +6.2, OR-Bench +13.4</sub></td>
+      <td align="center"><strong>+6.7</strong><br><sub>ThaiOCR +10.8, JDocQA +5.7, olmOCR +3.7</sub></td>
+    </tr>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1"><strong>UniMerge 0.8B（24 合一）</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-24in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-0.8B · 24 专家（10 LLM + 14 MLLM）· InvSpec + L23 ModuleFit<br>较 16 合一 <strong>+2.65</strong> · Common-8 <strong>55.80</strong>（全场第 1）· 官方三档 <code>imatrix GGUF</code></sub></td>
+      <td align="center"><strong>+8.9</strong><br><sub>26/36 项涨分（All-36 46.90）</sub></td>
+      <td align="center"><strong>+13.0</strong><br><sub>ARC-C +27.8, MMMU +16.1, MMBench +16.0, BBH +10.1, IFEval +3.1</sub></td>
+      <td align="center"><strong>+36.8</strong><br><sub>GSM8K +65.4, MMLU +51.4, MATH-500 +41.8, GPQA +18.7</sub></td>
+      <td align="center"><strong>+9.6</strong><br><sub>OR-Bench +16.9, When2Call +16.5, Jev +14.2, ScreenSpot-Pro +4.8, BFCL +3.1</sub></td>
+      <td align="center"><strong>+5.5</strong><br><sub>ThaiOCR +9.9, JDocQA +3.6, olmOCR +3.1</sub></td>
+    </tr>
+  </tbody>
+</table>
+
 <a id="qwen38-27b-10in1"></a>
 ### 🏆 UniMerge Qwen3.8-27B 10-in-1 系列（27B 稠密旗舰 · 5 LLM + 5 MLLM · Apache-2.0）
 
