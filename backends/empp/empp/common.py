@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from core.checkpoint_audit.util import digest_json as digest, read_json as read, sha256 as sha
+from core.checkpoint_audit.util import digest_json as digest, sha256 as sha
 
 
 def event(kind, **fields):
