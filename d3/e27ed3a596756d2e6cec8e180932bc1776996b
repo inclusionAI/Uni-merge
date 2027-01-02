@@ -1,0 +1,25 @@
+README_ZH.md
+  s_1fcc2533108cfe::t_8c3bf96be1d9f3 47-66
+README.md
+  s_1fcc2533108cfe::t_f8c74c67debee5 47-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "d3e27ed3a596756d2e6cec8e180932bc1776996b",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_8c3bf96be1d9f3": 880,
+    "t_f8c74c67debee5": 880
+  }
+}

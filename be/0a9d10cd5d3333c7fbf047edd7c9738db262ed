@@ -1,0 +1,67 @@
+skills/expert-premerge-audit/references/audit_criteria_and_cases.md
+  s_1fcc2533108cfe::t_146674ad3d65eb 1,3-17,34,37,59,62-63,67-69,76,110-122
+README_ZH.md
+  s_1fcc2533108cfe::t_912020322161f0 47,54,74,78-80,170
+  s_1fcc2533108cfe::t_5c4446ce701075 48-50,52-53,76,81-139
+skills/expert-premerge-audit/scripts/audit_remote_hf.py
+  s_1fcc2533108cfe::t_3052344e7c2db6 57-68,191-192,254-260,417
+tests/test_release_sync.py
+  s_1fcc2533108cfe::t_56f32ff512e452 1-118
+README.md
+  s_1fcc2533108cfe::t_5c4446ce701075 48-50,52-53,76,81-139
+  s_1fcc2533108cfe::t_f2cefa693e482b 47,54,74,78-80,170
+skills/expert-premerge-audit/scripts/audit_local_weights.py
+  s_1fcc2533108cfe::t_b7a09a12fd93b5 54-57,138,154,158,201,382-386,391,397,416,435,463,581-586,607
+tests/test_premerge_audit.py
+  s_1fcc2533108cfe::t_ded4b69e0dc56d 61,65-74,98-104,140-193
+  s_1fcc2533108cfe::t_3bc0996a501164 194
+skills/expert-premerge-audit/SKILL.md
+  s_1fcc2533108cfe::t_5246e57e982d36 15,17-29,35-38,40,42,61,66,96,104,106,114,118-130,140
+docs/index.html
+  s_1fcc2533108cfe::t_5c4446ce701075 1995,1997,2000,2036,2038,2045,2047-2049,2052,2055,13086-13568,14080,14082,14087-14089,14152-14157
+  s_1fcc2533108cfe::t_bbed741d31dd78 1994,2024,2027,2039,2043,2058,13085,13569,14077-14078,14092,14151,14158,14202-14204,14693,14949-14955,15771,15809
+skills/expert-premerge-audit/scripts/audit_template_smoke.py
+  s_1fcc2533108cfe::t_06edff2af4e83d 2,5,8-16,23,75-91,177,240,245,306-372,374-381,386-387,389-398,401,403,433-435,443-449,452-453,456-457,483-484,497-516,530,534,541,553-556,560-561,564-582,589-595,597
+releases/registry.json
+  s_1fcc2533108cfe::t_5edecd40139934 476,485
+  s_1fcc2533108cfe::t_3868c8ce1f25ea 1-475,478-484,487-882
+  s_1fcc2533108cfe::t_d70fad9918eaeb 477,486
+scripts/sync_release_surfaces.py
+  s_1fcc2533108cfe::t_193382e4016fc9 1-341
+scripts/sync_release_from_hf.py
+  s_1fcc2533108cfe::t_c6381f71609b14 1-188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "be0a9d10cd5d3333c7fbf047edd7c9738db262ed",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_06edff2af4e83d": 1025,
+    "t_146674ad3d65eb": 1025,
+    "t_193382e4016fc9": 1031,
+    "t_3052344e7c2db6": 1025,
+    "t_3868c8ce1f25ea": 1031,
+    "t_5246e57e982d36": 1025,
+    "t_56f32ff512e452": 1031,
+    "t_5c4446ce701075": 1031,
+    "t_5edecd40139934": 1031,
+    "t_912020322161f0": 1031,
+    "t_b7a09a12fd93b5": 1025,
+    "t_bbed741d31dd78": 1031,
+    "t_c6381f71609b14": 1031,
+    "t_d70fad9918eaeb": 1031,
+    "t_ded4b69e0dc56d": 1025,
+    "t_f2cefa693e482b": 1031
+  }
+}

@@ -1,0 +1,29 @@
+README.md
+  s_1fcc2533108cfe::t_d090bae5af945f 4
+README_ZH.md
+  s_1fcc2533108cfe::t_d51548e187a36e 4
+docs/assets/unimerge-banner-zh.svg
+  s_1fcc2533108cfe::t_dc2eaf13b32598 1-320
+docs/assets/unimerge-banner.svg
+  s_1fcc2533108cfe::t_de269504320b7c 1-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "fd49e8a1f73b0175367e8a1bc5964737b00aed31",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_d090bae5af945f": 943,
+    "t_d51548e187a36e": 943
+  }
+}

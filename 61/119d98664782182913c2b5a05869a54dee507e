@@ -1,0 +1,59 @@
+tests/test_invspec.py
+  s_f5255a73fb70e0::t_951c85d84a2a3c 56-58
+backends/smb/smb/invspec.py
+  s_f5255a73fb70e0::t_155bf4708a4582 76-78,86,90,97,108-110,118,122,129
+backends/smb/smb/invspec_settings.py
+  s_f5255a73fb70e0::t_6f7d2e6f5fcb8c 17,24,26-27,36,43,69,109,115,117,131
+tests/test_pythafold.py
+  s_1fcc2533108cfe::t_044e2a6d3d9718 53-55,57,59-63,67-68,72,75-76,93,260-280,282-289
+  s_1fcc2533108cfe::t_32ef59373b8a37 281
+  s_1fcc2533108cfe::t_2e544dd23bfc45 290
+backends/smb/smb/pythafold_settings.py
+  s_1fcc2533108cfe::t_f6bd639908fa48 9,11-13,16-17,22,25,30,33,36,43,62-63,76,83,89-91
+backends/smb/smb/pythafold.py
+  s_1fcc2533108cfe::t_5687a5f992d10f 108-174,750,753,757,761,765,770-771,880-882,884-891,1677-1678,1793-1794,1828
+  s_1fcc2533108cfe::t_cd43c7d142a627 107
+core/baseline.py
+  s_1fcc2533108cfe::t_b030ad4ac52856 57,78,794-795
+configs/launcher.json
+  s_1fcc2533108cfe::t_3588c177e47012 13
+backends/smb/smb/adapter.py
+  s_1fcc2533108cfe::t_1b0e3cd6ece4c8 503-510,512
+tests/test_gemma4_support.py
+  s_1fcc2533108cfe::t_d1300bb7bb344e 294-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "61119d98664782182913c2b5a05869a54dee507e",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    },
+    "s_f5255a73fb70e0": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "16bd0bec-4ea6-4d37-a7db-9260fc8d2f35",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": null
+    }
+  },
+  "trace_turns": {
+    "t_044e2a6d3d9718": 978,
+    "t_1b0e3cd6ece4c8": 972,
+    "t_1c64f253c3d773": 963,
+    "t_32ef59373b8a37": 978,
+    "t_3588c177e47012": 978,
+    "t_5687a5f992d10f": 978,
+    "t_b030ad4ac52856": 978,
+    "t_d1300bb7bb344e": 972,
+    "t_f6bd639908fa48": 978
+  }
+}

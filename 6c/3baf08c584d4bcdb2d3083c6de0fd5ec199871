@@ -1,0 +1,99 @@
+scripts/run_tests.py
+  s_1fcc2533108cfe::t_ceee628fb3228d 10
+backends/smb/smb/common.py
+  s_1fcc2533108cfe::t_a74fb418d274e4 100-102
+backends/pmb/pmb/common.py
+  s_1fcc2533108cfe::t_4bdf8f76f27415 69-73
+tests/test_calibflow.py
+  s_1fcc2533108cfe::t_97a3bb367fc1a4 10
+  s_1fcc2533108cfe::t_4e37eb327390b4 269-270
+README_ZH.md
+  s_1fcc2533108cfe::t_e98642e40fa07b 278,380-381,656
+docs/index.html
+  s_1fcc2533108cfe::t_a1b410e9da8ed1 1310,11185,11238
+README.md
+  s_1fcc2533108cfe::t_24f1c0353b1f18 278,378-379,654
+backends/smb/smb/modulefit.py
+  s_1fcc2533108cfe::t_cca0218d9ed3c3 244-247,250,272,457-458
+tests/test_gemma4_support.py
+  s_1fcc2533108cfe::t_d95c023d3caf0f 1-260
+core/checkpoint_audit/checkpoints.py
+  s_1fcc2533108cfe::t_9f0cdd981cfeac 202-213
+backends/smb/smb/data.py
+  s_1fcc2533108cfe::t_133dbbd684cb41 142,189-195,201
+backends/smb/smb/engine.py
+  s_1fcc2533108cfe::t_d79f2cceffefcb 191,193,196,318,320-321
+core/baseline.py
+  s_1fcc2533108cfe::t_2a51bb7bf32264 322
+backends/smb/smb/adapter.py
+  s_1fcc2533108cfe::t_ccadb5c954c37b 24-25,171-180,213,298,360-361,410-413,415,524-535,539,543-557,571-572
+  s_1fcc2533108cfe::t_548412085461d9 506-523,536-538,540-542,580-581,591-593
+configs/gemma4/cads-flow-irls.json
+  s_1fcc2533108cfe::t_07379f26d68519 1-22
+configs/gemma4/cads-flow.json
+  s_1fcc2533108cfe::t_9c962ba5e8b102 1-22
+configs/gemma4/calibflow.json
+  s_1fcc2533108cfe::t_ffd905856007f0 1-22
+configs/gemma4/esm.json
+  s_1fcc2533108cfe::t_1d88addac0aa34 1-21
+configs/gemma4/expert-merging-plus.json
+  s_1fcc2533108cfe::t_62b208abc71e80 1-17
+configs/gemma4/mean-csp.json
+  s_1fcc2533108cfe::t_5008046f5e40c6 1-20
+configs/gemma4/mean-svc.json
+  s_1fcc2533108cfe::t_63c65384e9b8f0 1-20
+configs/gemma4/mean.json
+  s_1fcc2533108cfe::t_58b65c56bab3ed 1-17
+configs/gemma4/modulefit.json
+  s_1fcc2533108cfe::t_4f1455c7fcd558 1-31
+configs/gemma4/optmerge.json
+  s_1fcc2533108cfe::t_1ba91ad4badb5b 1-20
+configs/gemma4/poe-ebm.json
+  s_1fcc2533108cfe::t_b30872cce0d646 1-20
+configs/gemma4/regmean-plusplus.json
+  s_1fcc2533108cfe::t_be8e5f07a5ecbc 1-20
+configs/gemma4/regmean.json
+  s_1fcc2533108cfe::t_db68315756ef62 1-19
+configs/gemma4/ta-csp.json
+  s_1fcc2533108cfe::t_bd75dc86ed07c7 1-20
+configs/gemma4/ta-svc.json
+  s_1fcc2533108cfe::t_7f043342d6776c 1-20
+configs/gemma4/ta.json
+  s_1fcc2533108cfe::t_e15c68aec8b9cc 1-17
+configs/gemma4/wudi.json
+  s_1fcc2533108cfe::t_6995793503a434 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "6c3baf08c584d4bcdb2d3083c6de0fd5ec199871",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_133dbbd684cb41": 674,
+    "t_24f1c0353b1f18": 674,
+    "t_2a51bb7bf32264": 674,
+    "t_4bdf8f76f27415": 674,
+    "t_4e37eb327390b4": 674,
+    "t_548412085461d9": 674,
+    "t_97a3bb367fc1a4": 674,
+    "t_9f0cdd981cfeac": 674,
+    "t_a1b410e9da8ed1": 674,
+    "t_a74fb418d274e4": 674,
+    "t_cca0218d9ed3c3": 674,
+    "t_ccadb5c954c37b": 674,
+    "t_ceee628fb3228d": 674,
+    "t_d79f2cceffefcb": 674,
+    "t_d95c023d3caf0f": 674,
+    "t_e98642e40fa07b": 674
+  }
+}

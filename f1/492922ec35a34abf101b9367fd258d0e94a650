@@ -1,0 +1,49 @@
+backends/smb/smb/adapter.py
+  s_1fcc2533108cfe::t_2b9635de5309c6 24,181-185,534-541,559-560,565-567,569-570
+skills/unimerge-auto-merge/SKILL.md
+  s_1fcc2533108cfe::t_086a66d3227b2a 27-55
+README_ZH.md
+  s_1fcc2533108cfe::t_3f51807257bc5b 284-296
+tests/test_gemma4_support.py
+  s_1fcc2533108cfe::t_663f0d9143e43d 229-257
+README.md
+  s_1fcc2533108cfe::t_0dcb4b9c5e4d39 284-296
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "f1492922ec35a34abf101b9367fd258d0e94a650",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_086a66d3227b2a": 876,
+    "t_0b0367dd348a89": 29,
+    "t_0b13a41685aea2": 871,
+    "t_0c8d32975d257e": 871,
+    "t_0dcb4b9c5e4d39": 876,
+    "t_0e53426febde35": 850,
+    "t_1024b05c6443f9": 851,
+    "t_10efac05a95712": 869,
+    "t_1a6456edae9479": 850,
+    "t_23d68b2479adb5": 20,
+    "t_26deaf131a1a1d": 871,
+    "t_2b9635de5309c6": 876,
+    "t_3f51807257bc5b": 876,
+    "t_663f0d9143e43d": 876,
+    "t_690abe76465e5b": 29,
+    "t_727c68bd210c92": 869,
+    "t_75bf03b953ab7f": 20,
+    "t_c566bcb5e19fb5": 851,
+    "t_ec56c21388c508": 20,
+    "t_ef1d72ac2f6496": 868
+  }
+}

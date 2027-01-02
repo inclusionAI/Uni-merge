@@ -1,0 +1,18 @@
+README.md
+  h_f65be6391f01e7 169
+README_ZH.md
+  h_f65be6391f01e7 169
+docs/index.html
+  h_f65be6391f01e7 10999,11003,11324,11326
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "4fc267a170b9d2d84b4bcc9a95df26fb2eb6a3eb",
+  "prompts": {},
+  "humans": {
+    "h_f65be6391f01e7": {
+      "author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}

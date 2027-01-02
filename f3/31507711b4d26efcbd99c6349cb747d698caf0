@@ -1,0 +1,34 @@
+scripts/prepare_calib.py
+  s_dc38928c791a93::t_69f5d3ace9984c 320-328,387
+README_ZH.md
+  s_dc38928c791a93::t_435831a13a174e 54,379,381
+README.md
+  s_dc38928c791a93::t_5daed71686d277 54,377,379
+docs/index.html
+  s_dc38928c791a93::t_e9143dbbdea065 1524-1525,1819,1898,1988,1992,12546
+docs/CALIBRATION_DATA.md
+  s_dc38928c791a93::t_64f4acaa2c8d97 56,59-61,64,66,77-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "f331507711b4d26efcbd99c6349cb747d698caf0",
+  "prompts": {},
+  "sessions": {
+    "s_dc38928c791a93": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "0fbd8425-6caa-45fe-bcde-3bb2c26a9732",
+        "model": "gemini-4-carbon-medium"
+      },
+      "human_author": "Ziheng Peng <ziheng.peng@ruc.edu.cn>"
+    }
+  },
+  "trace_turns": {
+    "t_435831a13a174e": 12,
+    "t_5daed71686d277": 12,
+    "t_64f4acaa2c8d97": 12,
+    "t_69f5d3ace9984c": 12,
+    "t_e9143dbbdea065": 12
+  }
+}

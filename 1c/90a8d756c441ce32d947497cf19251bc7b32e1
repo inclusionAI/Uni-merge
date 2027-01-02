@@ -1,0 +1,43 @@
+backends/smb/smb/gram_cache.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 41,43-49,77-90,93,95,98-112,121-132,136-137
+core/resource_probe.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 16,48-49
+tests/test_gemma4_support.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 5,163-196
+  s_1fcc2533108cfe::t_92bdcc1062c0b0 197
+backends/smb/smb/invspec.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 24,236-255,264,272-277,291-301,305,311-312,314,317,320-321,344-356,365,368,370,519-590,619-622,638-639,655-656,658-660,664-667,670-692,706-720,741,758-759,763,797
+tests/test_qwen_moe_generalized.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 5,11,26,180-230
+  s_1fcc2533108cfe::t_2b3c3b7cdf1fdd 231
+backends/smb/smb/cads_flow.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 10,192-196,206-207,209,360-361,380,390-391,407-409,421,424,427,433,436,580,594
+core/baseline.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 363-368,427,503-506
+tests/test_calibflow.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 9,107-121
+  s_1fcc2533108cfe::t_cbaebf27f8725c 122
+tests/test_invspec.py
+  s_1fcc2533108cfe::t_a72516b9628ff9 6,12,178-241
+  s_1fcc2533108cfe::t_8655427c9ce07a 242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "1c90a8d756c441ce32d947497cf19251bc7b32e1",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_a72516b9628ff9": 963,
+    "t_f463649878dca7": 956
+  }
+}

@@ -1,0 +1,25 @@
+core/resource_probe.py
+  s_02ef93b5449c00::t_776b865fdd116a 109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "23282eaeedb1f802d7aa6c9a4b28d466d4b211bc",
+  "prompts": {},
+  "sessions": {
+    "s_02ef93b5449c00": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "e67ae200-8443-49da-b619-e4c315bb23ee",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_b956d339118934": 623,
+    "t_d021a7123727f7": 619,
+    "t_f7f74e03b28dbb": 619,
+    "t_f8bf4305d774af": 623
+  }
+}

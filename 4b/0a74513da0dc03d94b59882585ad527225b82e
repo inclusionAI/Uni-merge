@@ -1,0 +1,53 @@
+README.md
+  s_1fcc2533108cfe::t_7be9724ecf1ae7 4
+tests/test_live_banner.py
+  s_1fcc2533108cfe::t_8285a524813285 1-71
+docs/assets/unimerge-banner-zh.svg
+  s_1fcc2533108cfe::t_7ec3900c8bcbd4 254,257,312
+docs/index.html
+  s_1fcc2533108cfe::t_585ebbcacfc4c6 1979,1983,1989,15769-15771
+README_ZH.md
+  s_1fcc2533108cfe::t_e36e1c30fdf3fd 4
+.github/workflows/sync-live-banner.yml
+  s_1fcc2533108cfe::t_546845fc55862c 80-84
+  s_1fcc2533108cfe::t_3d1b880a8e2895 1-79,85-94
+docs/assets/unimerge-banner.svg
+  s_1fcc2533108cfe::t_7ec3900c8bcbd4 254,257,312
+scripts/gen_github_banner_svg.py
+  s_1fcc2533108cfe::t_afd3e28f1bdd0b 1-45,52,54-838
+  s_1fcc2533108cfe::t_52b310c7c57aca 46-51,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "4b0a74513da0dc03d94b59882585ad527225b82e",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_26a706c3599493": 1033,
+    "t_3d1b880a8e2895": 1047,
+    "t_52a08f6bc72626": 1033,
+    "t_52b310c7c57aca": 1047,
+    "t_546845fc55862c": 1047,
+    "t_585ebbcacfc4c6": 1047,
+    "t_736ebd9999352f": 1033,
+    "t_7be9724ecf1ae7": 1047,
+    "t_7ec3900c8bcbd4": 1047,
+    "t_8285a524813285": 1047,
+    "t_861dabd7ae02d6": 1033,
+    "t_91ba8eff8db480": 1033,
+    "t_961114dee8f427": 1033,
+    "t_aee43f4a5bd2cb": 1033,
+    "t_afd3e28f1bdd0b": 1047,
+    "t_e36e1c30fdf3fd": 1047
+  }
+}

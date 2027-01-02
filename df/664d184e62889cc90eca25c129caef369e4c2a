@@ -1,0 +1,28 @@
+README_ZH.md
+  s_1fcc2533108cfe::t_036d635b9cb313 4
+.github/workflows/sync-live-banner.yml
+  s_1fcc2533108cfe::t_8cd4bd61c0bb2a 49,55,57,59-60,62-64,74,78,97-98
+README.md
+  s_1fcc2533108cfe::t_1cf57221b2a5a5 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "df664d184e62889cc90eca25c129caef369e4c2a",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_036d635b9cb313": 1048,
+    "t_1cf57221b2a5a5": 1048,
+    "t_8cd4bd61c0bb2a": 1048
+  }
+}

@@ -1,0 +1,22 @@
+.github/workflows/sync-live-banner.yml
+  s_1fcc2533108cfe::t_31fdb41748d61f 90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "63d70e6b7a0cc44b5029d87dc127fc2b99cd20c6",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "yanhong <26108265+hy2628982280@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_31fdb41748d61f": 1048
+  }
+}

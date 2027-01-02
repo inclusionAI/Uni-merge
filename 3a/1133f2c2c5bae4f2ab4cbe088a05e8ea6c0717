@@ -1,0 +1,19 @@
+docs/index.html
+  s_1fcc2533108cfe::t_24f3d7a03f5657 978,11577-11583,11585-11587,11591,11593,11607-11609
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "3a1133f2c2c5bae4f2ab4cbe088a05e8ea6c0717",
+  "prompts": {},
+  "sessions": {
+    "s_1fcc2533108cfe": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "6f3db9fb-33ce-49eb-8df8-169afc7d2cdb",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "若凝 <ruoning.hy@antgroup.com>"
+    }
+  }
+}
